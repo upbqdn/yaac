@@ -1,8 +1,3 @@
-% arara: xelatex
-% arara: xelatex
-% arara: xelatex
-
-
 % options:
 % thesis=B bachelor's thesis
 % thesis=M master's thesis
@@ -14,7 +9,6 @@
 
 % \usepackage[utf8]{inputenc} % LaTeX source encoded as UTF-8
 % \usepackage[latin2]{inputenc} % LaTeX source encoded as ISO-8859-2
-% \usepackage[cp1250]{inputenc} % LaTeX source encoded as Windows-1250
 
 \usepackage{graphicx} %graphics files inclusion
 % \usepackage{subfig} %subfigures
@@ -25,43 +19,42 @@
 
 % % list of acronyms
 % \usepackage[acronym,nonumberlist,toc,numberedsection=autolabel]{glossaries}
-% \iflanguage{czech}{\renewcommand*{\acronymname}{Seznam pou{\v z}it{\' y}ch zkratek}}{}
 % \makeglossaries
 
-% % % % % % % % % % % % % % % % % % % % % % % % % % % % % % 
-% EDIT THIS
-% % % % % % % % % % % % % % % % % % % % % % % % % % % % % % 
+\department{Department of Theoretical Computer Science} \title{Gröbner Bases and
+  their Applications to Cryptanalysis}
+\authorGN{Marek} %author's given name/names
+\authorFN{Bielik} %author's surname
+\author{Marek Bielik} %author's name without academic degrees
+\authorWithDegrees{Marek Bielik} %author's name with academic degrees
+\supervisor{Mgr. Martin Jureček}
 
-\department{Department of \ldots (SPECIFY)}
-\title{Thesis title (SPECIFY)}
-\authorGN{Your Given Name(s) (SPECIFY)} %author's given name/names
-\authorFN{Your Family Name (surname, SPECIFY)} %author's surname
-\author{Your Name (SPECIFY)} %author's name without academic degrees
-\authorWithDegrees{Your Name \& degrees} %author's name with academic degrees
-\supervisor{Your Supervisor's Name (SPECIFY)}
-\acknowledgements{THANKS (remove entirely in case you do not with to thank anyone)}
-\abstractEN{Summarize the contents and contribution of your work in a few sentences in English language.}
-\abstractCS{V n{\v e}kolika v{\v e}t{\' a}ch shr{\v n}te obsah a p{\v r}{\' i}nos t{\' e}to pr{\' a}ce v {\v c}esk{\' e}m jazyce.}
+\acknowledgements{THANKS (remove entirely i case you do not with to thank
+  anyone)}
+
+\abstractEN{Summarize the contents and contribution of your work in a few
+  sentences in English language.}
+
+\abstractCS{V n{\v e}kolika v{\v e}t{\' a}ch shr{\v n}te obsah a p{\v r}{\'
+    i}nos t{\' e}to pr{\' a}ce v {\v c}esk{\' e}m jazyce.}
+
 \placeForDeclarationOfAuthenticity{Prague}
+
 \keywordsCS{Replace with comma-separated list of keywords in Czech.}
 \keywordsEN{Replace with comma-separated list of keywords in English.}
-\declarationOfAuthenticityOption{1} %select as appropriate, according to the desired license (integer 1-6)
+
+\declarationOfAuthenticityOption{1} %select as appropriate, according to the
+                                    %desired license (integer 1-6)
+
 % \website{http://site.example/thesis} %optional thesis URL
 
 
 \begin{document}
 
-% \newacronym{CVUT}{{\v C}VUT}{{\v C}esk{\' e} vysok{\' e} u{\v c}en{\' i} technick{\' e} v Praze}
-% \newacronym{FIT}{FIT}{Fakulta informa{\v c}n{\' i}ch technologi{\' i}}
-
 \setsecnumdepth{part}
 \chapter{Introduction}
 
-
-
 \setsecnumdepth{all}
-\chapter{State-of-the-art}
-
 \chapter{Analysis and design}
 
 \chapter{Realisation}
@@ -85,8 +78,6 @@
 
 
 \chapter{Contents of enclosed CD}
-
-%change appropriately
 
 \begin{figure}
 	\dirtree{%
