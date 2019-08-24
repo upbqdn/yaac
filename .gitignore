@@ -1,0 +1,11 @@
+*.log
+*.aux
+*.fls
+*.fdb*
+*.lof
+*.out
+*.toc
+*.synctex*
+*_.tex
+thesis/auto/
+*.fmt
