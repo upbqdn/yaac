@@ -11,9 +11,8 @@
 % \usepackage[latin2]{inputenc} % LaTeX source encoded as ISO-8859-2
 
 \usepackage{graphicx} %graphics files inclusion
+\usepackage{mathtools}
 % \usepackage{subfig} %subfigures
-% \usepackage{amsmath} %advanced maths
-% \usepackage{amssymb} %additional math symbols
 
 \usepackage{dirtree} %directory tree visualisation
 
@@ -52,19 +51,22 @@
 \begin{document}
 
 \setsecnumdepth{part}
-\chapter{Introduction}
+
+\include{chapters/introduction}
 
 \setsecnumdepth{all}
-\chapter{Analysis and design}
 
-\chapter{Realisation}
+\include{chapters/preliminaries}
+
+\include{chapters/gb}
 
 \setsecnumdepth{part}
-\chapter{Conclusion}
+
+\include{chapters/conclusion}
 
 
 \bibliographystyle{iso690}
-\bibliography{mybibliographyfile}
+\bibliography{ref}
 
 \setsecnumdepth{all}
 \appendix
