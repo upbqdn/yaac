@@ -5,30 +5,36 @@
 % english thesis in English language
 % hidelinks remove colour boxes around hyperlinks
 
-\documentclass[thesis=M,english]{FITthesis}[2012/10/20]
-
-% \usepackage[utf8]{inputenc} % LaTeX source encoded as UTF-8
-% \usepackage[latin2]{inputenc} % LaTeX source encoded as ISO-8859-2
-
-\usepackage{graphicx} %graphics files inclusion
-\usepackage{mathtools}
-% \usepackage{subfig} %subfigures
+\documentclass[thesis=M,english]{FITthesis}[2019/12/23]
 
 \usepackage{dirtree} %directory tree visualisation
 
+\usepackage{mathtools}
+\usepackage{amsthm}
+
+\theoremstyle{definition}
+\newtheorem{defn}{Definition}[section]
+
 % % list of acronyms
 % \usepackage[acronym,nonumberlist,toc,numberedsection=autolabel]{glossaries}
+% \iflanguage{czech}{\renewcommand*{\acronymname}{Seznam pou{\v z}it{\' y}ch zkratek}}{}
 % \makeglossaries
 
-\department{Department of Theoretical Computer Science} \title{Gröbner Bases and
-  their Applications to Cryptanalysis}
+\department{Department of Theoretical Computer Science}
+
+\title{Gröbner Bases and their Applications to Cryptanalysis}
+
 \authorGN{Marek} %author's given name/names
+
 \authorFN{Bielik} %author's surname
+
 \author{Marek Bielik} %author's name without academic degrees
+
 \authorWithDegrees{Marek Bielik} %author's name with academic degrees
+
 \supervisor{Mgr. Martin Jureček}
 
-\acknowledgements{THANKS (remove entirely i case you do not with to thank
+\acknowledgements{THANKS (remove entirely in case you do not with to thank
   anyone)}
 
 \abstractEN{Summarize the contents and contribution of your work in a few
@@ -40,10 +46,10 @@
 \placeForDeclarationOfAuthenticity{Prague}
 
 \keywordsCS{Replace with comma-separated list of keywords in Czech.}
+
 \keywordsEN{Replace with comma-separated list of keywords in English.}
 
-\declarationOfAuthenticityOption{1} %select as appropriate, according to the
-                                    %desired license (integer 1-6)
+\declarationOfAuthenticityOption{1} %select as appropriate, according to the desired license (integer 1-6)
 
 % \website{http://site.example/thesis} %optional thesis URL
 
@@ -63,7 +69,6 @@
 \setsecnumdepth{part}
 
 \include{chapters/conclusion}
-
 
 \bibliographystyle{iso690}
 \bibliography{ref}
