@@ -11,9 +11,39 @@
 
 \usepackage{mathtools}
 \usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{enumitem}
+
+\newtheorem{thm}{Theorem}[subsection]
+\newtheorem{pr}[subsection]{Proposition}
+\newtheorem{lm}[subsection]{Lemma}
 
 \theoremstyle{definition}
-\newtheorem{defn}{Definition}[section]
+\newtheorem{df}[subsection]{Definition}
+\newtheorem{e}[subsection]{Example}
+
+\newtheoremstyle{break}% name
+  {}%         Space above, empty = `usual value'
+  {}%         Space below
+  {}% Body font
+  {}%         Indent amount (empty = no indent, \parindent = para indent)
+  {\bfseries}% Thm head font
+  {.}%        Punctuation after thm head
+  {\newline}% Space after thm head: \newline = linebreak
+  {}%         Thm head spec
+
+\theoremstyle{break}
+\newtheorem{examples}[subsection]{Example}
+
+\newenvironment{es}[1][]{% 
+\begin{examples}[#1]\leavevmode\vspace{-\baselineskip}%
+}{\end{examples}}
+
+\newenvironment{p}[1][\proofname]{%
+  \proof[\normalfont{\bfseries #1}]%
+}{\endproof}
+
+\DeclarePairedDelimiter\set\{\}
 
 % % list of acronyms
 % \usepackage[acronym,nonumberlist,toc,numberedsection=autolabel]{glossaries}
@@ -62,9 +92,7 @@
 
 \setsecnumdepth{all}
 
-\include{chapters/preliminaries}
-
-\include{chapters/gb}
+\include{chapters/gb/gb}
 
 \setsecnumdepth{part}
 
@@ -76,11 +104,17 @@
 \setsecnumdepth{all}
 \appendix
 
-\chapter{Acronyms}
+\chapter{Abbreviations and Symbols}
 % \printglossaries
 \begin{description}
-	\item[GUI] Graphical user interface
-	\item[XML] Extensible markup language
+	\item[$\mathbb{N} = $] the set of natural numbers
+  \item[$\mathbb{Z} = $] the set of integers
+  \item[$\mathbb{Q} = $] the set of rational numbers (fractions)
+  \item[$\mathbb{R} = $] the set of real numbers
+  \item[$\mathbb{C} = $] the set of complex numbers
+	\item[$\square$] indicates the end of a proof
+  \item[e.g.] (Latin \textit{exempli gratia}) for example 
+  \item[i.e.] (Latin \textit{id est}) that is  
 \end{description}
 
 

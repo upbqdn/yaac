@@ -11,8 +11,8 @@
 *.bbl
 *.blg
 .*
-thesis/auto/
-thesis/template/
+auto/
+template/
 *.old
 *.fmt
-res/local/
+local/
