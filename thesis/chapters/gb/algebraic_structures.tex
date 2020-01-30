@@ -1,39 +1,37 @@
 \section{Elementary algebraic structures}
+
 Let us introduce the rudiments of abstract algebra that will allow us to
 progress towards the application of Gröbner bases in algebraic cryptanalysis.
 
-\begin{df}
-  Let $A_1, \ldots, A_n$ be sets. Then the \textbf{Cartesian product} $A_1 \times \cdots
-  \times A_n$ is the set of all ordered $n$-tuples $\left( a_a, \ldots, a_n \right)$ such
-  that $a_i \in A_i$ for $1 \leq i \leq n$.
+\begin{df} Let $A_1, \ldots, A_n$ be sets. Then the \textbf{Cartesian product} $A_1 \times
+  \cdots \times A_n$ is the set of all ordered $n$-tuples $\left( a_a, \ldots, a_n
+  \right)$ such that $a_i \in A_i$ for $1 \leq i \leq n$.
 \end{df}
 
-\begin{df}
-  Let $A$ and $B$ be sets. A \textbf{map} is a set $\varphi \subseteq A \times B$ such that for
-  each $a \in A$ there is exactly one $b \in B$ with $\left( a, b \right) \in \varphi$.
+\begin{df} Let $A$ and $B$ be sets. A \textbf{map} is a set $\varphi \subseteq A \times B$ such
+  that for each $a \in A$ there is exactly one $b \in B$ with $\left( a, b \right) \in
+  \varphi$.
 \end{df}
 
-\begin{df}
-  Let $A$ be a set. A \textbf{binary operation} is a map from $A \times A$ to $A$.
+\begin{df} Let $A$ be a set. A \textbf{binary operation} is a map from $A \times A$
+  to $A$.
 \end{df}
 
 Group theory is central to abstract algebra. We will use the definition of a
 group to define the structures we will operate with throughout the rest of our
-work --- rings and their ideals, and fields. Such approach should make the
-definitions of these structures shorter and emphasize their relations.
+work --- rings, ideals, and fields. Such an approach should make the definitions
+of these structures shorter and emphasize their relations.
 
 Let us first start with a definition of a simpler structure than a group:
 
-\begin{df}
-  A \textbf{monoid} is a set $M$ with a binary operation $\left( a, b \right) \mapsto
-  a \circ b$ such that the following two axioms hold:
+\begin{df} A \textbf{monoid} is a set $M$ with a binary operation $\left( a, b
+  \right) \mapsto a \circ b$ such that the following two axioms hold:
   \begin{enumerate}[label=(\roman*)]
   \item $\left( a \circ b \right) \circ c = a \circ \left( b \circ c \right)$ for all $a, b, c \in
     M$,
   \item there is $e \in M$ such that $e \circ a = a \circ e = a$ for all $a \in M$.
-  \end{enumerate}
-  A monoid is called a \textbf{commutative monoid} if, in addition to (i) and
-  (ii), the following axiom also holds:
+  \end{enumerate} A monoid is called a \textbf{commutative monoid} if, in
+  addition to (i) and (ii), the following axiom also holds:
   \begin{itemize}
   \item[(iii)] $a \circ b = b \circ a$ for all $a, b \in M$.
   \end{itemize}
@@ -48,36 +46,34 @@ with the associated operation being implicit. We will also use this convention
 for all the subsequent algebraic structures, even when there will be multiple
 operations associated with the structure.
 
-\begin{df}
-  A \textbf{group} $G$ is a monoid in which for all $a \in G$, there is $b \in G$
-  with $a \circ b = b \circ a = e$. A group $G$ is an \textbf{Abelian group} if it is
-  also a commutative monoid.
+\begin{df} A \textbf{group} $G$ is a monoid in which for all $a \in G$, there is
+  $b \in G$ with $a \circ b = b \circ a = e$. A group $G$ is an \textbf{Abelian group} if
+  it is also a commutative monoid.
 \end{df}
 
 The element $b$ in the definition above is called the \textbf{inverse} of $a$.
 Note that Abelian groups are commutative groups.
 
-\begin{df} \label{ring_df}
-  A \textbf{ring} is a set $R$ with two binary operations $\left( a, b \right) \mapsto
-  a + b$ and $\left( a, b \right) \mapsto a \cdot b$, referred to as addition and
-  multiplication, such that the following axioms hold:
+\begin{df} \label{ring_df} A \textbf{ring} is a set $R$ with two binary
+  operations $\left( a, b \right) \mapsto a + b$ and $\left( a, b \right) \mapsto a \cdot b$,
+  referred to as addition and multiplication, such that the following axioms
+  hold:
   \begin{enumerate}[label=(\roman*)]
   \item the set $R$ is an Abelian group under addition with the \textbf{additive
-    identity} $0$,
-  \item the set $R$ is a monoid under multiplication with the \textbf{multiplicative
-    identity} $1$,
-  \item $a \cdot \left( b + c \right) = a \cdot b + a \cdot c$ and $\left( a + b \right)
-    \cdot c = a \cdot c + b \cdot c$ for all $a, b, c \in R$.
-  \end{enumerate}
-  A ring is a \textbf{commutative ring} if, under multiplication, $R$ is a
-  commutative monoid. 
+      identity} $0$,
+  \item the set $R$ is a monoid under multiplication with the
+    \textbf{multiplicative identity} $1$,
+  \item $a \cdot \left( b + c \right) = a \cdot b + a \cdot c$ and $\left( a + b \right) \cdot c
+    = a \cdot c + b \cdot c$ for all $a, b, c \in R$.
+  \end{enumerate} A ring is a \textbf{commutative ring} if, under
+  multiplication, $R$ is a commutative monoid.
 \end{df}
 
-The inverse under addition in a ring is called the \textbf{additive inverse} and
-the inverse under multiplication is the \textbf{multiplicative inverse}. Note
-that the axiom (iii) describes the left and right distributive laws. We will
-usually omit the symbol for multiplication and instead of $a \cdot b$, we will write
-$ab$.
+The inverse under addition in a ring is called the \textbf{additive inverse},
+and the inverse under multiplication is the \textbf{multiplicative inverse}.
+Note that the axiom (iii) describes the left and right distributive laws. We
+will usually omit the symbol for multiplication, and instead of $a \cdot b$, we will
+write $ab$.
 
 \begin{es}
   \begin{enumerate}[label=(\roman*)]
@@ -90,21 +86,18 @@ $ab$.
   \end{enumerate}
 \end{es}
 
-\begin{df} \label{ideal_df}
-  Let $R$ be a ring and $\emptyset \ne I \subseteq R$. Then $I$ is an \textbf{ideal} of $R$
-  if:
+\begin{df} \label{ideal_df} Let $R$ be a ring and $\emptyset \ne I \subseteq R$. Then $I$ is an
+  \textbf{ideal} of $R$ if:
   \begin{enumerate}[label=(\roman*)]
   \item $a+b \in I$ for all $a, b \in I$, and
   \item $ar \in I$ for all $a \in I$ and $r \in R$.
-  \end{enumerate}
-  The ideal $I$ is \textbf{proper} if $I \ne R$. 
+  \end{enumerate} The ideal $I$ is \textbf{proper} if $I \ne R$.
 \end{df}
 
 Note that an ideal $I$ of a ring $R$ is closed under addition. It is also closed
 under multiplication by any $r \in R$.
 
-\begin{pr}
-  Let $I$ be an ideal of a commutative ring $R$, then:
+\begin{pr} Let $I$ be an ideal of a commutative ring $R$, then:
   \begin{enumerate}[label=\normalfont{(\roman*)}]
   \item $a \cdot 0 = 0 \cdot a = 0$ for all $a \in R$.
   \item $0 \in I$, and
@@ -112,14 +105,12 @@ under multiplication by any $r \in R$.
   \end{enumerate}
 \end{pr}
 
-\begin{p}
-  ~\begin{enumerate}[label=(\roman*)]
+\begin{p} ~\begin{enumerate}[label=(\roman*)]
   \item Suppose $a \in R$. Then
-    \begin{eqnarray*}
-      a + a \cdot 0 & = & a \cdot 1 + a \cdot 0 \\
-                & = & a \left( 1 + 0 \right) \\
-                & = & a \cdot 1 \\
-                & = & a.
+    \begin{eqnarray*} a + a \cdot 0 & = & a \cdot 1 + a \cdot 0 \\
+                                & = & a \left( 1 + 0 \right) \\
+                                & = & a \cdot 1 \\
+                                & = & a.
     \end{eqnarray*}
     Adding the additive inverse of $a$ on both sides gives $a \cdot 0 = 0$. Since
     $R$ is commutative, $0 \cdot a = 0$ also holds.
@@ -146,8 +137,7 @@ Considering our definition of rings, note that an ideal might not be a ring
 itself. For example, consider the ring of integers and its ideal consisting of
 even numbers. This ideal is not a ring since it has no multiplicative identity.
 
-\begin{df}
-  A \textbf{field} $F$ is a ring where the set $F \setminus \set*{0}$ is an
+\begin{df} A \textbf{field} $F$ is a ring where the set $F \setminus \set*{0}$ is an
   Abelian group under multiplication with the \textbf{multiplicative identity}
   1.
 \end{df}
@@ -175,4 +165,4 @@ as well.
 We will often work with the finite field $\mathbb{Z}_2$, which merits a short
 comment. We will denote this field $\mathbb{F}_2$. The additive and
 multiplicative identities are $0$ and $1$, respectively. The additive inverse of
-$0$ is $0$. The element $1$ is also its own additive and multiplicative inverse.
+$0$ is $0$. The element $1$ is also its additive and multiplicative inverse.
