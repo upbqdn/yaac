@@ -8,29 +8,49 @@
 \documentclass[thesis=M,english]{FITthesis}[2019/12/23]
 
 \usepackage{dirtree} %directory tree visualisation
-
 \usepackage{mathtools}
 \usepackage{amsthm}
 \usepackage{amssymb}
 \usepackage{enumitem}
+\usepackage{relsize}
 
-\newtheorem{thm}{Theorem}[subsection]
+\hypersetup{
+  colorlinks   = true, %Colours links instead of ugly boxes
+  urlcolor     = blue, %Colour for external hyperlinks
+  linkcolor    = blue, %Colour of internal links
+  citecolor   = red %Colour of citations
+}
+
+\newtheorem{thm}[subsection]{Theorem}
 \newtheorem{pr}[subsection]{Proposition}
 \newtheorem{lm}[subsection]{Lemma}
 
-\theoremstyle{definition}
+\newtheoremstyle{dfstyle}% % Name
+  {}%                      % Space above
+  {}%                      % Space below
+  {}%                      % Body font
+  {}%                      % Indent amount
+  {\bfseries}%             % Theorem head font
+  {.}%                     % Punctuation after theorem head
+  { }%                     % Space after theorem head, ' ', or \newline
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+
+\theoremstyle{dfstyle}
 \newtheorem{df}[subsection]{Definition}
+
+\theoremstyle{definition}
 \newtheorem{e}[subsection]{Example}
+\newtheorem{re}[subsection]{Remark}
 
 \newtheoremstyle{break}% name
-  {}%         Space above, empty = `usual value'
-  {}%         Space below
+  {}% Space above, empty = `usual value'
+  {}% Space below
   {}% Body font
-  {}%         Indent amount (empty = no indent, \parindent = para indent)
+  {}% Indent amount (empty = no indent, \parindent = para indent)
   {\bfseries}% Thm head font
-  {.}%        Punctuation after thm head
+  {.}% Punctuation after thm head
   {\newline}% Space after thm head: \newline = linebreak
-  {}%         Thm head spec
+  {}%  Thm head spec
 
 \theoremstyle{break}
 \newtheorem{examples}[subsection]{Example}
@@ -43,12 +63,16 @@
   \proof[\normalfont{\bfseries #1}]%
 }{\endproof}
 
+\newenvironment{ps}[1][\proofname]{%
+  \proof[\normalfont{\bfseries #1}]\leavevmode\vspace{-\topskip}%
+}{\endproof}
+
 \DeclarePairedDelimiter\set\{\}
 
 % % list of acronyms
-% \usepackage[acronym,nonumberlist,toc,numberedsection=autolabel]{glossaries}
-% \iflanguage{czech}{\renewcommand*{\acronymname}{Seznam pou{\v z}it{\' y}ch zkratek}}{}
-% \makeglossaries
+\usepackage[acronym,nonumberlist,toc,numberedsection=autolabel]{glossaries}
+\iflanguage{czech}{\renewcommand*{\acronymname}{Seznam pou{\v z}it{\' y}ch zkratek}}{}
+\makeglossaries
 
 \department{Department of Theoretical Computer Science}
 
@@ -105,9 +129,10 @@
 \appendix
 
 \chapter{Abbreviations and Symbols}
-% \printglossaries
+\printglossaries
 \begin{description}
-	\item[$\mathbb{N} = $] the set of natural numbers
+	\item[$\mathbb{N}_0 = $] the set of natural numbers including zero
+	\item[$\mathbb{N}_{>0} = $] the set of natural numbers excluding zero
   \item[$\mathbb{Z} = $] the set of integers
   \item[$\mathbb{Q} = $] the set of rational numbers (fractions)
   \item[$\mathbb{R} = $] the set of real numbers

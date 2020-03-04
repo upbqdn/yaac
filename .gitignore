@@ -16,3 +16,6 @@ template/
 *.old
 *.fmt
 local/
+*.acn
+*.glo
+*.ist

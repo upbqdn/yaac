@@ -30,8 +30,9 @@ Let us first start with a definition of a simpler structure than a group:
   \item $\left( a \circ b \right) \circ c = a \circ \left( b \circ c \right)$ for all $a, b, c \in
     M$,
   \item there is $e \in M$ such that $e \circ a = a \circ e = a$ for all $a \in M$.
-  \end{enumerate} A monoid is called a \textbf{commutative monoid} if, in
-  addition to (i) and (ii), the following axiom also holds:
+  \end{enumerate}
+  A monoid is called a \textbf{commutative monoid} if, in addition to (i) and
+  (ii), the following axiom also holds:
   \begin{itemize}
   \item[(iii)] $a \circ b = b \circ a$ for all $a, b \in M$.
   \end{itemize}
@@ -54,10 +55,11 @@ operations associated with the structure.
 The element $b$ in the definition above is called the \textbf{inverse} of $a$.
 Note that Abelian groups are commutative groups.
 
-\begin{df} \label{ring_df} A \textbf{ring} is a set $R$ with two binary
-  operations $\left( a, b \right) \mapsto a + b$ and $\left( a, b \right) \mapsto a \cdot b$,
-  referred to as addition and multiplication, such that the following axioms
-  hold:
+\begin{df}
+  \label{ring_df}
+  A \textbf{ring} is a set $R$ with two binary operations $\left( a, b \right) \mapsto
+  a + b$ and $\left( a, b \right) \mapsto a \cdot b$, referred to as addition and
+  multiplication, such that the following axioms hold:
   \begin{enumerate}[label=(\roman*)]
   \item the set $R$ is an Abelian group under addition with the \textbf{additive
       identity} $0$,
@@ -86,8 +88,9 @@ write $ab$.
   \end{enumerate}
 \end{es}
 
-\begin{df} \label{ideal_df} Let $R$ be a ring and $\emptyset \ne I \subseteq R$. Then $I$ is an
-  \textbf{ideal} of $R$ if:
+\begin{df}
+  \label{ideal_df}
+  Let $R$ be a ring and $\emptyset \ne I \subseteq R$. Then $I$ is an \textbf{ideal} of $R$ if:
   \begin{enumerate}[label=(\roman*)]
   \item $a+b \in I$ for all $a, b \in I$, and
   \item $ar \in I$ for all $a \in I$ and $r \in R$.
@@ -105,7 +108,8 @@ under multiplication by any $r \in R$.
   \end{enumerate}
 \end{pr}
 
-\begin{p} ~\begin{enumerate}[label=(\roman*)]
+\begin{p}
+  ~\begin{enumerate}[label=(\roman*)]
   \item Suppose $a \in R$. Then
     \begin{eqnarray*} a + a \cdot 0 & = & a \cdot 1 + a \cdot 0 \\
                                 & = & a \left( 1 + 0 \right) \\
@@ -122,16 +126,19 @@ under multiplication by any $r \in R$.
   \end{enumerate}
 \end{p}
 
-There is an analogy from modular arithmetic that illustrates an intuitive view
-of ideals --- they can be regarded as a generalization of a zero in a number set
-such as the integers. Consider the ring $\mathbb{Z}_n$ of integers modulo a
-given integer $n \in \mathbb{Z}$. The exact set of integers that we identify with
-$0$ in $\mathbb{Z}_n$ is the set $n \mathbb{Z} = \set*{nm | m \in \mathbb{Z}}$.
-This set meets the criteria for being an ideal ((i) and (ii) of definition
-\ref{ideal_df}) of $\mathbb{Z}$ and its elements ``behave'' like $0$ in
-$\mathbb{Z}$: adding two elements of $n \mathbb{Z}$ yields another element of $n
-\mathbb{Z}$ and multiplying any element of $n \mathbb{Z}$ again yields an
-element of $n \mathbb{Z}$.
+\begin{re}
+  \label{ideal_re}
+  There is an analogy from modular arithmetic that illustrates an intuitive view
+  of ideals --- they can be regarded as a generalization of a zero in a number
+  set such as the integers. Consider the ring $\mathbb{Z}_n$ of integers modulo
+  a given integer $n \in \mathbb{Z}$. The exact set of integers that we identify
+  with $0$ in $\mathbb{Z}_n$ is the set $n \mathbb{Z} = \set*{nm | m \in
+    \mathbb{Z}}$. This set meets the criteria for being an ideal ((i) and (ii)
+  of definition \ref{ideal_df}) of $\mathbb{Z}$ and its elements ``behave'' like
+  $0$ in $\mathbb{Z}$: adding two elements of $n \mathbb{Z}$ yields another
+  element of $n \mathbb{Z}$ and multiplying any element of $n \mathbb{Z}$ again
+  yields an element of $n \mathbb{Z}$.
+\end{re}
 
 Considering our definition of rings, note that an ideal might not be a ring
 itself. For example, consider the ring of integers and its ideal consisting of
@@ -166,3 +173,33 @@ We will often work with the finite field $\mathbb{Z}_2$, which merits a short
 comment. We will denote this field $\mathbb{F}_2$. The additive and
 multiplicative identities are $0$ and $1$, respectively. The additive inverse of
 $0$ is $0$. The element $1$ is also its additive and multiplicative inverse.
+
+% \begin{df}
+%   Let $F$ be a field. An $\mathbf{F}$\textbf{-vector space} $V$ is an Abelian
+%   group with addition and an additional operation $\circ : F \times V \mapsto V$, called
+%   \textbf{scalar multiplication}, such that for all $\alpha, \beta \in F$ and $v, w \in V$,
+%   the following properties hold:
+%   \begin{enumerate}[label=(\roman*)]
+%   \item $\alpha \circ \left( v + w \right) = \alpha \circ v + \alpha \circ w$,
+%   \item $\left( \alpha + \beta \right) \circ v = \alpha \circ v + \beta \circ v$,
+%   \item $\left( \alpha \cdot \beta \right) \circ v = \alpha \circ \left( \beta \circ v \right)$, and
+%   \item $1 \circ v = v$.
+%   \end{enumerate}
+% \end{df}
+
+% We call the elements of the vector space $V$ \textbf{vectors}, whereas the
+% elements of the field $F$ are called \textbf{scalars}. Even though the zero
+% scalar and zero vector are different objects, we will denote them both by 0.
+
+% \begin{df}
+%   Let $v_1, \ldots, v_n$ be pairwise different vectors in an $F$-vector space. Then
+%   the sum \[\sum_{i = 1}^{n} \alpha_i \cdot v_i \quad \left( \alpha_i \in F \text{ for } 1 \le i \le n
+%     \right)\] is a \textbf{linear combination} of the $v_i$ with coefficients
+%   $\alpha_i$.
+% \end{df}
+
+% \begin{e}
+%   Let $F$ be a field and $1 \le n \in \mathbb{N}$. Define an addition on $F^n$ by
+%   setting \[\left( v_1, \ldots, v_n \right) + \left( w_1, \ldots, w_n \right) = \left(
+%       v_1 + w_1, \ldots, v_n + w_n\right)\] where $v_i, w_i \in F$ for $1 \le i \le n$.
+% \end{e}
