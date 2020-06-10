@@ -1,3 +1,6 @@
+*.org
+magma_log
+__pycache__/
 *.log
 *.aux
 *.fls
