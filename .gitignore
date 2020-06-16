@@ -1,4 +1,7 @@
 *.org
+*.cfg
+bin/
+lib*/
 *_sage.py
 magma_log
 __pycache__/
