@@ -1,10 +1,10 @@
 *.org
-*.cfg
-bin/
-lib*/
-*_sage.py
+*.html
+*.prof
+.*
+*.d
+venv/
 magma_log
-__pycache__/
 *.log
 *.aux
 *.fls
@@ -13,11 +13,8 @@ __pycache__/
 *.out
 *.toc
 *.synctex*
-*_.tex
-*.d
 *.bbl
 *.blg
-.*
 auto/
 template/
 *.old
