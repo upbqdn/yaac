@@ -1,5 +1,4 @@
 from sage.all import *
-import sys
 import random
 from ast import literal_eval
 
@@ -9,8 +8,6 @@ from sage.rings.polynomial.pbori import BooleanPolynomialIdeal as BPIdeal
 from sage.rings.polynomial.polynomial_ring_constructor import \
     BooleanPolynomialRing_constructor as BPRing
 from sage.rings.polynomial.pbori import substitute_variables
-
-sys.setrecursionlimit(100_000)
 
 
 class PS():
@@ -110,27 +107,17 @@ class SR(sr.SR_gf2):
                                  for i in range(0, len(sboxes), 12)))
 
         def separate_lm(polys):
-            return dict((p.lm(), p.subs({p.lm(): 0})) for p in polys)
+            return dict((str((p.lm())), p.subs({p.lm(): 0})) for p in polys)
 
         def subs_vars(polys, vars_, ring):
-            polys_subs = []
-            for p in polys:
-                # Substitute the variables using Python strings.
-                p = str(p)
-                for var, val in vars_.items():
-                    p = p.replace(str(var), '(' + str(val) + ')')
-                polys_subs.append(ring(p))
-
-                # Substitute the variables using PolyBori.
-                # gens = ring.gens()
-                # p = ring(p)
-                # for var, val in vars_.items():
-                #     gens = [
-                #         ring(val) if ring(var) == ring(i) else ring(i)
-                #         for i in gens
-                #     ]
-                # polys_subs.append(substitute_variables(ring, gens, p))
-            return polys_subs
+            if not polys:
+                return []
+            else:
+                gens = [
+                    ring(vars_[str(i)]) if str(i) in vars_ else ring(i)
+                    for i in polys[0].ring().gens()
+                ]
+                return [substitute_variables(ring, gens, p) for p in polys]
 
         ps_raw = self._ps_raw()
         w_vars = {}
@@ -141,6 +128,7 @@ class SR(sr.SR_gf2):
         for r_polys, ks_polys in zip(ps_raw_it, ps_raw_it):
             vars_to_subs = {}
             x_vars = {}
+
             # Express the key schedule in the variables of the initial key.
             for sbox in sboxes_gb(ks_polys[self.s_size:]):
                 x_vars.update(separate_lm(sbox))
@@ -149,6 +137,7 @@ class SR(sr.SR_gf2):
                 subs_vars(subs_vars(ks_polys[:self.s_size], x_vars, ring),
                           s_vars, ring))
             vars_to_subs.update(s_vars)
+
             # Express the round in the variables of the initial key.
             for sbox in sboxes_gb(r_polys[self.s_size:]):
                 vars_to_subs.update(separate_lm(subs_vars(sbox, w_vars, ring)))
@@ -162,7 +151,7 @@ class SR(sr.SR_gf2):
 
 r = 1
 c = 2
-n = 2
+n = 10
 e = 4
 order = 'lex'
 
