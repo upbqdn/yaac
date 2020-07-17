@@ -47,31 +47,6 @@ class SR(sr.SR_gf2):
         self.order = kwargs.get('order', 'lex')
         self.s_size = r * c * e
 
-    def polynomial_system(self,
-                          P=None,
-                          K=None,
-                          C=None,
-                          aux_vars=False,
-                          key_vars_only=False):
-        if aux_vars and key_vars_only:
-            raise ValueError(
-                '"aux_vars" and "key_vars_only" cannot be used at the same '
-                'time')
-        elif key_vars_only:
-            return self._ps_key_vars_only()
-        elif aux_vars:
-            return self._ps_aux_vars()
-        else:
-            return super().polynomial_system(P, K, C)
-
-    def _ps_aux_vars(self):
-        ps_raw = self._ps_raw()
-        ps_raw['polys'] = []
-        for s in ps_raw['ps'].parts():
-            for p in s:
-                ps_raw['polys'].append(p)
-        return PS(**ps_raw)
-
     def _ps_raw(self):
         for _ in range(2**10):
             key = self.vector(random.choices(range(2), k=self.s_size))
@@ -97,7 +72,7 @@ class SR(sr.SR_gf2):
             'order': self.order
         }
 
-    def _ps_key_vars_only(self):
+    def ps_key_vars(self, n=1):
         def sboxes_gb(sboxes):
             return (BPIdeal(
                 BPRing(names=sbox[0].variables(),
@@ -148,15 +123,23 @@ class SR(sr.SR_gf2):
         ps_raw['polys'] = polys
         return PS(**ps_raw)
 
+    def ps_aux_vars(self, n=1):
+        ps_raw = self._ps_raw()
+        ps_raw['polys'] = []
+        for s in ps_raw['ps'].parts():
+            for p in s:
+                ps_raw['polys'].append(p)
+        return PS(**ps_raw)
 
-r = 1
+
+r = 2
 c = 2
-n = 10
+n = 2
 e = 4
 order = 'lex'
 
 rijndael = SR(n, r, c, e, order=order)
-ps = rijndael.polynomial_system(key_vars_only=True, aux_vars=False)
+ps = rijndael.ps_key_vars(n=3)
 with sr.AllowZeroInversionsContext(rijndael):
     for key in ps.keys():
         print('Key valid:', ps.ct == rijndael(P=ps.pt, K=rijndael.vector(key)))
