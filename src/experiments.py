@@ -16,16 +16,35 @@ class PS():
             setattr(self, k, v)
 
     def variety(self):
-        magma_dict = {'lex': 'lex', 'deglex': 'glex', 'degrevlex': 'grevlex'}
-        BPRm = ('P' +
-                str(self.ring.gens()).replace('(', '<').replace(')', '>') +
-                ' := ' + 'BooleanPolynomialRing(' +
-                str(self.ring.n_variables()) + ', "' + magma_dict[self.order] +
-                '"); ')
-        Im = 'I := Ideal(' + str(self.polys) + ');'
-        gbm = 'GroebnerBasis(I);'
+        text_output = False
+        orders = {'lex': 'lex', 'deglex': 'glex', 'degrevlex': 'grevlex'}
+        # TODO: Use [text := text.replace(a, b) for a, b in replacements][-1]
+        # instead of plain .replace to avoid repetition
+        BPR_m = ('P' +
+                 str(self.ring.gens()).replace('(', '<').replace(')', '>') +
+                 ' := BooleanPolynomialRing(' + str(self.ring.n_variables()) +
+                 ', "' + orders[self.order] + '");\n\n')
+        magma.eval(BPR_m)
+        polys_m = []
+        polys_txt = ''
+        for i in range(len(self.polys)):
+            poly = self.polys[i]
+            i = str(i)
+            monomials = poly.monomials()
+            p_a = ' + '.join(str(m) for m in monomials[:len(monomials) // 2])
+            p_b = ' + '.join(str(m) for m in monomials[len(monomials) // 2:])
+            magma.eval('p_a' + i + ' := ' + p_a + ';\n')
+            magma.eval('p_b' + i + ' := ' + p_b + ';\n')
+            magma.eval('p' + i + ' := p_a' + i + ' + p_b' + i + ';\n')
+            polys_m += ['p' + i]
+            if text_output:
+                polys_txt += 'p' + i + ' := ' + str(poly) + ';\n\n'
         print('Attempting to compute the gb.')
-        magma.eval(BPRm + Im + gbm).replace('\n', '')
+        I_m = 'I := Ideal(' + str(polys_m) + ');\n\n GroebnerBasis(I);\n'
+        if text_output:
+            with open('magma.txt', 'w') as f:
+                f.write(BPR_m + polys_txt + I_m)
+        magma.eval(I_m)
         print('Attempting to obtain the variety.')
         self.V = literal_eval(
             magma.eval('Variety(I)').replace('<', '(').replace('>', ')'))
@@ -47,7 +66,7 @@ class SR(sr.SR_gf2):
         self.order = kwargs.get('order', 'lex')
         self.s_size = r * c * e
 
-    def _ps_raw(self):
+    def _ps_raw(self, n=1):
         for _ in range(2**10):
             key = self.vector(random.choices(range(2), k=self.s_size))
             pt = self.vector(random.choices(range(2), k=self.s_size))
@@ -124,7 +143,7 @@ class SR(sr.SR_gf2):
         return PS(**ps_raw)
 
     def ps_aux_vars(self, n=1):
-        ps_raw = self._ps_raw()
+        ps_raw = self._ps_raw(n)
         ps_raw['polys'] = []
         for s in ps_raw['ps'].parts():
             for p in s:
@@ -132,9 +151,9 @@ class SR(sr.SR_gf2):
         return PS(**ps_raw)
 
 
-r = 2
-c = 2
-n = 2
+r = 4
+c = 4
+n = 1
 e = 4
 order = 'lex'
 
