@@ -9,7 +9,7 @@ from sage.rings.polynomial.polynomial_ring_constructor import \
     BooleanPolynomialRing_constructor as BPRing
 from sage.rings.polynomial.pbori import substitute_variables
 
-from colorama import Back, Style
+from colorama import Back, Fore
 
 
 class PS():
@@ -43,13 +43,13 @@ class PS():
             polys_m += ['p' + i]
             if text_output:
                 polys_txt += 'p' + i + ' := ' + str(poly) + ';\n\n'
-        print('Attempting to compute the gb.')
+        print(Fore.CYAN + 'Attempting to compute the gb.' + Fore.RESET)
         I_m = 'I := Ideal(' + str(polys_m) + ');\n\n GroebnerBasis(I);\n'
         if text_output:
             with open('magma.txt', 'w') as f:
                 f.write(BPR_m + polys_txt + I_m)
         self.gb = magma.eval(I_m)
-        print('Attempting to obtain the variety.')
+        print(Fore.CYAN + 'Attempting to obtain the variety.' + Fore.RESET)
         self.V = literal_eval(
             magma.eval('Variety(I)').replace('<', '(').replace('>', ')'))
 
@@ -113,7 +113,7 @@ class SR(sr.SR_gf2):
                     for sbox in (sboxes[i:i + 12]
                                  for i in range(0, len(sboxes), 12)))
 
-        def separate_lm(polys):
+        def sep_lm(polys):
             return dict((str((p.lm())), p.subs({p.lm(): 0})) for p in polys)
 
         def subs_vars(polys, vars_, ring):
@@ -127,49 +127,48 @@ class SR(sr.SR_gf2):
                 return [substitute_variables(ring, gens, p) for p in polys]
 
         ps_raw = self._ps_raw(n)
-        w_vars = {}
-        s_vars = {}
-        eliminated_vars = []
-        ring = ps_raw['ring']
-        ps_raw_it = iter(ps_raw['ps'].parts())
-        for r_polys, ks_polys in zip(ps_raw_it, ps_raw_it):
-            vars_to_subs = {}
-            x_vars = {}
-
-            # Express the key schedule in the variables of the initial key.
-            for sbox in sboxes_gb(ks_polys[self.s_size:]):
-                x_vars.update(separate_lm(sbox))
-            eliminated_vars += list(x_vars.keys())
-            s_vars = separate_lm(
-                subs_vars(subs_vars(ks_polys[:self.s_size], x_vars, ring),
-                          s_vars, ring))
-            vars_to_subs.update(s_vars)
-
-            # Express the round in the variables of the initial key.
-            for sbox in sboxes_gb(r_polys[self.s_size:]):
-                vars_to_subs.update(separate_lm(subs_vars(sbox, w_vars, ring)))
-            eliminated_vars += list(w_vars.keys()) + list(vars_to_subs.keys())
-            polys = subs_vars(r_polys[:self.s_size], vars_to_subs, ring)
-            w_vars = separate_lm(polys)
-        ps_raw['ring'] = ring.remove_var(*eliminated_vars)
-        ps_raw['polys'] = polys
+        ps_raw['polys'] = []
+        for ps in ps_raw['ps']:
+            w_vars = {}
+            s_vars = {}
+            elim_vars = []
+            ring = ps_raw['ring']
+            ps_raw_it = iter(ps.parts())
+            for r_polys, ks_polys in zip(ps_raw_it, ps_raw_it):
+                vars_to_subs = {}
+                x_vars = {}
+                # Express the key schedule in the variables of the initial key.
+                for sbox in sboxes_gb(ks_polys[self.s_size:]):
+                    x_vars.update(sep_lm(sbox))
+                elim_vars += list(x_vars.keys())
+                s_vars = sep_lm(
+                    subs_vars(subs_vars(ks_polys[:self.s_size], x_vars, ring),
+                              s_vars, ring))
+                vars_to_subs.update(s_vars)
+                # Express the round in the variables of the initial key.
+                for sbox in sboxes_gb(r_polys[self.s_size:]):
+                    vars_to_subs.update(sep_lm(subs_vars(sbox, w_vars, ring)))
+                elim_vars += list(w_vars.keys()) + list(vars_to_subs.keys())
+                polys = subs_vars(r_polys[:self.s_size], vars_to_subs, ring)
+                w_vars = sep_lm(polys)
+            ps_raw['polys'] += [polys]
+        ps_raw['ring'] = ring.remove_var(*elim_vars)
         return PS(**ps_raw)
 
     def ps_aux_vars(self, n=1):
-        ps_raw = self._ps_raw(n)
-        ps_raw['polys'] = [[p for s in ss.parts() for p in s]
-                           for ss in ps_raw['ps']]
-        return PS(**ps_raw)
+        ps = self._ps_raw(n)
+        ps['polys'] = [[p for ss in s.parts() for p in ss] for s in ps['ps']]
+        return PS(**ps)
 
 
-r = 2
+r = 1
 c = 2
-n = 1
+n = 3
 e = 4
 order = 'lex'
 
 rijndael = SR(n, r, c, e, order=order)
-ps = rijndael.ps_aux_vars(n=2)
+ps = rijndael.ps_key_vars(n=9)
 valid_keys = []
 with sr.AllowZeroInversionsContext(rijndael):
     for key in ps.keys(unique_polys_only=False):
@@ -178,7 +177,7 @@ with sr.AllowZeroInversionsContext(rijndael):
                 break
         else:
             valid_keys += [key]
-            print(Back.GREEN + 'A valid key found.' + Style.RESET_ALL)
+            print(Back.GREEN + 'A valid key found.' + Back.RESET)
 
 if not valid_keys:
-    print(Back.RED + 'No valid key found.' + Style.RESET_ALL)
+    print(Back.RED + 'No valid keys found.' + Back.RESET)
