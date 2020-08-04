@@ -1,17 +1,23 @@
-from sage.all import *
-import random
 from ast import literal_eval
 
+from colorama import Back, Fore
+from sage.all import *
 from sage.crypto.mq import sr
 from sage.interfaces.magma import magma
+from sage.misc.flatten import flatten
+from sage.misc.prandom import randrange as rrange
+from sage.misc.randstate import set_random_seed
+from sage.parallel.decorate import parallel
+from sage.rings.polynomial import pbori
 from sage.rings.polynomial.pbori import BooleanPolynomialIdeal as BPIdeal
 from sage.rings.polynomial.polynomial_ring_constructor import \
     BooleanPolynomialRing_constructor as BPRing
-from sage.rings.polynomial.pbori import substitute_variables
-
-from colorama import Back, Fore
+from sage.sat.boolean_polynomials import solve as solve_sat
 
 NCPUS = 48
+PRINT_DETAILS = True
+
+set_random_seed()
 
 
 class PS():
@@ -19,19 +25,24 @@ class PS():
         for k, v in kwargs.items():
             setattr(self, k, v)
 
+    def _sat_variety(self):
+        pass
+
     def _variety(self, unique_polys_only=False):
+        def mrep(s, d):
+            return s if not d else mrep(s.replace(*d.popitem()), d)
+
         text_output = False
         orders = {'lex': 'lex', 'deglex': 'glex', 'degrevlex': 'grevlex'}
-        # TODO: Use [text := text.replace(a, b) for a, b in replacements][-1]
-        # instead of plain .replace to avoid repetition
-        BPR_m = ('P' +
-                 str(self.ring.gens()).replace('(', '<').replace(')', '>') +
-                 ' := BooleanPolynomialRing(' + str(self.ring.n_variables()) +
+        BPR_m = ('P' + mrep(str(self.ring.gens()), {
+            '(': '<',
+            ')': '>'
+        }) + ' := BooleanPolynomialRing(' + str(self.ring.n_variables()) +
                  ', "' + orders[self.order] + '");\n\n')
         magma.eval(BPR_m)
         polys_m = []
         polys_txt = ''
-        polys = [p for s in self.polys for p in s]
+        polys = flatten(self.polys)
         if unique_polys_only:
             polys = set(polys)
         for poly, i in zip(polys, range(len(polys))):
@@ -45,15 +56,20 @@ class PS():
             polys_m += ['p' + i]
             if text_output:
                 polys_txt += 'p' + i + ' := ' + str(poly) + ';\n\n'
-        print(Fore.CYAN + 'Attempting to compute the gb.' + Fore.RESET)
+        if PRINT_DETAILS:
+            print(Fore.CYAN + 'Attempting to compute the gb.' + Fore.RESET)
         I_m = 'I := Ideal(' + str(polys_m) + ');\n\n GroebnerBasis(I);\n'
         if text_output:
             with open('magma.txt', 'w') as f:
                 f.write(BPR_m + polys_txt + I_m)
         self.gb = magma.eval(I_m)
-        print(Fore.CYAN + 'Attempting to obtain the variety.' + Fore.RESET)
+        if PRINT_DETAILS:
+            print(Fore.CYAN + 'Attempting to obtain the variety.' + Fore.RESET)
         self.V = literal_eval(
-            magma.eval('Variety(I)').replace('<', '(').replace('>', ')'))
+            mrep(magma.eval('Variety(I)'), {
+                '<': '[',
+                '>': ']'
+            }))
 
     def keys(self, unique_polys_only=False):
         try:
@@ -61,7 +77,7 @@ class PS():
         except AttributeError:
             self._variety(unique_polys_only)
         finally:
-            self._keys = [v[-len(list(self.key_orig)):] for v in self.V]
+            self._keys = [v[-len(self.key_orig.list()):] for v in self.V]
             return self._keys
 
 
@@ -78,10 +94,11 @@ class SR(sr.SR_gf2):
             ps_raw['ct'] = []
             ps_raw['ps'] = []
             ps_raw['key_orig'] = self.vector(
-                random.choices(range(2), k=self.s_size))
+                [rrange(0, 2) for i in range(self.s_size)])
             for _ in range(n):
                 for _ in range(2**7):
-                    pt = self.vector(random.choices(range(2), k=self.s_size))
+                    pt = self.vector(
+                        [rrange(0, 2) for i in range(self.s_size)])
                     if pt in ps_raw['pt']:
                         continue
                     try:
@@ -119,6 +136,10 @@ class SR(sr.SR_gf2):
             return dict((str((p.lm())), p.subs({p.lm(): 0})) for p in polys)
 
         def sub_vars(polys, vars_):
+            @parallel(ncpus=NCPUS)
+            def substitute_variables(poly):
+                return pbori.substitute_variables(ring, gens, poly)
+
             if not polys:
                 return []
             else:
@@ -126,7 +147,7 @@ class SR(sr.SR_gf2):
                     ring(vars_[str(i)]) if str(i) in vars_ else ring(i)
                     for i in polys[0].ring().gens()
                 ]
-                return [substitute_variables(ring, gens, p) for p in polys]
+                return [e[1] for e in substitute_variables(list(polys))]
 
         @parallel(ncpus=NCPUS)
         def elim_aux_vars(ps):
@@ -141,8 +162,8 @@ class SR(sr.SR_gf2):
                 for sbox in sboxes_gb(ks_polys[self.s_size:]):
                     x_vars.update(sep_lm(sbox))
                 elim_vars += list(x_vars.keys())
-                s_vars = sep_lm(sub_vars(sub_vars(ks_polys[:self.s_size],
-                                                  x_vars), s_vars))
+                s_vars = sep_lm(
+                    sub_vars(sub_vars(ks_polys[:self.s_size], x_vars), s_vars))
                 vars_to_sub.update(s_vars)
                 # Express the round in the vars of the initial key.
                 for sbox in sboxes_gb(r_polys[self.s_size:]):
@@ -150,13 +171,19 @@ class SR(sr.SR_gf2):
                 elim_vars += list(w_vars.keys()) + list(vars_to_sub.keys())
                 polys = sub_vars(r_polys[:self.s_size], vars_to_sub)
                 w_vars = sep_lm(polys)
-            return polys, elim_vars
+            nonlocal ring
+            ring = ring.remove_var(*elim_vars)
+
+            @parallel(ncpus=NCPUS)
+            def trim_poly(poly):
+                return ring(poly)
+
+            return [e[1] for e in trim_poly(polys)]
 
         ps_raw = self._ps_raw(n)
         ring = ps_raw['ring']
-        reduced_polys = [e[1] for e in elim_aux_vars(ps_raw['ps'])]
-        ps_raw['polys'] = [e[0] for e in reduced_polys]
-        ps_raw['ring'] = ring.remove_var(*reduced_polys[0][1])
+        ps_raw['polys'] = [e[1] for e in elim_aux_vars(ps_raw['ps'])]
+        ps_raw['ring'] = ps_raw['polys'][0][0].ring()
         return PS(**ps_raw)
 
     def ps_aux_vars(self, n=1):
@@ -167,12 +194,12 @@ class SR(sr.SR_gf2):
 
 r = 2
 c = 1
-n = 9
+n = 4
 e = 4
 order = 'lex'
 
 rijndael = SR(n, r, c, e, order=order)
-ps = rijndael.ps_key_vars(n=40)
+ps = rijndael.ps_key_vars(n=5)
 valid_keys = []
 with sr.AllowZeroInversionsContext(rijndael):
     for key in ps.keys(unique_polys_only=False):
@@ -181,7 +208,11 @@ with sr.AllowZeroInversionsContext(rijndael):
                 break
         else:
             valid_keys += [key]
-            print(Back.GREEN + 'A valid key found.' + Back.RESET)
+            print(Back.GREEN + 'A valid key found.' + Back.RESET, end='')
+            if key == ps.key_orig.list():
+                print(' (This key matches the original key.)')
+            else:
+                print()
 
 if not valid_keys:
     print(Back.RED + 'No valid keys found.' + Back.RESET)
