@@ -3,7 +3,6 @@ from ast import literal_eval
 from colorama import Back, Fore
 from sage.all import *
 from sage.crypto.mq import sr
-from sage.interfaces.magma import magma
 from sage.misc.flatten import flatten
 from sage.misc.prandom import randrange as rrange
 from sage.misc.randstate import set_random_seed
@@ -12,7 +11,6 @@ from sage.rings.polynomial import pbori
 from sage.rings.polynomial.pbori import BooleanPolynomialIdeal as BPIdeal
 from sage.rings.polynomial.polynomial_ring_constructor import \
     BooleanPolynomialRing_constructor as BPRing
-from sage.sat.boolean_polynomials import solve as solve_sat
 
 NCPUS = 48
 PRINT_DETAILS = True
@@ -25,14 +23,24 @@ class PS():
         for k, v in kwargs.items():
             setattr(self, k, v)
 
-    def _sat_variety(self):
-        pass
+    def _sat_variety(self, polys):
+        from sage.sat.boolean_polynomials import solve
+        if PRINT_DETAILS:
+            print(Fore.CYAN + 'Attempting to obtain the variety.' + Fore.RESET)
+        keys = solve(polys, target_variables=polys[0].ring().gens(),
+                     s_threads=NCPUS)
+        if not keys:
+            self.V = []
+            return
+        self.V = [[k[1] for k in sorted(key.items(), reverse=True)]
+                  for key in solve(polys, s_threads=NCPUS)]
 
-    def _variety(self, unique_polys_only=False):
+    def _magma_variety(self, polys):
         def mrep(s, d):
             return s if not d else mrep(s.replace(*d.popitem()), d)
 
         text_output = False
+        from sage.interfaces.magma import magma
         orders = {'lex': 'lex', 'deglex': 'glex', 'degrevlex': 'grevlex'}
         BPR_m = ('P' + mrep(str(self.ring.gens()), {
             '(': '<',
@@ -42,9 +50,6 @@ class PS():
         magma.eval(BPR_m)
         polys_m = []
         polys_txt = ''
-        polys = flatten(self.polys)
-        if unique_polys_only:
-            polys = set(polys)
         for poly, i in zip(polys, range(len(polys))):
             i = str(i)
             monomials = poly.monomials()
@@ -71,13 +76,24 @@ class PS():
                 '>': ']'
             }))
 
-    def keys(self, unique_polys_only=False):
+    def keys(self, unique_polys_only=False, method='sat'):
         try:
-            self.V
+            self._keys
         except AttributeError:
-            self._variety(unique_polys_only)
-        finally:
+            polys = flatten(self.polys)
+            if unique_polys_only:
+                polys = set(polys)
+            if method == 'magma':
+                self._magma_variety(polys)
+            elif method == 'fgb':
+                self._fgb_variety(polys)
+            elif method == 'sat':
+                self._sat_variety(polys)
+            else:
+                raise ValueError('Unknown method type.')
             self._keys = [v[-len(self.key_orig.list()):] for v in self.V]
+
+        finally:
             return self._keys
 
 
@@ -133,7 +149,7 @@ class SR(sr.SR_gf2):
                                  for i in range(0, len(sboxes), 12)))
 
         def sep_lm(polys):
-            return dict((str((p.lm())), p.subs({p.lm(): 0})) for p in polys)
+            return {str((p.lm())): p.subs({p.lm(): 0}) for p in polys}
 
         def sub_vars(polys, vars_):
             @parallel(ncpus=NCPUS)
@@ -193,16 +209,16 @@ class SR(sr.SR_gf2):
 
 
 r = 2
-c = 1
-n = 4
+c = 2
+n = 2
 e = 4
 order = 'lex'
 
 rijndael = SR(n, r, c, e, order=order)
-ps = rijndael.ps_key_vars(n=5)
+ps = rijndael.ps_key_vars(n=2)
 valid_keys = []
 with sr.AllowZeroInversionsContext(rijndael):
-    for key in ps.keys(unique_polys_only=False):
+    for key in ps.keys(unique_polys_only=False, method='sat'):
         for pt, ct in zip(ps.pt, ps.ct):
             if ct != rijndael(P=pt, K=rijndael.vector(key)):
                 break
