@@ -1,7 +1,9 @@
+import itertools
 from ast import literal_eval
 
 from colorama import Back, Fore
 from sage.all import *
+from sage.crypto.boolean_function import BooleanFunction
 from sage.crypto.mq import sr
 from sage.misc.flatten import flatten
 from sage.misc.prandom import randrange as rrange
@@ -27,7 +29,8 @@ class PS():
         from sage.sat.boolean_polynomials import solve
         if PRINT_DETAILS:
             print(Fore.CYAN + 'Attempting to obtain the variety.' + Fore.RESET)
-        keys = solve(polys, target_variables=polys[0].ring().gens(),
+        keys = solve(polys,
+                     target_variables=polys[0].ring().gens(),
                      s_threads=NCPUS)
         if not keys:
             self.V = []
@@ -139,7 +142,7 @@ class SR(sr.SR_gf2):
         ps_raw['order'] = self.order
         return ps_raw
 
-    def ps_key_vars(self, n=1):
+    def ps_key_vars(self, n=1, method='substitution'):
         def sboxes_gb(sboxes):
             return (BPIdeal(
                 BPRing(names=sbox[0].variables(),
@@ -196,11 +199,27 @@ class SR(sr.SR_gf2):
 
             return [e[1] for e in trim_poly(polys)]
 
-        ps_raw = self._ps_raw(n)
-        ring = ps_raw['ring']
-        ps_raw['polys'] = [e[1] for e in elim_aux_vars(ps_raw['ps'])]
-        ps_raw['ring'] = ps_raw['polys'][0][0].ring()
-        return PS(**ps_raw)
+        @parallel(ncpus=NCPUS)
+        def anf(pt, ct):
+            polys = []
+            keys = list(itertools.product((0, 1), repeat=self.s_size))
+            with sr.AllowZeroInversionsContext(self):
+                cts = [self(P=pt, K=self.vector(k)) for k in keys]
+            for i in range(self.s_size):
+                cti = [c[i][0] for c in cts]
+                polys += [
+                    BooleanFunction(cti).algebraic_normal_form() + ct[i][0]
+                ]
+            return polys
+
+        ps = self._ps_raw(n)
+        ring = ps['ring']
+        if method == 'substitution':
+            ps['polys'] = [e[1] for e in elim_aux_vars(ps['ps'])]
+        elif method == 'ANF':
+            ps['polys'] = [e[1] for e in anf(list(zip(ps['pt'], ps['ct'])))]
+        ps['ring'] = ps['polys'][0][0].ring()
+        return PS(**ps)
 
     def ps_aux_vars(self, n=1):
         ps = self._ps_raw(n)
@@ -209,23 +228,24 @@ class SR(sr.SR_gf2):
 
 
 r = 2
-c = 2
-n = 2
+c = 1
+n = 10
 e = 4
 order = 'lex'
 
 rijndael = SR(n, r, c, e, order=order)
-ps = rijndael.ps_key_vars(n=2)
+ps = rijndael.ps_key_vars(n=48, method='ANF')
 valid_keys = []
 with sr.AllowZeroInversionsContext(rijndael):
-    for key in ps.keys(unique_polys_only=False, method='sat'):
+    for key in ps.keys(unique_polys_only=False, method='magma'):
         for pt, ct in zip(ps.pt, ps.ct):
-            if ct != rijndael(P=pt, K=rijndael.vector(key)):
+            if ct != rijndael(P=pt, K=rijndael.vector(key)) and ct != rijndael(
+                    P=pt, K=rijndael.vector(key[::-1])):
                 break
         else:
             valid_keys += [key]
             print(Back.GREEN + 'A valid key found.' + Back.RESET, end='')
-            if key == ps.key_orig.list():
+            if key == ps.key_orig.list() or key[::-1] == ps.key_orig.list():
                 print(' (This key matches the original key.)')
             else:
                 print()
