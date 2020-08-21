@@ -14,6 +14,12 @@ from sage.rings.polynomial.pbori import BooleanPolynomialIdeal as BPIdeal
 from sage.rings.polynomial.polynomial_ring_constructor import \
     BooleanPolynomialRing_constructor as BPRing
 
+FC = Fore.CYAN
+FR = Fore.RESET
+BG = Back.GREEN
+BRED = Back.RED
+BRES = Back.RESET
+
 NCPUS = 48
 PRINT_DETAILS = True
 
@@ -28,7 +34,7 @@ class PS():
     def _sat_variety(self, polys):
         from sage.sat.boolean_polynomials import solve
         if PRINT_DETAILS:
-            print(Fore.CYAN + 'Attempting to obtain the variety.' + Fore.RESET)
+            print(f'{FC} Attempting to obtain the variety. {FR}')
         keys = solve(polys,
                      target_variables=polys[0].ring().gens(),
                      s_threads=NCPUS)
@@ -42,37 +48,34 @@ class PS():
         def mrep(s, d):
             return s if not d else mrep(s.replace(*d.popitem()), d)
 
-        text_output = False
+        text_output = True
         from sage.interfaces.magma import magma
         orders = {'lex': 'lex', 'deglex': 'glex', 'degrevlex': 'grevlex'}
-        BPR_m = ('P' + mrep(str(self.ring.gens()), {
-            '(': '<',
-            ')': '>'
-        }) + ' := BooleanPolynomialRing(' + str(self.ring.n_variables()) +
-                 ', "' + orders[self.order] + '");\n\n')
+        BPR_m = (f'P{mrep(f"{self.ring.gens()}", {"(": "<", ")": ">"})} := '
+                 f'BooleanPolynomialRing({self.ring.n_variables()}, '
+                 f'"{orders[self.order]}");\n\n')
         magma.eval(BPR_m)
         polys_m = []
         polys_txt = ''
         for poly, i in zip(polys, range(len(polys))):
-            i = str(i)
             monomials = poly.monomials()
-            p_a = ' + '.join(str(m) for m in monomials[:len(monomials) // 2])
-            p_b = ' + '.join(str(m) for m in monomials[len(monomials) // 2:])
-            magma.eval('p_a' + i + ' := ' + p_a + ';\n')
-            magma.eval('p_b' + i + ' := ' + p_b + ';\n')
-            magma.eval('p' + i + ' := p_a' + i + ' + p_b' + i + ';\n')
-            polys_m += ['p' + i]
+            p_a = ' + '.join(f'{m}' for m in monomials[:len(monomials) // 2])
+            p_b = ' + '.join(f'{m}' for m in monomials[len(monomials) // 2:])
+            magma.eval(f'p_a{i} := {p_a};\n')
+            magma.eval(f'p_b{i} := {p_b};\n')
+            magma.eval(f'p{i} := p_a{i} + p_b{i};\n')
+            polys_m += [f'p{i}']
             if text_output:
-                polys_txt += 'p' + i + ' := ' + str(poly) + ';\n\n'
+                polys_txt += f'p{i} := {poly};\n\n'
         if PRINT_DETAILS:
-            print(Fore.CYAN + 'Attempting to compute the gb.' + Fore.RESET)
-        I_m = 'I := Ideal(' + str(polys_m) + ');\n\n GroebnerBasis(I);\n'
+            print(f'{FC} Attempting to compute the gb. {FR}')
+        I_m = f'I := Ideal({polys_m});\n\n' 'GroebnerBasis(I);\n'
         if text_output:
             with open('magma.txt', 'w') as f:
                 f.write(BPR_m + polys_txt + I_m)
         self.gb = magma.eval(I_m)
         if PRINT_DETAILS:
-            print(Fore.CYAN + 'Attempting to obtain the variety.' + Fore.RESET)
+            print(f'{FC} Attempting to obtain the variety. {FR}')
         self.V = literal_eval(
             mrep(magma.eval('Variety(I)'), {
                 '<': '[',
@@ -152,7 +155,7 @@ class SR(sr.SR_gf2):
                                  for i in range(0, len(sboxes), 12)))
 
         def sep_lm(polys):
-            return {str((p.lm())): p.subs({p.lm(): 0}) for p in polys}
+            return {f'{p.lm()}': p.subs({p.lm(): 0}) for p in polys}
 
         def sub_vars(polys, vars_):
             @parallel(ncpus=NCPUS)
@@ -163,7 +166,7 @@ class SR(sr.SR_gf2):
                 return []
             else:
                 gens = [
-                    ring(vars_[str(i)]) if str(i) in vars_ else ring(i)
+                    ring(vars_[f'{i}']) if f'{i}' in vars_ else ring(i)
                     for i in polys[0].ring().gens()
                 ]
                 return [e[1] for e in substitute_variables(list(polys))]
@@ -233,12 +236,12 @@ class SR(sr.SR_gf2):
 
 r = 1
 c = 2
-n = 10
+n = 3
 e = 4
 order = 'lex'
 
 rijndael = SR(n, r, c, e, order=order)
-ps = rijndael.ps_key_vars(n=4, method='ANF')
+ps = rijndael.ps_key_vars(n=2, method='substitution')
 valid_keys = []
 with sr.AllowZeroInversionsContext(rijndael):
     for key in ps.keys(unique_polys_only=False, method='magma'):
@@ -248,11 +251,11 @@ with sr.AllowZeroInversionsContext(rijndael):
                 break
         else:
             valid_keys += [key]
-            print(Back.GREEN + 'A valid key found.' + Back.RESET, end='')
+            print(f'{BG} A valid key found. {BRES}', end='')
             if key == ps.key_orig.list() or key[::-1] == ps.key_orig.list():
                 print(' (This key matches the original key.)')
             else:
                 print()
 
 if not valid_keys:
-    print(Back.RED + 'No valid keys found.' + Back.RESET)
+    print(f'{BRED} No valid keys found. {BRES}')
