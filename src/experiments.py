@@ -201,16 +201,20 @@ class SR(sr.SR_gf2):
 
         @parallel(ncpus=NCPUS)
         def anf(pt, ct):
-            polys = []
-            keys = list(itertools.product((0, 1), repeat=self.s_size))
-            with sr.AllowZeroInversionsContext(self):
-                cts = [self(P=pt, K=self.vector(k)) for k in keys]
-            for i in range(self.s_size):
-                cti = [c[i][0] for c in cts]
-                polys += [
-                    BooleanFunction(cti).algebraic_normal_form() + ct[i][0]
-                ]
-            return polys
+            @parallel(ncpus=NCPUS)
+            def poly_anf(i):
+                def ct_vec(i):
+                    with sr.AllowZeroInversionsContext(self):
+                        return [
+                            c[i][0] for c in (self(P=pt, K=self.vector(k))
+                                              for k in itertools.product(
+                                                  (0, 1), repeat=self.s_size))
+                        ]
+
+                return BooleanFunction(
+                    ct_vec(i)).algebraic_normal_form() + ct[i][0]
+
+            return [e[1] for e in poly_anf(list(range(self.s_size)))]
 
         ps = self._ps_raw(n)
         ring = ps['ring']
@@ -227,14 +231,14 @@ class SR(sr.SR_gf2):
         return PS(**ps)
 
 
-r = 2
-c = 1
+r = 1
+c = 2
 n = 10
 e = 4
 order = 'lex'
 
 rijndael = SR(n, r, c, e, order=order)
-ps = rijndael.ps_key_vars(n=48, method='ANF')
+ps = rijndael.ps_key_vars(n=4, method='ANF')
 valid_keys = []
 with sr.AllowZeroInversionsContext(rijndael):
     for key in ps.keys(unique_polys_only=False, method='magma'):
