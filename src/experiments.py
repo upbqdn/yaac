@@ -10,10 +10,12 @@ from sage.misc.flatten import flatten
 from sage.misc.prandom import randrange as rrange
 from sage.misc.randstate import set_random_seed
 from sage.parallel.decorate import parallel
+from sage.rings.finite_rings.finite_field_constructor import GF
 from sage.rings.polynomial import pbori
 from sage.rings.polynomial.pbori import BooleanPolynomialIdeal as BPIdeal
 from sage.rings.polynomial.polynomial_ring_constructor import \
     BooleanPolynomialRing_constructor as BPRing
+from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
 FC = Fore.CYAN
 FR = Fore.RESET
@@ -229,15 +231,26 @@ class SR(sr.SR_gf2):
             R = PolynomialRing(GF(2), len(ring.variable_names()),
                                ', '.join(ring.variable_names()))
             ring = ring.remove_var(*ring.gens()[:-self.s_size])
-            return [[
-                ring(p) for p in flatten(
+            polys = [
+                flatten(
                     fgb_sage.eliminate([R(p) for p in flatten(ps.parts())],
                                        R.gens()[:-self.s_size],
                                        matrix_bound=2**27,
                                        max_base=2**27,
                                        verbosity=0,
                                        threads=NCPUS).parts())
-            ] for ps in poly_systems]
+                for ps in poly_systems
+            ]
+
+            @parallel(ncpus=NCPUS)
+            def adjust_polys(polys):
+                @parallel(ncpus=NCPUS)
+                def adjust_poly(poly):
+                    return ring(poly)
+
+                return [e[1] for e in adjust_poly(polys)]
+
+            return [e[1] for e in adjust_polys(polys)]
 
         ps = self._ps_raw(n)
         ring = ps['ring']
@@ -263,7 +276,7 @@ n = 1
 e = 4
 
 aes = SR(n, r, c, e)
-ps = aes.ps_key_vars(n=1, method='fgb')
+ps = aes.ps_key_vars(n=4, method='fgb')
 valid_keys = []
 for key in ps.keys(unique_polys_only=False, method='magma'):
     for pt, ct in zip(ps.pt, ps.ct):
