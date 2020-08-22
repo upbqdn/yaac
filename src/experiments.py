@@ -160,6 +160,7 @@ class SR(sr.SR_gf2):
             @parallel(ncpus=NCPUS)
             def substitute_variables(poly):
                 return pbori.substitute_variables(ring, gens, poly)
+
             if not polys:
                 return []
             else:
@@ -211,8 +212,10 @@ class SR(sr.SR_gf2):
                                               for k in itertools.product(
                                                   (0, 1), repeat=self.s_size))
                         ]
+
                 return BooleanFunction(
                     ct_vec(i)).algebraic_normal_form() + ct[i][0]
+
             return [e[1] for e in poly_anf(list(range(self.s_size)))]
 
         ps = self._ps_raw(n)
@@ -244,7 +247,7 @@ for key in ps.keys(unique_polys_only=False, method='magma'):
     for pt, ct in zip(ps.pt, ps.ct):
         with sr.AllowZeroInversionsContext(aes):
             # TODO try chaining the != operator
-            if ct != aes(P=pt, K=aes.vector(key)) and ct != aes(
+            if aes(P=pt, K=aes.vector(key)) != ct != aes(
                     P=pt, K=aes.vector(key[::-1])):
                 break
     else:
