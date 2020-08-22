@@ -59,12 +59,17 @@ class PS():
         polys_m = []
         polys_txt = ''
         for poly, i in zip(polys, range(len(polys))):
+            if not poly:
+                continue
             monomials = poly.monomials()
             p_a = ' + '.join(f'{m}' for m in monomials[:len(monomials) // 2])
             p_b = ' + '.join(f'{m}' for m in monomials[len(monomials) // 2:])
-            magma.eval(f'p_a{i} := {p_a};\n')
-            magma.eval(f'p_b{i} := {p_b};\n')
-            magma.eval(f'p{i} := p_a{i} + p_b{i};\n')
+            if p_a:
+                magma.eval(f'p_a{i} := {p_a};\n')
+                magma.eval(f'p_b{i} := {p_b};\n')
+                magma.eval(f'p{i} := p_a{i} + p_b{i};\n')
+            else:
+                magma.eval(f'p{i} := {p_b};\n')
             polys_m += [f'p{i}']
             if text_output:
                 polys_txt += f'p{i} := {poly};\n\n'
@@ -110,7 +115,7 @@ class SR(sr.SR_gf2):
         self.s_size = r * c * e
 
     def _ps_raw(self, n=1):
-        ps_raw = {}
+        ps_raw = {'order': 'lex'}
         for _ in range(2**7):
             ps_raw['pt'] = []
             ps_raw['ct'] = []
@@ -144,7 +149,7 @@ class SR(sr.SR_gf2):
         ps_raw['ring'] = ps.ring()
         return ps_raw
 
-    def ps_key_vars(self, n=1, method='substitution', order='lex'):
+    def ps_key_vars(self, n=1, method='substitution'):
         def sboxes_gb(sboxes):
             return (BPIdeal(
                 BPRing(names=sbox[0].variables(),
@@ -218,35 +223,51 @@ class SR(sr.SR_gf2):
 
             return [e[1] for e in poly_anf(list(range(self.s_size)))]
 
+        def fgb(poly_systems):
+            import fgb_sage
+            nonlocal ring
+            R = PolynomialRing(GF(2), len(ring.variable_names()),
+                               ', '.join(ring.variable_names()))
+            ring = ring.remove_var(*ring.gens()[:-self.s_size])
+            return [[
+                ring(p) for p in flatten(
+                    fgb_sage.eliminate([R(p) for p in flatten(ps.parts())],
+                                       R.gens()[:-self.s_size],
+                                       matrix_bound=2**27,
+                                       max_base=2**27,
+                                       verbosity=0,
+                                       threads=NCPUS).parts())
+            ] for ps in poly_systems]
+
         ps = self._ps_raw(n)
         ring = ps['ring']
         if method == 'substitution':
             ps['polys'] = [e[1] for e in elim_aux_vars(ps['ps'])]
         elif method == 'ANF':
             ps['polys'] = [e[1] for e in anf(list(zip(ps['pt'], ps['ct'])))]
-        ps['ring'] = ps['polys'][0][0].ring()
-        ps['order'] = order
+        elif method == 'fgb':
+            ps['polys'] = fgb(ps['ps'])
+        ring = ps['polys'][0][0].ring()
+        ps['ring'] = ring
         return PS(**ps)
 
-    def ps_aux_vars(self, n=1, order='lex'):
+    def ps_aux_vars(self, n=1):
         ps = self._ps_raw(n)
         ps['polys'] = [[p for ss in s.parts() for p in ss] for s in ps['ps']]
-        ps['order'] = order
         return PS(**ps)
 
 
-r = 1
-c = 2
+r = 2
+c = 1
 n = 1
 e = 4
 
 aes = SR(n, r, c, e)
-ps = aes.ps_key_vars(n=1, method='substitution')
+ps = aes.ps_key_vars(n=1, method='fgb')
 valid_keys = []
 for key in ps.keys(unique_polys_only=False, method='magma'):
     for pt, ct in zip(ps.pt, ps.ct):
         with sr.AllowZeroInversionsContext(aes):
-            # TODO try chaining the != operator
             if aes(P=pt, K=aes.vector(key)) != ct != aes(
                     P=pt, K=aes.vector(key[::-1])):
                 break
