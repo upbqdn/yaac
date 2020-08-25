@@ -1,10 +1,10 @@
 *.org
+out
+src/__pycache__
 *.html
 *.prof
 .*
 *.d
-venv/
-magma_log
 *.log
 *.aux
 *.fls

@@ -1,0 +1,21 @@
+import importlib
+import sys
+
+from colorama import Back, Fore
+
+FC = Fore.CYAN
+FR = Fore.RESET
+BG = Back.GREEN
+BRED = Back.RED
+BRES = Back.RESET
+
+PRINT_DETAILS = True
+
+
+def reload(module_name: str, *names: str):
+    if module_name in sys.modules:
+        importlib.reload(sys.modules[module_name])
+    else:
+        __import__(module_name, fromlist=names)
+    for name in names:
+        globals()[name] = getattr(sys.modules[module_name], name)

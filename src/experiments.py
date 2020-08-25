@@ -1,33 +1,40 @@
+from __future__ import annotations
+
 import itertools
 from ast import literal_eval
+from multiprocessing import cpu_count
+from typing import Dict, List
 
 from brial import *
-from colorama import Back, Fore
 from sage.all import *
 from sage.crypto.boolean_function import BooleanFunction
 from sage.crypto.mq import sr
 from sage.misc.flatten import flatten
 from sage.misc.prandom import randrange as rrange
-from sage.misc.randstate import set_random_seed
 from sage.parallel.decorate import parallel
 from sage.rings.finite_rings.finite_field_constructor import GF
 from sage.rings.polynomial import pbori
+from sage.rings.polynomial.pbori import BooleanMonomial, BooleanPolynomial
 from sage.rings.polynomial.pbori import BooleanPolynomialIdeal as BPIdeal
 from sage.rings.polynomial.polynomial_ring_constructor import \
     BooleanPolynomialRing_constructor as BPRing
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
-FC = Fore.CYAN
-FR = Fore.RESET
-BG = Back.GREEN
-BRED = Back.RED
-BRES = Back.RESET
+from config import BG, BRED, BRES, FC, FR, PRINT_DETAILS, reload
 
-NCPUS = 48
-PRINT_DETAILS = True
+reload('config', 'FC', 'FR', 'BG', 'BRED', 'BRES')
+reload('config', 'PRINT_DETAILS')
 
-set_random_seed()
 
+class Vars(dict):
+    def __add__(self, other: Vars) -> Vars:
+        return Vars({
+            k: self.get(k, 0) + other.get(k, 0)
+            for k in set(self) | set(other)
+        })
+
+def _in_parallel(function, data):
+    return [item[1] for item in function(data)]
 
 class PS():
     def __init__(self, **kwargs):
@@ -40,12 +47,12 @@ class PS():
             print(f'{FC} Attempting to obtain the variety. {FR}')
         keys = solve(polys,
                      target_variables=polys[0].ring().gens(),
-                     s_threads=NCPUS)
+                     s_threads=cpu_count())
         if not keys:
             self.V = []
             return
         self.V = [[k[1] for k in sorted(key.items(), reverse=True)]
-                  for key in solve(polys, s_threads=NCPUS)]
+                  for key in solve(polys, s_threads=cpu_count())]
 
     def _magma_variety(self, polys):
         def mrep(s, d):
@@ -110,8 +117,19 @@ class PS():
         finally:
             return self._keys
 
+    def vars_freq(self):
+        @parallel(ncpus=cpu_count())
+        def count_vars(p: BooleanPolynomial) -> Vars[BooleanMonomial, int]:
+            vars: Vars[BooleanMonomial, int] = Vars({k: 0 for k in p.variables()})
+            for m in p.monomials():
+                for v in m.variables():
+                    vars[v] += 1
+            return vars
 
-class SR(sr.SR_gf2):
+        return _in_parallel(count_vars, flatten(self.polys))
+
+
+class AES(sr.SR_gf2):
     def __init__(self, n=1, r=1, c=1, e=4, star=False, **kwargs):
         super().__init__(n, r, c, e, star, gf2=True, order='lex', **kwargs)
         self.s_size = r * c * e
@@ -164,7 +182,7 @@ class SR(sr.SR_gf2):
             return {f'{p.lm()}': p.subs({p.lm(): 0}) for p in polys}
 
         def sub_vars(polys, vars_):
-            @parallel(ncpus=NCPUS)
+            @parallel(ncpus=cpu_count())
             def substitute_variables(poly):
                 return pbori.substitute_variables(ring, gens, poly)
 
@@ -175,9 +193,9 @@ class SR(sr.SR_gf2):
                     ring(vars_[f'{i}']) if f'{i}' in vars_ else ring(i)
                     for i in polys[0].ring().gens()
                 ]
-                return [e[1] for e in substitute_variables(list(polys))]
+                return _in_parallel(substitute_variables, list(polys))
 
-        @parallel(ncpus=NCPUS)
+        @parallel(ncpus=cpu_count())
         def elim_aux_vars(ps):
             w_vars = {}
             s_vars = {}
@@ -200,17 +218,17 @@ class SR(sr.SR_gf2):
                 polys = sub_vars(r_polys[:self.s_size], vars_to_sub)
                 w_vars = sep_lm(polys)
 
-            @parallel(ncpus=NCPUS)
+            @parallel(ncpus=cpu_count())
             def trim_poly(poly):
                 nonlocal ring
                 ring = ring.remove_var(*elim_vars)
                 return ring(poly)
 
-            return [e[1] for e in trim_poly(polys)]
+            return _in_parallel(trim_poly, polys)
 
-        @parallel(ncpus=NCPUS)
+        @parallel(ncpus=cpu_count())
         def anf(pt, ct):
-            @parallel(ncpus=NCPUS)
+            @parallel(ncpus=cpu_count())
             def poly_anf(i):
                 def ct_vec(i):
                     with sr.AllowZeroInversionsContext(self):
@@ -219,11 +237,10 @@ class SR(sr.SR_gf2):
                                               for k in itertools.product(
                                                   (0, 1), repeat=self.s_size))
                         ]
-
                 return BooleanFunction(
                     ct_vec(i)).algebraic_normal_form() + ct[i][0]
 
-            return [e[1] for e in poly_anf(list(range(self.s_size)))]
+            return _in_parallel(poly_anf, list(range(self.s_size)))
 
         def fgb(poly_systems):
             import fgb_sage
@@ -238,26 +255,26 @@ class SR(sr.SR_gf2):
                                        matrix_bound=2**27,
                                        max_base=2**27,
                                        verbosity=0,
-                                       threads=NCPUS).parts())
+                                       threads=cpu_count()).parts())
                 for ps in poly_systems
             ]
 
-            @parallel(ncpus=NCPUS)
+            @parallel(ncpus=cpu_count())
             def adjust_polys(polys):
-                @parallel(ncpus=NCPUS)
+                @parallel(ncpus=cpu_count())
                 def adjust_poly(poly):
                     return ring(poly)
 
-                return [e[1] for e in adjust_poly(polys)]
+                return _in_parallel(adjust_poly, polys)
 
-            return [e[1] for e in adjust_polys(polys)]
+            return _in_parallel(adjust_polys, polys)
 
         ps = self._ps_raw(n)
         ring = ps['ring']
         if method == 'substitution':
-            ps['polys'] = [e[1] for e in elim_aux_vars(ps['ps'])]
+            ps['polys'] = _in_parallel(elim_aux_vars, ps['ps'])
         elif method == 'ANF':
-            ps['polys'] = [e[1] for e in anf(list(zip(ps['pt'], ps['ct'])))]
+            ps['polys'] = _in_parallel(anf, list(zip(ps['pt'], ps['ct'])))
         elif method == 'fgb':
             ps['polys'] = fgb(ps['ps'])
         ring = ps['polys'][0][0].ring()
@@ -268,29 +285,3 @@ class SR(sr.SR_gf2):
         ps = self._ps_raw(n)
         ps['polys'] = [[p for ss in s.parts() for p in ss] for s in ps['ps']]
         return PS(**ps)
-
-
-r = 2
-c = 1
-n = 1
-e = 4
-
-aes = SR(n, r, c, e)
-ps = aes.ps_key_vars(n=4, method='fgb')
-valid_keys = []
-for key in ps.keys(unique_polys_only=False, method='magma'):
-    for pt, ct in zip(ps.pt, ps.ct):
-        with sr.AllowZeroInversionsContext(aes):
-            if aes(P=pt, K=aes.vector(key)) != ct != aes(
-                    P=pt, K=aes.vector(key[::-1])):
-                break
-    else:
-        valid_keys += [key]
-        print(f'{BG} A valid key found. {BRES}', end='')
-        if key == ps.key_orig.list() or key[::-1] == ps.key_orig.list():
-            print(' (This key matches the original key.)')
-        else:
-            print()
-
-if not valid_keys:
-    print(f'{BRED} No valid keys found. {BRES}')
