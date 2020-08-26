@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import itertools
 from ast import literal_eval
-from multiprocessing import cpu_count
-from typing import Dict, List
 
 from brial import *
 from sage.all import *
@@ -20,10 +18,10 @@ from sage.rings.polynomial.polynomial_ring_constructor import \
     BooleanPolynomialRing_constructor as BPRing
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
-from config import BG, BRED, BRES, FC, FR, PRINT_DETAILS, reload
+from config import BG, BRED, BRES, FC, FR, NCPUS, PRINT_DETAILS, reload
 
 reload('config', 'FC', 'FR', 'BG', 'BRED', 'BRES')
-reload('config', 'PRINT_DETAILS')
+reload('config', 'PRINT_DETAILS', 'NCPUS')
 
 
 class Vars(dict):
@@ -33,8 +31,10 @@ class Vars(dict):
             for k in set(self) | set(other)
         })
 
+
 def _in_parallel(function, data):
     return [item[1] for item in function(data)]
+
 
 class PS():
     def __init__(self, **kwargs):
@@ -47,18 +47,18 @@ class PS():
             print(f'{FC} Attempting to obtain the variety. {FR}')
         keys = solve(polys,
                      target_variables=polys[0].ring().gens(),
-                     s_threads=cpu_count())
+                     s_threads=NCPUS)
         if not keys:
             self.V = []
             return
         self.V = [[k[1] for k in sorted(key.items(), reverse=True)]
-                  for key in solve(polys, s_threads=cpu_count())]
+                  for key in solve(polys, s_threads=NCPUS)]
 
     def _magma_variety(self, polys):
         def mrep(s, d):
             return s if not d else mrep(s.replace(*d.popitem()), d)
 
-        text_output = True
+        text_output = False
         from sage.interfaces.magma import magma
         orders = {'lex': 'lex', 'deglex': 'glex', 'degrevlex': 'grevlex'}
         BPR_m = (f'P{mrep(f"{self.ring.gens()}", {"(": "<", ")": ">"})} := '
@@ -118,7 +118,7 @@ class PS():
             return self._keys
 
     def vars_freq(self):
-        @parallel(ncpus=cpu_count())
+        @parallel(ncpus=NCPUS)
         def count_vars(p: BooleanPolynomial) -> Vars[BooleanMonomial, int]:
             vars: Vars[BooleanMonomial, int] = Vars({k: 0 for k in p.variables()})
             for m in p.monomials():
@@ -182,7 +182,7 @@ class AES(sr.SR_gf2):
             return {f'{p.lm()}': p.subs({p.lm(): 0}) for p in polys}
 
         def sub_vars(polys, vars_):
-            @parallel(ncpus=cpu_count())
+            @parallel(ncpus=NCPUS)
             def substitute_variables(poly):
                 return pbori.substitute_variables(ring, gens, poly)
 
@@ -195,7 +195,7 @@ class AES(sr.SR_gf2):
                 ]
                 return _in_parallel(substitute_variables, list(polys))
 
-        @parallel(ncpus=cpu_count())
+        @parallel(ncpus=NCPUS)
         def elim_aux_vars(ps):
             w_vars = {}
             s_vars = {}
@@ -218,7 +218,7 @@ class AES(sr.SR_gf2):
                 polys = sub_vars(r_polys[:self.s_size], vars_to_sub)
                 w_vars = sep_lm(polys)
 
-            @parallel(ncpus=cpu_count())
+            @parallel(ncpus=NCPUS)
             def trim_poly(poly):
                 nonlocal ring
                 ring = ring.remove_var(*elim_vars)
@@ -226,9 +226,9 @@ class AES(sr.SR_gf2):
 
             return _in_parallel(trim_poly, polys)
 
-        @parallel(ncpus=cpu_count())
+        @parallel(ncpus=NCPUS)
         def anf(pt, ct):
-            @parallel(ncpus=cpu_count())
+            @parallel(ncpus=NCPUS)
             def poly_anf(i):
                 def ct_vec(i):
                     with sr.AllowZeroInversionsContext(self):
@@ -255,13 +255,13 @@ class AES(sr.SR_gf2):
                                        matrix_bound=2**27,
                                        max_base=2**27,
                                        verbosity=0,
-                                       threads=cpu_count()).parts())
+                                       threads=NCPUS).parts())
                 for ps in poly_systems
             ]
 
-            @parallel(ncpus=cpu_count())
+            @parallel(ncpus=NCPUS)
             def adjust_polys(polys):
-                @parallel(ncpus=cpu_count())
+                @parallel(ncpus=NCPUS)
                 def adjust_poly(poly):
                     return ring(poly)
 

@@ -1,5 +1,6 @@
 import importlib
 import sys
+from multiprocessing import cpu_count
 
 from colorama import Back, Fore
 
@@ -10,6 +11,7 @@ BRED = Back.RED
 BRES = Back.RESET
 
 PRINT_DETAILS = True
+NCPUS = cpu_count()
 
 
 def reload(module_name: str, *names: str):
