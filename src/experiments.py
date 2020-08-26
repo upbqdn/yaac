@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import itertools
 from ast import literal_eval
+from functools import reduce
 
 from brial import *
 from sage.all import *
@@ -24,15 +25,21 @@ reload('config', 'FC', 'FR', 'BG', 'BRED', 'BRES')
 reload('config', 'PRINT_DETAILS', 'NCPUS')
 
 
-class Vars(dict):
-    def __add__(self, other: Vars) -> Vars:
-        return Vars({
+class Addict(dict):
+    def __add__(self, other: Addict) -> Addict:
+        return Addict({
             k: self.get(k, 0) + other.get(k, 0)
             for k in set(self) | set(other)
         })
 
+    def sort(self, reverse=True) -> Addict:
+        return Addict([
+            i
+            for i in sorted(self.items(), key=lambda i: i[1], reverse=reverse)
+        ])
 
-def _in_parallel(function, data):
+
+def _par(function, data):
     return [item[1] for item in function(data)]
 
 
@@ -113,20 +120,30 @@ class PS():
             else:
                 raise ValueError('Unknown method type.')
             self._keys = [v[-len(self.key_orig.list()):] for v in self.V]
+        return self._keys
 
-        finally:
-            return self._keys
-
-    def vars_freq(self):
+    def vars_freq(self, reduced=True):
         @parallel(ncpus=NCPUS)
-        def count_vars(p: BooleanPolynomial) -> Vars[BooleanMonomial, int]:
-            vars: Vars[BooleanMonomial, int] = Vars({k: 0 for k in p.variables()})
+        def vars_freq(p: BooleanPolynomial) -> Addict[BooleanMonomial, int]:
+            vars: Addict[BooleanMonomial,
+                         int] = Addict({k: 0
+                                        for k in p.variables()})
             for m in p.monomials():
                 for v in m.variables():
                     vars[v] += 1
             return vars
 
-        return _in_parallel(count_vars, flatten(self.polys))
+        try:
+            self.vars_freqs
+        except AttributeError:
+            self.vars_freqs = _par(vars_freq, flatten(self.polys))
+        if not reduced:
+            return self.vars_freqs
+        try:
+            self.vars_freqs_red
+        except AttributeError:
+            self.vars_freqs_red = reduce(lambda a, b: a + b, self.vars_freqs)
+        return self.vars_freqs_red
 
 
 class AES(sr.SR_gf2):
@@ -193,7 +210,7 @@ class AES(sr.SR_gf2):
                     ring(vars_[f'{i}']) if f'{i}' in vars_ else ring(i)
                     for i in polys[0].ring().gens()
                 ]
-                return _in_parallel(substitute_variables, list(polys))
+                return _par(substitute_variables, list(polys))
 
         @parallel(ncpus=NCPUS)
         def elim_aux_vars(ps):
@@ -224,7 +241,7 @@ class AES(sr.SR_gf2):
                 ring = ring.remove_var(*elim_vars)
                 return ring(poly)
 
-            return _in_parallel(trim_poly, polys)
+            return _par(trim_poly, polys)
 
         @parallel(ncpus=NCPUS)
         def anf(pt, ct):
@@ -237,10 +254,11 @@ class AES(sr.SR_gf2):
                                               for k in itertools.product(
                                                   (0, 1), repeat=self.s_size))
                         ]
+
                 return BooleanFunction(
                     ct_vec(i)).algebraic_normal_form() + ct[i][0]
 
-            return _in_parallel(poly_anf, list(range(self.s_size)))
+            return _par(poly_anf, list(range(self.s_size)))
 
         def fgb(poly_systems):
             import fgb_sage
@@ -265,16 +283,16 @@ class AES(sr.SR_gf2):
                 def adjust_poly(poly):
                     return ring(poly)
 
-                return _in_parallel(adjust_poly, polys)
+                return _par(adjust_poly, polys)
 
-            return _in_parallel(adjust_polys, polys)
+            return _par(adjust_polys, polys)
 
         ps = self._ps_raw(n)
         ring = ps['ring']
         if method == 'substitution':
-            ps['polys'] = _in_parallel(elim_aux_vars, ps['ps'])
+            ps['polys'] = _par(elim_aux_vars, ps['ps'])
         elif method == 'ANF':
-            ps['polys'] = _in_parallel(anf, list(zip(ps['pt'], ps['ct'])))
+            ps['polys'] = _par(anf, list(zip(ps['pt'], ps['ct'])))
         elif method == 'fgb':
             ps['polys'] = fgb(ps['ps'])
         ring = ps['polys'][0][0].ring()
