@@ -10,7 +10,7 @@ reload('experiments', 'AES')
 
 r = 2
 c = 2
-n = 1
+n = 2
 e = 4
 
 aes = AES(n, r, c, e)
@@ -33,4 +33,4 @@ valid_keys = []
 # if not valid_keys:
 #     print(f'{BRED} No valid keys found. {BRES}')
 
-vf = ps.vars_freq()
+vf = ps.frequency(target='degrees', degrees=[], reduced=False)
