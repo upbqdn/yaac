@@ -44,13 +44,14 @@ def _in_parallel(function, data):
     return [item[1] for item in function(data)]
 
 
-class PS():
+class PolynomialSystem():
     def __init__(self, **kwargs):
         self._prev_degs = None
         self._vars_freqs = [None]
         self._red_vars_freqs = [None]
         self._degs_freqs = [None]
         self._red_degs_freqs = [None]
+        self._keys = None
         for k, v in kwargs.items():
             setattr(self, k, v)
 
@@ -62,10 +63,9 @@ class PS():
                      dest_variables=polys[0].ring().gens(),
                      s_threads=NCPUS)
         if not keys:
-            self.V = []
-            return
-        self.V = [[k[1] for k in sorted(key.items(), reverse=True)]
-                  for key in solve(polys, s_threads=NCPUS)]
+            return []
+        return [[k[1] for k in sorted(key.items(), reverse=True)]
+                for key in solve(polys, s_threads=NCPUS)]
 
     def _magma_variety(self, polys):
         def mrep(s, d):
@@ -104,28 +104,42 @@ class PS():
         self.gb = magma.eval(I_m)
         if PRINT_DETAILS:
             print(f'{FC} Attempting to obtain the variety. {FR}')
-        self.V = literal_eval(
+        return literal_eval(
             mrep(magma.eval('Variety(I)'), {
                 '<': '[',
                 '>': ']'
             }))
 
     def keys(self, unique_polys_only=False, method='sat'):
-        try:
-            self._keys
-        except AttributeError:
-            polys = flatten(self.polys)
-            if unique_polys_only:
-                polys = set(polys)
-            if method == 'magma':
-                self._magma_variety(polys)
-            elif method == 'fgb':
-                self._fgb_variety(polys)
-            elif method == 'sat':
-                self._sat_variety(polys)
+        if self._keys:
+            return self._keys
+        polys = flatten(self.polys)
+        if unique_polys_only:
+            polys = set(polys)
+        if method == 'magma':
+            self.V = self._magma_variety(polys)
+        elif method == 'sat':
+            self.V = self._sat_variety(polys)
+        else:
+            raise ValueError('Unknown method type.')
+        keys = [v[-len(self.org_key.list()):] for v in self.V]
+        self._keys = []
+        for key in keys:
+            for pt, ct in zip(self.pt, self.ct):
+                with sr.AllowZeroInversionsContext(self.aes):
+                    if ct not in [
+                            self.aes(P=pt, K=self.aes.vector(key)),
+                            self.aes(P=pt, K=self.aes.vector(key[::-1]))
+                    ]:
+                        break
             else:
-                raise ValueError('Unknown method type.')
-            self._keys = [v[-len(self.key_orig.list()):] for v in self.V]
+                self._keys += [key]
+                if PRINT_DETAILS:
+                    print(f'{BG} A valid key found. {BRES}', end='')
+                    if self.org_key.list() in [key, key[::-1]]:
+                        print(' (This key matches the original key.)')
+                    else:
+                        print()
         return self._keys
 
     def frequency(self, target='variables', degrees=[], reduced=True):
@@ -175,11 +189,12 @@ class AES(sr.SR_gf2):
 
     def _ps_raw(self, n=1):
         ps_raw = {'order': 'lex'}
+        ps_raw['aes'] = self
         for _ in range(2**7):
             ps_raw['pt'] = []
             ps_raw['ct'] = []
             ps_raw['ps'] = []
-            ps_raw['key_orig'] = self.vector(
+            ps_raw['org_key'] = self.vector(
                 [rrange(0, 2) for i in range(self.s_size)])
             for _ in range(n):
                 for _ in range(2**7):
@@ -188,7 +203,7 @@ class AES(sr.SR_gf2):
                     if pt in ps_raw['pt']:
                         continue
                     try:
-                        ct = self(P=pt, K=ps_raw['key_orig'])
+                        ct = self(P=pt, K=ps_raw['org_key'])
                         ps, _ = self.polynomial_system(P=pt, C=ct)
                         ps_raw['pt'] += [pt]
                         ps_raw['ct'] += [ct]
@@ -319,9 +334,9 @@ class AES(sr.SR_gf2):
             ps['polys'] = fgb(ps['ps'])
         ring = ps['polys'][0][0].ring()
         ps['ring'] = ring
-        return PS(**ps)
+        return PolynomialSystem(**ps)
 
     def ps_aux_vars(self, n=1):
         ps = self._ps_raw(n)
         ps['polys'] = [[p for ss in s.parts() for p in ss] for s in ps['ps']]
-        return PS(**ps)
+        return PolynomialSystem(**ps)
