@@ -1,6 +1,6 @@
 *.org
 out
-src/__pycache__
+experiments/__pycache__
 *.html
 *.prof
 .*

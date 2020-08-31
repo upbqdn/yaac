@@ -12,7 +12,6 @@ from sage.misc.flatten import flatten
 from sage.misc.prandom import randrange as rrange
 from sage.parallel.decorate import parallel
 from sage.rings.finite_rings.finite_field_constructor import GF
-from sage.rings.integer import Integer
 from sage.rings.polynomial import pbori
 from sage.rings.polynomial.pbori import BooleanMonomial, BooleanPolynomial
 from sage.rings.polynomial.pbori import BooleanPolynomialIdeal as BPIdeal
@@ -20,20 +19,20 @@ from sage.rings.polynomial.polynomial_ring_constructor import \
     BooleanPolynomialRing_constructor as BPRing
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
-from config import BG, BRED, BRES, FC, FR, NCPUS, PRINT_DETAILS, reload
+from config import BG, BRES, FC, FR, NCPUS, PRINT_DETAILS, reload
 
 reload('config', 'FC', 'FR', 'BG', 'BRED', 'BRES')
 reload('config', 'PRINT_DETAILS', 'NCPUS')
 
 
 class Addict(dict):
-    def __add__(self, other: Addict) -> Addict:
+    def __add__(self, other):
         return Addict({
             k: self.get(k, 0) + other.get(k, 0)
             for k in set(self) | set(other)
         })
 
-    def sort(self, reverse=True) -> Addict:
+    def sort(self, reverse=True):
         return Addict([
             i
             for i in sorted(self.items(), key=lambda i: i[1], reverse=reverse)
@@ -47,10 +46,9 @@ def _in_parallel(function, data):
 class PolynomialSystem():
     def __init__(self, **kwargs):
         self._prev_degs = None
+        self._prev_polys_hash = None
         self._vars_freqs = [None]
-        self._red_vars_freqs = [None]
         self._degs_freqs = [None]
-        self._red_degs_freqs = [None]
         self._keys = None
         for k, v in kwargs.items():
             setattr(self, k, v)
@@ -59,11 +57,6 @@ class PolynomialSystem():
         from sage.sat.boolean_polynomials import solve
         if PRINT_DETAILS:
             print(f'{FC} Attempting to obtain the variety. {FR}')
-        keys = solve(polys,
-                     dest_variables=polys[0].ring().gens(),
-                     s_threads=NCPUS)
-        if not keys:
-            return []
         return [[k[1] for k in sorted(key.items(), reverse=True)]
                 for key in solve(polys, s_threads=NCPUS)]
 
@@ -71,12 +64,13 @@ class PolynomialSystem():
         def mrep(s, d):
             return s if not d else mrep(s.replace(*d.popitem()), d)
 
-        text_output = False
+        text_output = True
         from sage.interfaces.magma import magma
         orders = {'lex': 'lex', 'deglex': 'glex', 'degrevlex': 'grevlex'}
-        BPR_m = (f'P{mrep(f"{self.ring.gens()}", {"(": "<", ")": ">"})} := '
-                 f'BooleanPolynomialRing({self.ring.n_variables()}, '
-                 f'"{orders[self.order]}");\n\n')
+        BPR_m = (
+            f'P{mrep(f"{polys[0].ring().gens()}", {"(": "<", ")": ">"})} := '
+            f'BooleanPolynomialRing({polys[0].ring().n_variables()}, '
+            f'"{orders[self.order]}");\n\n')
         magma.eval(BPR_m)
         polys_m = []
         polys_txt = ''
@@ -99,8 +93,9 @@ class PolynomialSystem():
             print(f'{FC} Attempting to compute the gb. {FR}')
         I_m = f'I := Ideal({polys_m});\n\n' 'GroebnerBasis(I);\n'
         if text_output:
-            with open('magma.txt', 'w') as f:
+            with open('../out/magma.txt', 'w') as f:
                 f.write(BPR_m + polys_txt + I_m)
+        # TODO add the check if 'gb' contains '1'
         self.gb = magma.eval(I_m)
         if PRINT_DETAILS:
             print(f'{FC} Attempting to obtain the variety. {FR}')
@@ -110,76 +105,89 @@ class PolynomialSystem():
                 '>': ']'
             }))
 
-    def keys(self, unique_polys_only=False, method='sat'):
-        if self._keys:
-            return self._keys
-        polys = flatten(self.polys)
-        if unique_polys_only:
+    def subs(self, subs={}):
+        @parallel(ncpus=NCPUS)
+        def adjust_poly(poly):
+            ring = self.ring.remove_var(
+                *[self.vars[vars_.index(f'{v}')] for v in list(subs)])
+            poly = poly.subs(subs)
+            return ring(poly)
+
+        vars_ = [f'{v}' for v in self.vars]
+        return _in_parallel(adjust_poly, flatten(self.polys))
+
+    def keys(self, uniq_p=False, guess_f=0, guess_l=0, subs={}, meth='sat'):
+        vars_ = [f'{v}' for v in self.vars]
+        polys = self.subs(subs)
+        if uniq_p:
             polys = set(polys)
-        if method == 'magma':
+
+        if meth == 'magma':
             self.V = self._magma_variety(polys)
-        elif method == 'sat':
+        elif meth == 'sat':
             self.V = self._sat_variety(polys)
         else:
-            raise ValueError('Unknown method type.')
-        keys = [v[-len(self.org_key.list()):] for v in self.V]
-        self._keys = []
-        for key in keys:
+            raise ValueError('Unknown meth type.')
+
+        org_key = self.org_key.list()
+        keys = []
+        for key in (v[-len(org_key):] for v in self.V):
+            if len(key) < len(org_key):
+                for k, v in subs.items():
+                    key.insert(vars_.index(f'{k}'), v)
             for pt, ct in zip(self.pt, self.ct):
                 with sr.AllowZeroInversionsContext(self.aes):
-                    if ct not in [
-                            self.aes(P=pt, K=self.aes.vector(key)),
-                            self.aes(P=pt, K=self.aes.vector(key[::-1]))
-                    ]:
+                    if ct != self.aes(P=pt, K=self.aes.vector(key)):
                         break
             else:
-                self._keys += [key]
+                keys += [key]
                 if PRINT_DETAILS:
                     print(f'{BG} A valid key found. {BRES}', end='')
-                    if self.org_key.list() in [key, key[::-1]]:
+                    if org_key == key:
                         print(' (This key matches the original key.)')
                     else:
                         print()
-        return self._keys
+        return keys
 
-    def frequency(self, target='variables', degrees=[], reduced=True):
+    def frequency(self, polys=[], target='vars', degs=[], reduced=True):
         @parallel(ncpus=NCPUS)
-        def vars_freq(p: BooleanPolynomial) -> Addict[BooleanMonomial, int]:
-            vars: Addict[BooleanMonomial,
-                         int] = Addict({k: 0
-                                        for k in p.variables()})
+        def vars_freq(p):
+            vars_ = Addict({k: 0 for k in p.variables()})
             for m in p.monomials():
-                if not degrees or m.deg() in degrees:
+                if not degs or m.deg() in degs:
                     for v in m.variables():
-                        vars[v] += 1
-            return vars
+                        vars_[v] += 1
+            return vars_
 
         @parallel(ncpus=NCPUS)
-        def degs_freq(p: BooleanPolynomial) -> Addict[int, int]:
-            degs: Addict[int, int] = Addict({k: 0 for k in range(p.deg() + 1)})
+        def degs_freq(p):
+            degs = Addict({k: 0 for k in range(p.deg() + 1)})
             for m in p.monomials():
                 degs[m.deg()] += 1
             return degs
 
-        if target == 'variables':
+        def aggregate(data, reduced):
+            return reduce(lambda a, b: a + b, data) if reduced else data
+
+        if not polys:
+            polys = flatten(self.polys)
+        if target == 'vars':
+            if (self._prev_degs == degs
+                    and self._prev_polys_hash == hash(tuple(polys))):
+                return aggregate(self._vars_freqs[0], reduced)
             dest_var = self._vars_freqs
-            red_dest_var = self._red_vars_freqs
-            dest_fun = vars_freq
-            if self._prev_degs != degrees:
-                dest_var[0] = _in_parallel(vars_freq, flatten(self.polys))
-                red_dest_var[0] = None
-                self._prev_degs = degrees
-        elif target == 'degrees':
+            fun = vars_freq
+        elif target == 'degs':
+            if self._prev_polys_hash == hash(tuple(polys)):
+                return aggregate(self._degs_freqs[0], reduced)
             dest_var = self._degs_freqs
-            red_dest_var = self._red_degs_freqs
-            dest_fun = degs_freq
-        if not dest_var[0]:
-            dest_var[0] = _in_parallel(dest_fun, flatten(self.polys))
-        if reduced:
-            if not red_dest_var[0]:
-                red_dest_var[0] = reduce(lambda a, b: a + b, dest_var[0])
-            return red_dest_var[0]
-        return dest_var[0]
+            fun = degs_freq
+        else:
+            raise ValueError('Unknown target.')
+        dest_var[0] = _in_parallel(fun, polys)
+        self._prev_polys_hash = hash(tuple(polys))
+        self._prev_degs = degs
+        return aggregate(dest_var[0], reduced)
 
 
 class AES(sr.SR_gf2):
@@ -221,6 +229,7 @@ class AES(sr.SR_gf2):
                 'many 0-inversions, or you are requesting too many polynomial '
                 'systems.')
         ps_raw['ring'] = ps.ring()
+        ps_raw['vars'] = ps.ring().gens()
         return ps_raw
 
     def ps_key_vars(self, n=1, method='substitution'):
@@ -334,6 +343,7 @@ class AES(sr.SR_gf2):
             ps['polys'] = fgb(ps['ps'])
         ring = ps['polys'][0][0].ring()
         ps['ring'] = ring
+        ps['vars'] = ring.gens()
         return PolynomialSystem(**ps)
 
     def ps_aux_vars(self, n=1):
