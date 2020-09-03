@@ -10,7 +10,7 @@ BG = Back.GREEN
 BRED = Back.RED
 BRES = Back.RESET
 
-PRINT_DETAILS = True
+PRINT_DETAILS = False
 NCPUS = cpu_count()
 
 

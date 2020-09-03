@@ -44,7 +44,7 @@ class PolynomialSystem():
     def __init__(self, **kwargs):
         self._prev_degs = None
         self._prev_hash = None
-        self._prev_w_deg = None
+        self._prev_w_exp = None
         self._vars_freqs = [None]
         self._degs_freqs = [None]
 
@@ -171,8 +171,8 @@ class PolynomialSystem():
     def keys(self,
              guess=0,
              rev=False,
-             degs=[],
-             w_deg=False,
+             degs=True,
+             w_exp=1,
              subs={},
              method='sat'):
         @parallel
@@ -184,7 +184,7 @@ class PolynomialSystem():
             vars_ = list(
                 self.frequency(
                     degs=degs,
-                    w_deg=w_deg,
+                    w_exp=w_exp,
                 ).sort(not rev))[:guess]
 
             return [
@@ -195,19 +195,30 @@ class PolynomialSystem():
 
         return self._keys(subs, self._variety(self.subs(subs), method))
 
-    def frequency(self, target='vars', degs=[], w_deg=False, red=True):
+    def frequency(self, target='vars', degs=True, w_exp=1, red=True):
         @parallel(ncpus=NCPUS)
         def vars_freq(p):
-            vars_ = Addict({k: 0 for k in p.variables()})
+            vars_ = [
+                Addict({k: 0
+                        for k in p.variables()}) for _ in range(p.deg() + 1)
+            ]
+
+            degrees = [0] * (p.deg() + 1)
+
             for m in p.monomials():
                 deg = m.deg()
-                if not degs or deg in degs:
-                    for v in m.variables():
-                        if w_deg:
-                            vars_[v] += deg
-                        else:
-                            vars_[v] += 1
-            return vars_
+                degrees[deg] += 1
+                for v in m.variables():
+                    vars_[deg][v] += weights[deg]
+
+            if degs:
+                return aggregate([
+                    Addict({k: v // degrees[i]
+                            for k, v in vars_[i].items()})
+                    for i in range(1, len(degrees)) if degrees[i]
+                ], True)
+
+            return aggregate(vars_, True)
 
         @parallel(ncpus=NCPUS)
         def degs_freq(p):
@@ -222,9 +233,11 @@ class PolynomialSystem():
         polys_hash = hash(tuple(flatten(self.polys)))
 
         if target == 'vars':
-            if (self._prev_degs == degs and self._prev_w_deg == w_deg
-                    and self._prev_hash == polys_hash and self._vars_freqs):
+            if (self._prev_degs == degs and self._prev_w_exp == w_exp
+                    and self._prev_hash == polys_hash and self._vars_freqs[0]):
                 return aggregate(self._vars_freqs[0], red)
+
+            weights = [d**w_exp for d in range(len(self.vars) + 1)]
 
             dest_var = self._vars_freqs
             fun = vars_freq
@@ -242,7 +255,7 @@ class PolynomialSystem():
         dest_var[0] = _par(fun, flatten(self.polys))
         self._prev_hash = polys_hash
         self._prev_degs = degs
-        self._prev_w_deg = w_deg
+        self._prev_w_exp = w_exp
 
         return aggregate(dest_var[0], red)
 

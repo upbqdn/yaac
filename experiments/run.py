@@ -22,6 +22,6 @@ ps = aes.ps_key_vars(n=2, method='substitution')
 #                    ps.vars[1]: ps.org_key.list()[1]
 #                })
 
-keys = ps.keys(method='magma', guess=1, w_deg=True)
+keys = ps.keys(method='magma', guess=1, w_exp=2)
 if not flatten(keys):
     print(f'{BRED} No valid keys found. {BRES}')
