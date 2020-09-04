@@ -121,14 +121,6 @@ class PolynomialSystem():
                 '>': ']'
             }))
 
-    def _variety(self, polys, method='sat'):
-        if method == 'magma':
-            return self._magma_variety(polys)
-        elif method == 'sat':
-            return self._sat_variety(polys)
-        else:
-            raise ValueError('Unknown method type.')
-
     def _keys(self, subs, variety):
         vars_txt = [f'{v}' for v in self.vars]
         org_key = self.org_key.list()
@@ -158,7 +150,15 @@ class PolynomialSystem():
 
         return keys
 
-    def subs(self, subs={}):
+    def _variety(self, polys, method='sat'):
+        if method == 'magma':
+            return self._magma_variety(polys)
+        elif method == 'sat':
+            return self._sat_variety(polys)
+        else:
+            raise ValueError('Unknown method type.')
+
+    def subs(self, subs={}, polys=None):
         @parallel(ncpus=NCPUS)
         def adjust_poly(poly):
             return self.ring.remove_var(
@@ -166,34 +166,64 @@ class PolynomialSystem():
                   for v in list(subs)])(poly.subs(subs))
 
         vars_txt = [f'{v}' for v in self.vars]
-        return _par(adjust_poly, flatten(self.polys))
+        polys = flatten(polys) if polys else flatten(self.polys)
 
-    def keys(self,
-             guess=0,
-             rev=False,
-             degs=True,
-             w_exp=1,
-             subs={},
-             method='sat'):
-        @parallel
+        return _par(adjust_poly, polys)
+
+    def guess_keys(self,
+                   polys=None,
+                   guess=0,
+                   reverse=False,
+                   degs=True,
+                   w_exp=1,
+                   method='sat'):
+        @parallel(ncpus=NCPUS)
         def get_key(*guess):
             subs = dict(zip(vars_, guess))
-            return self._keys(subs, self._variety(self.subs(subs), method))
+            return self._keys(subs, self._variety(polys, method))
 
-        if guess:
-            vars_ = list(
-                self.frequency(
-                    degs=degs,
-                    w_exp=w_exp,
-                ).sort(not rev))[:guess]
+        polys = flatten(polys) if polys else flatten(self.polys)
+        vars_ = list(
+            self.frequency(
+                degs=degs,
+                w_exp=w_exp,
+            ).sort(not reverse))[:guess]
 
-            return [
-                k for k in _par(get_key,
-                                list(itertools.product((0, 1), repeat=guess)))
-                if k
-            ][0]
+        return [
+            k
+            for k in _par(get_key, list(itertools.product((0,
+                                                           1), repeat=guess)))
+            if k
+        ][0]
 
-        return self._keys(subs, self._variety(self.subs(subs), method))
+    def keys(self, polys=None, subs={}, method='sat'):
+        polys = flatten(polys) if polys else flatten(self.polys)
+
+        return self._keys(subs, self._variety(self.subs(subs, polys), method))
+
+    def reduce(self):
+        @parallel(ncpus=NCPUS)
+        def red(p):
+            polys = flatten(self.polys[1:])
+            closest_poly = 0
+            similarity = 0
+            prev_similarity = 0
+            p_monomials = set(p.monomials())
+
+            for poly in polys:
+                similarity = 0
+                poly_monomials = set(poly.monomials())
+                for m in p_monomials:
+                    if m in poly_monomials:
+                        similarity += 1
+
+                if similarity > prev_similarity:
+                    closest_poly = poly
+                    prev_similarity = similarity
+
+            return p + closest_poly
+
+        return _par(red, self.polys[0])
 
     def frequency(self, target='vars', degs=True, w_exp=1, red=True):
         @parallel(ncpus=NCPUS)

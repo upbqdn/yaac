@@ -8,13 +8,13 @@ set_random_seed()
 reload('config', 'FC', 'FR', 'BG', 'BRED', 'BRES')
 reload('experiments', 'AES')
 
-r = 1
-c = 2
-n = 2
+r = 4
+c = 4
+n = 1
 e = 4
 
 aes = AES(n, r, c, e)
-ps = aes.ps_key_vars(n=2, method='substitution')
+ps = aes.ps_key_vars(n=10, method='substitution')
 
 # keys = ps.keys(method='magma',
 #                subs={
@@ -22,6 +22,9 @@ ps = aes.ps_key_vars(n=2, method='substitution')
 #                    ps.vars[1]: ps.org_key.list()[1]
 #                })
 
-keys = ps.keys(method='magma', guess=1, w_exp=2)
+# keys = ps.keys(method='magma', guess=1, w_exp=2, red=True)
+
+keys = ps.keys(polys=ps.reduce(), method='magma')
+
 if not flatten(keys):
     print(f'{BRED} No valid keys found. {BRES}')
