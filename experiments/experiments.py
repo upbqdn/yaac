@@ -3,6 +3,7 @@ from __future__ import annotations
 import itertools
 from ast import literal_eval
 from functools import reduce
+from random import sample
 
 from brial import *
 from sage.all import *
@@ -10,6 +11,7 @@ from sage.crypto.boolean_function import BooleanFunction as BoolFun
 from sage.crypto.mq import sr
 from sage.misc.flatten import flatten
 from sage.misc.prandom import randrange as rrange
+from sage.misc.prandom import sample
 from sage.parallel.decorate import parallel
 from sage.rings.finite_rings.finite_field_constructor import GF
 from sage.rings.polynomial import pbori
@@ -173,6 +175,7 @@ class PolynomialSystem():
     def guess_keys(self,
                    polys=None,
                    guess=0,
+                   sort=True,
                    reverse=False,
                    degs=True,
                    w_exp=1,
@@ -183,11 +186,15 @@ class PolynomialSystem():
             return self._keys(subs, self._variety(polys, method))
 
         polys = flatten(polys) if polys else flatten(self.polys)
-        vars_ = list(
-            self.frequency(
-                degs=degs,
-                w_exp=w_exp,
-            ).sort(not reverse))[:guess]
+
+        if sort:
+            vars_ = list(
+                self.frequency(
+                    degs=degs,
+                    w_exp=w_exp,
+                ).sort(not reverse))[:guess]
+        else:
+            vars_ = sample(self.vars, guess)
 
         return [
             k
@@ -206,7 +213,6 @@ class PolynomialSystem():
         def red(p):
             polys = flatten(self.polys[1:])
             closest_poly = 0
-            similarity = 0
             prev_similarity = 0
             p_monomials = set(p.monomials())
 
