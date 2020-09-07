@@ -67,6 +67,8 @@ class PolynomialSystem():
     def _magma_variety(self, polys):
         from sage.interfaces.magma import magma
 
+        MON_MAX = 10_000
+
         def mrep(s, d):
             return s if not d else mrep(s.replace(*d.popitem()), d)
 
@@ -85,17 +87,14 @@ class PolynomialSystem():
             if not poly:
                 continue
 
-            monomials = poly.monomials()
+            mons = poly.monomials()
+            mons = [mons[m:m + MON_MAX] for m in range(0, len(mons), MON_MAX)]
 
-            p_a = ' + '.join(f'{m}' for m in monomials[:len(monomials) // 2])
-            p_b = ' + '.join(f'{m}' for m in monomials[len(monomials) // 2:])
+            magma.eval(f'p{i} := 0;\n')
 
-            if p_a:
-                magma.eval(f'p_a{i} := {p_a};\n')
-                magma.eval(f'p_b{i} := {p_b};\n')
-                magma.eval(f'p{i} := p_a{i} + p_b{i};\n')
-            else:
-                magma.eval(f'p{i} := {p_b};\n')
+            for chunk in mons:
+                magma.eval(f'p{i} := p{i} + ' + ' + '.join(f'{m}'
+                                                           for m in chunk))
 
             polys_m += [f'p{i}']
 
