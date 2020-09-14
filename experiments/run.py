@@ -8,9 +8,10 @@ set_random_seed()
 reload('config', 'FC', 'FR', 'BG', 'BRED', 'BRES')
 reload('experiments', 'AES')
 
-aes = AES(n=1, r=4, c=4, e=4)
+aes = AES(n=2, r=1, c=1, e=8)
+print(aes)
 ps = aes.ps_key_vars(n=2, method='substitution')
-# keys = ps.guess_keys(polys=ps.reduce(), guess=4, w_exp=2, method='magma')
+# keys = ps.guess_keys(polys=ps.reduce(), guess=1, w_exp=2, method='magma')
 keys = ps.keys(polys=ps.reduce(), method='magma')
 
 if not flatten(keys):

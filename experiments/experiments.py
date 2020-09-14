@@ -346,10 +346,10 @@ class AES(sr.SR_gf2):
         def sboxes_gb(sboxes):
             return (BPIdeal(
                 BPRing(names=sbox[0].variables(),
-                       order='deglex(4), deglex(4)'),
-                sbox).groebner_basis()[:4]
-                    for sbox in (sboxes[i:i + 12]
-                                 for i in range(0, len(sboxes), 12)))
+                       order=f'deglex({W_NUM}), deglex({W_NUM})'),
+                sbox).groebner_basis()[:W_NUM]
+                    for sbox in (sboxes[i:i + SBOX_OFFSET]
+                                 for i in range(0, len(sboxes), SBOX_OFFSET)))
 
         def sep_lm(polys):
             return {f'{p.lm()}': p.subs({p.lm(): 0}) for p in polys}
@@ -449,6 +449,13 @@ class AES(sr.SR_gf2):
 
         ps = self._ps_raw(n)
         ring = ps['ring']
+
+        if self.e == 8:
+            W_NUM = 8
+            SBOX_OFFSET = 24
+        else:
+            W_NUM = 4
+            SBOX_OFFSET = 12
 
         if method == 'substitution':
             ps['polys'] = _par(elim_aux_vars, ps['ps'])
