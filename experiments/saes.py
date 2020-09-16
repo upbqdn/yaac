@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import itertools
 from ast import literal_eval
-from functools import reduce
+from functools import reduce, wraps
+from time import time
+from typing import Dict
 
 from brial import *
 from sage.all import *
@@ -22,10 +24,26 @@ from sage.rings.polynomial.polynomial_ring_constructor import \
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
 from config import (BG, BRES, FC, FR, KEY_LIMIT, NCPUS, PRINT_DETAILS,
-                    PT_LIMIT, reload, timed)
+                    PT_LIMIT, reload)
 
 reload('config', 'BG', 'BRES', 'FC', 'FR')
 reload('config', 'KEY_LIMIT', 'PT_LIMIT', 'PRINT_DETAILS', 'NCPUS')
+
+time_log: Dict[str, float] = {}
+
+
+def timed(log):
+    def decorator(f):
+        @wraps(f)
+        def wrapper(*args, **kwargs):
+            start = time()
+            result = f(*args, **kwargs)
+            log[f.__name__] = time() - start
+            return result
+
+        return wrapper
+
+    return decorator
 
 
 class Addict(dict):
@@ -54,6 +72,7 @@ class PolynomialSystem():
         for k, v in kwargs.items():
             setattr(self, k, v)
 
+    @timed(time_log)
     def _sat_variety(self, polys):
         from sage.sat.boolean_polynomials import solve
 
@@ -65,6 +84,7 @@ class PolynomialSystem():
             [k[1] for k in sorted(key.items(), reverse=True)] for key in sol
         ]
 
+    @timed(time_log)
     def _magma_variety(self, polys):
         from sage.interfaces.magma import magma
 
@@ -123,6 +143,7 @@ class PolynomialSystem():
                 '>': ']'
             }))
 
+    @timed(time_log)
     def _keys(self, subs, variety):
         vars_txt = [f'{v}' for v in self.vars]
         org_key = self.org_key.list()
@@ -152,6 +173,7 @@ class PolynomialSystem():
 
         return keys
 
+    @timed(time_log)
     def _variety(self, polys, method='sat'):
         if method == 'magma':
             return self._magma_variety(polys)
@@ -160,6 +182,7 @@ class PolynomialSystem():
         else:
             raise ValueError('Unknown method type.')
 
+    @timed(time_log)
     def subs(self, subs={}, polys=None):
         @parallel(ncpus=NCPUS)
         def adjust_poly(poly):
@@ -172,6 +195,7 @@ class PolynomialSystem():
 
         return _par(adjust_poly, polys)
 
+    @timed(time_log)
     def guess_keys(self,
                    polys=None,
                    guess=0,
@@ -196,18 +220,24 @@ class PolynomialSystem():
         else:
             vars_ = sample(self.vars, guess)
 
-        return [
+        start = time()
+        result = [
             k
             for k in _par(get_key, list(itertools.product((0,
                                                            1), repeat=guess)))
             if k
         ][0]
+        time_log['_variety_guess'] = time() - start
+        return result
 
+
+    @timed(time_log)
     def keys(self, polys=None, subs={}, method='sat'):
         polys = flatten(polys) if polys else flatten(self.polys)
 
         return self._keys(subs, self._variety(self.subs(subs, polys), method))
 
+    @timed(time_log)
     def reduce(self):
         @parallel(ncpus=NCPUS)
         def add_closest(p):
@@ -225,6 +255,7 @@ class PolynomialSystem():
 
         return _par(add_closest, self.polys[0])
 
+    @timed(time_log)
     def frequency(self, target='vars', degs=True, w_exp=1, red=True):
         @parallel(ncpus=NCPUS)
         def vars_freq(p):
@@ -295,6 +326,7 @@ class AES(sr.SR_gf2):
         super().__init__(n, r, c, e, star, gf2=True, order='lex', **kwargs)
         self.s_size = r * c * e
 
+    @timed(time_log)
     def _ps_raw(self, n=1, similar=False):
         def generate_pt():
             if not ps_raw['pt']:
@@ -362,6 +394,7 @@ class AES(sr.SR_gf2):
 
         return ps_raw
 
+    @timed(time_log)
     def ps_key_vars(self, n=1, method='substitution', similar=False):
         def sboxes_gb(sboxes):
             return (BPIdeal(
@@ -492,6 +525,7 @@ class AES(sr.SR_gf2):
 
         return PolynomialSystem(**ps)
 
+    @timed(time_log)
     def ps_aux_vars(self, n=1, similar=False):
         ps = self._ps_raw(n, similar)
         ps['polys'] = [[p for ss in s.parts() for p in ss] for s in ps['ps']]
