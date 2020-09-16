@@ -5,15 +5,13 @@ from __future__ import annotations
 import itertools
 from ast import literal_eval
 from functools import reduce
-from random import sample
 
 from brial import *
 from sage.all import *
 from sage.crypto.boolean_function import BooleanFunction as BoolFun
 from sage.crypto.mq import sr
 from sage.misc.flatten import flatten
-from sage.misc.prandom import randrange as rrange
-from sage.misc.prandom import sample
+from sage.misc.prandom import randint, randrange, sample, shuffle
 from sage.parallel.decorate import parallel
 from sage.rings.finite_rings.finite_field_constructor import GF
 from sage.rings.polynomial import pbori
@@ -23,10 +21,11 @@ from sage.rings.polynomial.polynomial_ring_constructor import \
     BooleanPolynomialRing_constructor as BPRing
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
-from config import BG, BRES, FC, FR, NCPUS, PRINT_DETAILS, reload
+from config import (BG, BRES, FC, FR, KEY_LIMIT, NCPUS, PRINT_DETAILS,
+                    PT_LIMIT, reload, timed)
 
-reload('config', 'FC', 'FR', 'BG', 'BRED', 'BRES')
-reload('config', 'PRINT_DETAILS', 'NCPUS')
+reload('config', 'BG', 'BRES', 'FC', 'FR')
+reload('config', 'KEY_LIMIT', 'PT_LIMIT', 'PRINT_DETAILS', 'NCPUS')
 
 
 class Addict(dict):
@@ -59,7 +58,7 @@ class PolynomialSystem():
         from sage.sat.boolean_polynomials import solve
 
         if PRINT_DETAILS:
-            print(f'{FC} Attempting to obtain the variety. {FR}')
+            print(f'{FC}Attempting to obtain the variety.{FR}')
 
         sol = solve(polys, s_threads=NCPUS)
         return [] if not sol else [
@@ -104,7 +103,7 @@ class PolynomialSystem():
                 polys_txt += f'p{i} := {poly};\n\n'
 
         if PRINT_DETAILS:
-            print(f'{FC} Attempting to compute the gb. {FR}')
+            print(f'{FC}Attempting to compute the gb.{FR}')
 
         I_m = f'I := Ideal({polys_m});\n\n' 'GroebnerBasis(I);\n'
 
@@ -116,7 +115,7 @@ class PolynomialSystem():
             return []
 
         if PRINT_DETAILS:
-            print(f'{FC} Attempting to obtain the variety. {FR}')
+            print(f'{FC}Attempting to obtain the variety.{FR}')
 
         return literal_eval(
             mrep(magma.eval('Variety(I)'), {
@@ -144,7 +143,7 @@ class PolynomialSystem():
                 keys += [key]
 
                 if PRINT_DETAILS:
-                    print(f'{BG} A valid key found. {BRES}', end='')
+                    print(f'{BG}A valid key found.{BRES}', end='')
 
                     if org_key in [key, key[::-1]]:
                         print(' (This key matches the original key.)')
@@ -296,36 +295,56 @@ class AES(sr.SR_gf2):
         super().__init__(n, r, c, e, star, gf2=True, order='lex', **kwargs)
         self.s_size = r * c * e
 
-    def _ps_raw(self, n=1):
+    def _ps_raw(self, n=1, similar=False):
+        def generate_pt():
+            if not ps_raw['pt']:
+                return self.vector(
+                    [randrange(0, 2) for i in range(self.s_size)])
+
+            for _ in range(PT_LIMIT):
+                if similar:
+                    pt = ps_raw['pt'][0].list()
+                    i = randint(0, self.s_size - 1)
+                    pt[i] = 1 - pt[i]
+                else:
+                    pt = [randrange(0, 2) for i in range(self.s_size)]
+
+                pt = self.vector(pt)
+
+                if pt not in forbidden_pt and pt not in ps_raw['pt']:
+                    return pt
+
+            raise ValueError(
+                'The polynomial system could not be created because too many '
+                'polynomial systems were requested.')
+
         ps_raw = {'order': 'lex'}
         ps_raw['aes'] = self
 
-        for _ in range(2**7):
+        for _ in range(KEY_LIMIT):
             ps_raw['pt'] = []
             ps_raw['ct'] = []
             ps_raw['ps'] = []
             ps_raw['org_key'] = self.vector(
-                [rrange(0, 2) for i in range(self.s_size)])
+                [randrange(0, 2) for i in range(self.s_size)])
+            forbidden_pt = []
 
             for _ in range(n):
-                for _ in range(2**7):
-                    pt = self.vector(
-                        [rrange(0, 2) for i in range(self.s_size)])
-
-                    if pt in ps_raw['pt']:
-                        continue
+                for _ in range(PT_LIMIT):
+                    pt = generate_pt()
 
                     try:
                         ct = self(P=pt, K=ps_raw['org_key'])
                         ps, _ = self.polynomial_system(P=pt, C=ct)
-                        ps_raw['pt'] += [pt]
-                        ps_raw['ct'] += [ct]
-                        ps_raw['ps'] += [ps]
-
-                        break
-
                     except ZeroDivisionError:
+                        forbidden_pt += [pt]
                         continue
+
+                    ps_raw['pt'] += [pt]
+                    ps_raw['ct'] += [ct]
+                    ps_raw['ps'] += [ps]
+
+                    break
 
                 else:
                     break
@@ -335,16 +354,15 @@ class AES(sr.SR_gf2):
 
         else:
             raise ValueError(
-                'The polynomial system could not be created either due to too '
-                'many 0-inversions, or you are requesting too many polynomial '
-                'systems.')
+                'The polynomial system could not be created due to too many '
+                '0-inversions.')
 
         ps_raw['ring'] = ps.ring()
         ps_raw['vars'] = ps.ring().gens()
 
         return ps_raw
 
-    def ps_key_vars(self, n=1, method='substitution'):
+    def ps_key_vars(self, n=1, method='substitution', similar=False):
         def sboxes_gb(sboxes):
             return (BPIdeal(
                 BPRing(names=sbox[0].variables(),
@@ -449,7 +467,7 @@ class AES(sr.SR_gf2):
 
             return _par(adjust_polys, polys)
 
-        ps = self._ps_raw(n)
+        ps = self._ps_raw(n, similar)
         ring = ps['ring']
 
         if self.e == 8:
@@ -474,8 +492,8 @@ class AES(sr.SR_gf2):
 
         return PolynomialSystem(**ps)
 
-    def ps_aux_vars(self, n=1):
-        ps = self._ps_raw(n)
+    def ps_aux_vars(self, n=1, similar=False):
+        ps = self._ps_raw(n, similar)
         ps['polys'] = [[p for ss in s.parts() for p in ss] for s in ps['ps']]
 
         return PolynomialSystem(**ps)
