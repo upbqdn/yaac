@@ -14,7 +14,7 @@ reload('saes', 'AES')
 aes = AES(n=2, r=2, c=2, e=4)
 print(aes)
 
-ps = aes.ps_key_vars(n=3, method='substitution', similar=True)
+ps = aes.ps_key_vars(n=5, method='substitution', similar=True)
 print(f'{FC}The polynomial system has been generated.{FR}')
 
 polys = ps.reduce()

@@ -11,6 +11,7 @@ BRED = Back.RED
 BRES = Back.RESET
 
 PRINT_DETAILS = False
+FILE_OUTPUT = False
 NCPUS = cpu_count()
 
 KEY_LIMIT = 100

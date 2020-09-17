@@ -23,11 +23,12 @@ from sage.rings.polynomial.polynomial_ring_constructor import \
     BooleanPolynomialRing_constructor as BPRing
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
-from config import (BG, BRES, FC, FR, KEY_LIMIT, NCPUS, PRINT_DETAILS,
-                    PT_LIMIT, reload)
+from config import (BG, BRES, FC, FILE_OUTPUT, FR, KEY_LIMIT, NCPUS,
+                    PRINT_DETAILS, PT_LIMIT, reload)
 
 reload('config', 'BG', 'BRES', 'FC', 'FR')
-reload('config', 'KEY_LIMIT', 'PT_LIMIT', 'PRINT_DETAILS', 'NCPUS')
+reload('config', 'FILE_OUTPUT', 'KEY_LIMIT', 'PT_LIMIT', 'PRINT_DETAILS',
+       'NCPUS')
 
 time_log: Dict[str, float] = {}
 
@@ -93,7 +94,6 @@ class PolynomialSystem():
         def mrep(s, d):
             return s if not d else mrep(s.replace(*d.popitem()), d)
 
-        output_to_file = False
         orders = {'lex': 'lex', 'deglex': 'glex', 'degrevlex': 'grevlex'}
 
         BPR_m = (
@@ -119,7 +119,7 @@ class PolynomialSystem():
 
             polys_m += [f'p{i}']
 
-            if output_to_file:
+            if FILE_OUTPUT:
                 polys_txt += f'p{i} := {poly};\n\n'
 
         if PRINT_DETAILS:
@@ -127,7 +127,7 @@ class PolynomialSystem():
 
         I_m = f'I := Ideal({polys_m});\n\n' 'GroebnerBasis(I);\n'
 
-        if output_to_file:
+        if FILE_OUTPUT:
             with open('../out/magma.txt', 'w') as f:
                 f.write(BPR_m + polys_txt + I_m)
 
@@ -229,7 +229,6 @@ class PolynomialSystem():
         ][0]
         time_log['_variety_guess'] = time() - start
         return result
-
 
     @timed(time_log)
     def keys(self, polys=None, subs={}, method='sat'):
