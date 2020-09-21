@@ -125,20 +125,21 @@ class PolynomialSystem():
         if PRINT_DETAILS:
             print(f'{FC}Attempting to compute the gb.{FR}')
 
-        I_m = f'I := Ideal({polys_m});\n\n' 'GroebnerBasis(I);\n'
+        gb = f'I := Ideal({polys_m});\n\n gb := GroebnerBasis(I);\n\n gb;\n'
+        print(magma.eval(gb))
 
         if FILE_OUTPUT:
             with open('../out/magma.txt', 'w') as f:
-                f.write(BPR_m + polys_txt + I_m)
+                f.write(BPR_m + polys_txt + gb)
 
-        if magma.eval(I_m)[2] == '1':
+        if magma.eval(gb)[2] == '1':
             return []
 
         if PRINT_DETAILS:
             print(f'{FC}Attempting to obtain the variety.{FR}')
 
         return literal_eval(
-            mrep(magma.eval('Variety(I)'), {
+            mrep(magma.eval('Variety(Ideal(gb))'), {
                 '<': '[',
                 '>': ']'
             }))
@@ -207,7 +208,8 @@ class PolynomialSystem():
         @parallel(ncpus=NCPUS)
         def get_key(*guess):
             subs = dict(zip(vars_, guess))
-            return self._keys(subs, self._variety(polys, method))
+            return self._keys(subs,
+                              self._variety(self.subs(subs, polys), method))
 
         polys = flatten(polys) if polys else flatten(self.polys)
 
