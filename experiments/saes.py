@@ -237,22 +237,30 @@ class PolynomialSystem():
         return self._keys(subs, self._variety(self.subs(subs, polys), method))
 
     @timed(time_log)
-    def reduce(self):
+    def reduce(self, polys=None):
         @parallel(ncpus=NCPUS)
         def add_closest(p):
             closest_poly = 0
             prev_similarity = 0
             p_monomials = set(p.monomials())
 
-            for poly in flatten(self.polys[1:]):
+            for poly in flatten(polys[1:]):
+                if p == poly:
+                    continue
+
                 similarity = len(p_monomials.intersection(poly.monomials()))
                 if similarity > prev_similarity:
                     closest_poly = poly
                     prev_similarity = similarity
 
-            return p + closest_poly
+            reduced_p = p + closest_poly
 
-        return _par(add_closest, self.polys[0])
+            return reduced_p if len(reduced_p) < len(p) else p
+
+        if polys is None:
+            polys = self.polys
+
+        return _par(add_closest, polys[0])
 
     @timed(time_log)
     def frequency(self, target='vars', degs=True, w_exp=1, red=True):
