@@ -53,7 +53,11 @@ class Addict(dict):
             {k: self.get(k, 0) + b.get(k, 0)
              for k in set(self) | set(b)})
 
-    def sort(self, rev=True):
+    def key_sort(self, rev=True):
+        return Addict(
+            [i for i in sorted(self.items(), key=lambda i: i[0], reverse=rev)])
+
+    def val_sort(self, rev=True):
         return Addict(
             [i for i in sorted(self.items(), key=lambda i: i[1], reverse=rev)])
 
@@ -73,8 +77,9 @@ class PolynomialSystem():
         for k, v in kwargs.items():
             setattr(self, k, v)
 
+    @staticmethod
     @timed(time_log)
-    def _sat_variety(self, polys):
+    def _sat_variety(polys):
         from sage.sat.boolean_polynomials import solve
 
         if PRINT_DETAILS:
@@ -85,21 +90,22 @@ class PolynomialSystem():
             [k[1] for k in sorted(key.items(), reverse=True)] for key in sol
         ]
 
+    @staticmethod
     @timed(time_log)
-    def _magma_variety(self, polys):
+    def _magma_variety(polys):
         from sage.interfaces.magma import magma
 
-        MON_MAX = 10_000
+        M_MAX = 10_000
 
         def mrep(s, d):
             return s if not d else mrep(s.replace(*d.popitem()), d)
 
-        orders = {'lex': 'lex', 'deglex': 'glex', 'degrevlex': 'grevlex'}
+        # orders = {'lex': 'lex', 'deglex': 'glex', 'degrevlex': 'grevlex'}
 
         BPR_m = (
             f'P{mrep(f"{polys[0].ring().gens()}", {"(": "<", ")": ">"})} := '
             f'BooleanPolynomialRing({polys[0].ring().n_variables()}, '
-            f'"{orders[self.order]}");\n\n')
+            '"grevlex");\n\n')
         magma.eval(BPR_m)
 
         polys_m = []
@@ -109,11 +115,11 @@ class PolynomialSystem():
                 continue
 
             mons = poly.monomials()
-            mons = [mons[m:m + MON_MAX] for m in range(0, len(mons), MON_MAX)]
+            chunks = [mons[m:m + M_MAX] for m in range(0, len(mons), M_MAX)]
 
             magma.eval(f'p{i} := 0;\n')
 
-            for chunk in mons:
+            for chunk in chunks:
                 magma.eval(f'p{i} := p{i} + ' + ' + '.join(f'{m}'
                                                            for m in chunk))
 
@@ -122,27 +128,24 @@ class PolynomialSystem():
             if FILE_OUTPUT:
                 polys_txt += f'p{i} := {poly};\n\n'
 
-        if PRINT_DETAILS:
-            print(f'{FC}Attempting to compute the gb.{FR}')
-
-        gb = f'I := Ideal({polys_m});\n\n gb := GroebnerBasis(I);\n\n gb;\n'
-        print(magma.eval(gb))
+        gb_m = (f'B := Basis(Ideal({polys_m}));\n\n'
+                'gb := GroebnerBasis(B, 4: Boolean, HFE);\n\n'
+                'gb;\n')
 
         if FILE_OUTPUT:
             with open('../out/magma.txt', 'w') as f:
-                f.write(BPR_m + polys_txt + gb)
+                f.write(BPR_m + polys_txt + gb_m)
 
-        if magma.eval(gb)[2] == '1':
+        gb_m = magma.eval(gb_m)
+        if gb_m[2] == '1':
             return []
 
         if PRINT_DETAILS:
-            print(f'{FC}Attempting to obtain the variety.{FR}')
+            print(f'{FC}A Gröbner basis computed. '
+                  f'Attempting to obtain the variety.{FR}')
 
-        return literal_eval(
-            mrep(magma.eval('Variety(Ideal(gb))'), {
-                '<': '[',
-                '>': ']'
-            }))
+        v = magma.eval('Variety(Ideal(gb));')
+        return literal_eval(mrep(v, {'<': '[', '>': ']'}))
 
     @timed(time_log)
     def _keys(self, subs, variety):
@@ -151,7 +154,7 @@ class PolynomialSystem():
         keys = []
         for key in (v[-len(org_key):] for v in variety):
             if len(key) < len(org_key):
-                for k, v in subs.items():
+                for k, v in Addict(subs).key_sort().items():
                     key.insert(vars_txt.index(f'{k}'), v)
 
             for pt, ct in zip(self.pt, self.ct):
@@ -174,27 +177,32 @@ class PolynomialSystem():
 
         return keys
 
+    @staticmethod
     @timed(time_log)
-    def _variety(self, polys, method='sat'):
-        if method == 'magma':
-            return self._magma_variety(polys)
-        elif method == 'sat':
-            return self._sat_variety(polys)
+    def _variety(polys, meth='sat'):
+        if meth == 'magma':
+            return PolynomialSystem._magma_variety(polys)
+        elif meth == 'sat':
+            return PolynomialSystem._sat_variety(polys)
         else:
-            raise ValueError('Unknown method type.')
+            raise ValueError('Unknown meth type.')
 
     @timed(time_log)
-    def subs(self, subs={}, polys=None):
-        @parallel(ncpus=NCPUS)
+    def subs(self, subs={}, polys=None, par=True):
         def adjust_poly(poly):
             return self.ring.remove_var(
                 *[self.vars[vars_txt.index(f'{v}')]
                   for v in list(subs)])(poly.subs(subs))
 
+        @parallel(ncpus=NCPUS)
+        def par_adjust_poly(poly):
+            return adjust_poly(poly)
+
         vars_txt = [f'{v}' for v in self.vars]
         polys = flatten(polys) if polys else flatten(self.polys)
 
-        return _par(adjust_poly, polys)
+        return _par(par_adjust_poly, polys) if par else list(
+            map(adjust_poly, polys))
 
     @timed(time_log)
     def guess_keys(self,
@@ -204,23 +212,27 @@ class PolynomialSystem():
                    reverse=False,
                    degs=True,
                    w_exp=1,
-                   method='sat'):
+                   meth='sat'):
         @parallel(ncpus=NCPUS)
         def get_key(*guess):
             subs = dict(zip(vars_, guess))
-            return self._keys(subs,
-                              self._variety(self.subs(subs, polys), method))
+            return self._keys(
+                subs, self._variety(self.subs(subs, polys, par=False), meth))
 
         polys = flatten(polys) if polys else flatten(self.polys)
 
         if sort:
             vars_ = list(
                 self.frequency(
+                    polys=polys,
                     degs=degs,
                     w_exp=w_exp,
-                ).sort(not reverse))[:guess]
+                ).val_sort(not reverse))[:guess]
         else:
             vars_ = sample(self.vars, guess)
+
+        if PRINT_DETAILS:
+            print(f'{FC}Frequencies computed.{FR}')
 
         start = time()
         result = [
@@ -228,44 +240,49 @@ class PolynomialSystem():
             for k in _par(get_key, list(itertools.product((0,
                                                            1), repeat=guess)))
             if k
-        ][0]
+        ]
+        result = result[0] if result else []
         time_log['_variety_guess'] = time() - start
         return result
 
     @timed(time_log)
-    def keys(self, polys=None, subs={}, method='sat'):
+    def keys(self, polys=None, subs={}, meth='sat'):
         polys = flatten(polys) if polys else flatten(self.polys)
 
-        return self._keys(subs, self._variety(self.subs(subs, polys), method))
+        return self._keys(subs, self._variety(self.subs(subs, polys), meth))
 
     @timed(time_log)
     def reduce(self, polys=None):
         @parallel(ncpus=NCPUS)
         def add_closest(p):
             closest_poly = 0
-            prev_similarity = 0
+            prev_simity = 0
             p_monomials = set(p.monomials())
 
             for poly in flatten(polys[1:]):
                 if p == poly:
                     continue
 
-                similarity = len(p_monomials.intersection(poly.monomials()))
-                if similarity > prev_similarity:
+                simity = len(p_monomials.intersection(poly.monomials()))
+                if simity > prev_simity:
                     closest_poly = poly
-                    prev_similarity = similarity
+                    prev_simity = simity
 
-            reduced_p = p + closest_poly
+            red_p = p + closest_poly
 
-            return reduced_p if len(reduced_p) < len(p) else p
+            return red_p if 0 < len(red_p) < len(p) else p
 
-        if polys is None:
-            polys = self.polys
+        polys = polys if polys else self.polys
 
         return _par(add_closest, polys[0])
 
     @timed(time_log)
-    def frequency(self, target='vars', degs=True, w_exp=1, red=True):
+    def frequency(self,
+                  polys=None,
+                  target='vars',
+                  degs=True,
+                  w_exp=1,
+                  red=True):
         @parallel(ncpus=NCPUS)
         def vars_freq(p):
             vars_ = [
@@ -300,7 +317,8 @@ class PolynomialSystem():
         def aggregate(data, red):
             return reduce(lambda a, b: a + b, data) if red else data
 
-        polys_hash = hash(tuple(flatten(self.polys)))
+        polys = flatten(polys) if polys else flatten(self.polys)
+        polys_hash = hash(tuple(polys))
 
         if target == 'vars':
             if (self._prev_degs == degs and self._prev_w_exp == w_exp
@@ -322,7 +340,7 @@ class PolynomialSystem():
         else:
             raise ValueError('Unknown target.')
 
-        dest_var[0] = _par(fun, flatten(self.polys))
+        dest_var[0] = _par(fun, polys)
         self._prev_hash = polys_hash
         self._prev_degs = degs
         self._prev_w_exp = w_exp
@@ -335,15 +353,18 @@ class AES(sr.SR_gf2):
         super().__init__(n, r, c, e, star, gf2=True, order='lex', **kwargs)
         self.s_size = r * c * e
 
+    def gen_key(self):
+        return self.vector([randrange(0, 2) for i in range(self.s_size)])
+
     @timed(time_log)
-    def _ps_raw(self, n=1, similar=False):
+    def _ps_raw(self, n=1, sim=False, key=None):
         def generate_pt():
             if not ps_raw['pt']:
                 return self.vector(
                     [randrange(0, 2) for i in range(self.s_size)])
 
             for _ in range(PT_LIMIT):
-                if similar:
+                if sim:
                     pt = ps_raw['pt'][0].list()
                     i = randint(0, self.s_size - 1)
                     pt[i] = 1 - pt[i]
@@ -363,11 +384,14 @@ class AES(sr.SR_gf2):
         ps_raw['aes'] = self
 
         for _ in range(KEY_LIMIT):
+            if key:
+                ps_raw['org_key'] = key
+            else:
+                ps_raw['org_key'] = self.vector(
+                    [randrange(0, 2) for i in range(self.s_size)])
             ps_raw['pt'] = []
             ps_raw['ct'] = []
             ps_raw['ps'] = []
-            ps_raw['org_key'] = self.vector(
-                [randrange(0, 2) for i in range(self.s_size)])
             forbidden_pt = []
 
             for _ in range(n):
@@ -404,7 +428,7 @@ class AES(sr.SR_gf2):
         return ps_raw
 
     @timed(time_log)
-    def ps_key_vars(self, n=1, method='substitution', similar=False):
+    def ps_key_vars(self, n=1, meth='subs', sim=False, key=None):
         def sboxes_gb(sboxes):
             return (BPIdeal(
                 BPRing(names=sbox[0].variables(),
@@ -509,7 +533,7 @@ class AES(sr.SR_gf2):
 
             return _par(adjust_polys, polys)
 
-        ps = self._ps_raw(n, similar)
+        ps = self._ps_raw(n, sim, key)
         ring = ps['ring']
 
         if self.e == 8:
@@ -519,14 +543,14 @@ class AES(sr.SR_gf2):
             W_NUM = 4
             SBOX_OFFSET = 12
 
-        if method == 'substitution':
+        if meth == 'subs':
             ps['polys'] = _par(elim_aux_vars, ps['ps'])
-        elif method == 'ANF':
+        elif meth == 'ANF':
             ps['polys'] = _par(anf, list(zip(ps['pt'], ps['ct'])))
-        elif method == 'fgb':
+        elif meth == 'fgb':
             ps['polys'] = fgb(ps['ps'])
         else:
-            raise ValueError('Unknown method type.')
+            raise ValueError('Unknown meth type.')
 
         ring = ps['polys'][0][0].ring()
         ps['ring'] = ring
@@ -535,8 +559,64 @@ class AES(sr.SR_gf2):
         return PolynomialSystem(**ps)
 
     @timed(time_log)
-    def ps_aux_vars(self, n=1, similar=False):
-        ps = self._ps_raw(n, similar)
+    def ps_aux_vars(self, n=1, sim=False, key=None):
+        ps = self._ps_raw(n, sim, key)
         ps['polys'] = [[p for ss in s.parts() for p in ss] for s in ps['ps']]
 
         return PolynomialSystem(**ps)
+
+    @timed(time_log)
+    def ps_red(self, ps_lim=10, ps_n=1, meth='subs', sim=True):
+        for _ in range(KEY_LIMIT):
+            key = self.gen_key()
+            polys = []
+            aux_polys = []
+            pt = []
+            ct = []
+            _vars = set()
+
+            for _ in range(ps_lim):
+                new_polys = None
+
+                try:
+                    ps = self.ps_key_vars(n=ps_n,
+                                          meth='subs',
+                                          sim=True,
+                                          key=key)
+                except ValueError:
+                    break
+
+                new_polys = ps.reduce()
+                new_vars = set(flatten([p.variables() for p in new_polys]))
+                tmp_vars = _vars | new_vars
+                if len(tmp_vars) > len(_vars):
+                    polys += new_polys
+                    aux_polys += ps.ps
+                    pt += ps.pt
+                    ct += ps.ct
+                    _vars = tmp_vars
+
+                if PRINT_DETAILS:
+                    print(f'{FC}Variables in the system: {len(_vars)}{FR}')
+
+                if len(_vars) == len(ps.vars):
+                    break
+
+            else:
+                raise ValueError('"ps_lim" exceeded.')
+
+            if new_polys:
+                break
+            else:
+                continue
+
+        else:
+            raise ValueError('The polynomial system could not be created due '
+                             'to too many 0-inversions.')
+
+        ps.polys = polys
+        ps.ps = aux_polys
+        ps.pt = pt
+        ps.ct = ct
+
+        return ps

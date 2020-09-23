@@ -10,9 +10,10 @@ BG = Back.GREEN
 BRED = Back.RED
 BRES = Back.RESET
 
-PRINT_DETAILS = False
+PRINT_DETAILS = True
 FILE_OUTPUT = False
-NCPUS = cpu_count()
+# NCPUS = cpu_count()
+NCPUS = 24
 
 KEY_LIMIT = 100
 PT_LIMIT = 10

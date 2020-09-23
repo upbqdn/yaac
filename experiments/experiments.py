@@ -11,17 +11,14 @@ set_random_seed()
 reload('config', 'BRED', 'BRES', 'FC', 'FR', 'BG')
 reload('saes', 'AES')
 
-aes = AES(n=2, r=2, c=2, e=4)
-print(aes)
+aes = AES(n=1, r=2, c=2, e=4)
+print(f'{FC}Cipher: {aes}{FR}')
 
-ps = aes.ps_key_vars(n=5, method='substitution', similar=True)
-print(f'{FC}The polynomial system has been generated.{FR}')
+ps = aes.ps_red(ps_n=10)
+print(f'{FC}The polynomial system is ready.{FR}')
 
-polys = ps.reduce()
-print(f'{FC}The polynomial system has been reduced.{FR}')
-
-keys = ps.guess_keys(polys=polys, guess=1, w_exp=2, method='magma')
-# keys = ps.keys(polys=polys, method='magma')
+keys = ps.guess_keys(guess=5, degs=False, w_exp=2, meth='magma')
+# keys = ps.keys(meth='magma')
 
 if not flatten(keys):
     print(f'{BRED}No valid keys found.{BRES}')
