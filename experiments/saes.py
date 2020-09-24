@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import itertools
 from ast import literal_eval
+from datetime import timedelta
 from functools import reduce, wraps
 from time import time
 from typing import Dict
@@ -30,7 +31,11 @@ reload('config', 'BG', 'BRES', 'FC', 'FR')
 reload('config', 'FILE_OUTPUT', 'KEY_LIMIT', 'PT_LIMIT', 'PRINT_DETAILS',
        'NCPUS')
 
-time_log: Dict[str, float] = {}
+_time_log: Dict[str, float] = {}
+
+
+def time_log():
+    return {i: f'{timedelta(seconds=_time_log[i])}' for i in _time_log}
 
 
 def timed(log):
@@ -78,7 +83,7 @@ class PolynomialSystem():
             setattr(self, k, v)
 
     @staticmethod
-    @timed(time_log)
+    @timed(_time_log)
     def _sat_variety(polys):
         from sage.sat.boolean_polynomials import solve
 
@@ -91,7 +96,7 @@ class PolynomialSystem():
         ]
 
     @staticmethod
-    @timed(time_log)
+    @timed(_time_log)
     def _magma_variety(polys):
         from sage.interfaces.magma import magma
 
@@ -147,14 +152,16 @@ class PolynomialSystem():
         v = magma.eval('Variety(Ideal(gb));')
         return literal_eval(mrep(v, {'<': '[', '>': ']'}))
 
-    @timed(time_log)
+    @timed(_time_log)
     def _keys(self, subs, variety):
+        subs = Addict({self.ring(k): v
+                       for k, v in subs.items()}).key_sort().items()
         vars_txt = [f'{v}' for v in self.vars]
         org_key = self.org_key.list()
         keys = []
         for key in (v[-len(org_key):] for v in variety):
             if len(key) < len(org_key):
-                for k, v in Addict(subs).key_sort().items():
+                for k, v in subs:
                     key.insert(vars_txt.index(f'{k}'), v)
 
             for pt, ct in zip(self.pt, self.ct):
@@ -178,7 +185,7 @@ class PolynomialSystem():
         return keys
 
     @staticmethod
-    @timed(time_log)
+    @timed(_time_log)
     def _variety(polys, meth='sat'):
         if meth == 'magma':
             return PolynomialSystem._magma_variety(polys)
@@ -187,7 +194,7 @@ class PolynomialSystem():
         else:
             raise ValueError('Unknown meth type.')
 
-    @timed(time_log)
+    @timed(_time_log)
     def subs(self, subs={}, polys=None, par=True):
         def adjust_poly(poly):
             return self.ring.remove_var(
@@ -204,17 +211,17 @@ class PolynomialSystem():
         return _par(par_adjust_poly, polys) if par else list(
             map(adjust_poly, polys))
 
-    @timed(time_log)
+    @timed(_time_log)
     def guess_keys(self,
                    polys=None,
                    guess=0,
                    sort=True,
                    reverse=False,
-                   degs=True,
+                   degs=False,
                    w_exp=1,
                    meth='sat'):
         @parallel(ncpus=NCPUS)
-        def get_key(*guess):
+        def obtain_key(*guess):
             subs = dict(zip(vars_, guess))
             return self._keys(
                 subs, self._variety(self.subs(subs, polys, par=False), meth))
@@ -234,24 +241,18 @@ class PolynomialSystem():
         if PRINT_DETAILS:
             print(f'{FC}Frequencies computed.{FR}')
 
-        start = time()
-        result = [
-            k
-            for k in _par(get_key, list(itertools.product((0,
-                                                           1), repeat=guess)))
+        return [
+            k[0] for k in _par(obtain_key,
+                               list(itertools.product((0, 1), repeat=guess)))
             if k
         ]
-        result = result[0] if result else []
-        time_log['_variety_guess'] = time() - start
-        return result
 
-    @timed(time_log)
-    def keys(self, polys=None, subs={}, meth='sat'):
-        polys = flatten(polys) if polys else flatten(self.polys)
+    @timed(_time_log)
+    def keys(self, subs={}, meth='sat'):
+        return self._keys(subs, self._variety(self.subs(subs, self.polys),
+                                              meth))
 
-        return self._keys(subs, self._variety(self.subs(subs, polys), meth))
-
-    @timed(time_log)
+    @timed(_time_log)
     def reduce(self, polys=None):
         @parallel(ncpus=NCPUS)
         def add_closest(p):
@@ -276,7 +277,7 @@ class PolynomialSystem():
 
         return _par(add_closest, polys[0])
 
-    @timed(time_log)
+    @timed(_time_log)
     def frequency(self,
                   polys=None,
                   target='vars',
@@ -347,6 +348,43 @@ class PolynomialSystem():
 
         return aggregate(dest_var[0], red)
 
+    @timed(_time_log)
+    def key_bits(self,
+                 polys=None,
+                 guess=0,
+                 sort=True,
+                 reverse=False,
+                 degs=False,
+                 w_exp=1,
+                 meth='sat'):
+        @parallel(ncpus=NCPUS)
+        def obtain_variety(*guess):
+            subs = dict(zip(vars_, guess))
+            return self._variety(self.subs(subs, polys, par=False), meth)
+
+        polys = flatten(polys) if polys else flatten(self.polys)
+
+        if sort:
+            vars_ = list(
+                self.frequency(
+                    polys=polys,
+                    degs=degs,
+                    w_exp=w_exp,
+                ).val_sort(not reverse))[:guess]
+        else:
+            vars_ = sample(self.vars, guess)
+
+        if PRINT_DETAILS:
+            print(f'{FC}Frequencies computed.{FR}')
+
+        varietes = [
+            v[0] for v in _par(obtain_variety,
+                               list(itertools.product((0, 1), repeat=guess)))
+            if v
+        ]
+
+        return [dict(zip(self.vars, v)) for v in varietes]
+
 
 class AES(sr.SR_gf2):
     def __init__(self, n=1, r=1, c=1, e=4, star=False, **kwargs):
@@ -356,7 +394,7 @@ class AES(sr.SR_gf2):
     def gen_key(self):
         return self.vector([randrange(0, 2) for i in range(self.s_size)])
 
-    @timed(time_log)
+    @timed(_time_log)
     def _ps_raw(self, n=1, sim=False, key=None):
         def generate_pt():
             if not ps_raw['pt']:
@@ -427,7 +465,7 @@ class AES(sr.SR_gf2):
 
         return ps_raw
 
-    @timed(time_log)
+    @timed(_time_log)
     def ps_key_vars(self, n=1, meth='subs', sim=False, key=None):
         def sboxes_gb(sboxes):
             return (BPIdeal(
@@ -558,15 +596,19 @@ class AES(sr.SR_gf2):
 
         return PolynomialSystem(**ps)
 
-    @timed(time_log)
+    @timed(_time_log)
     def ps_aux_vars(self, n=1, sim=False, key=None):
         ps = self._ps_raw(n, sim, key)
         ps['polys'] = [[p for ss in s.parts() for p in ss] for s in ps['ps']]
 
         return PolynomialSystem(**ps)
 
-    @timed(time_log)
+    @timed(_time_log)
     def ps_red(self, ps_lim=10, ps_n=1, meth='subs', sim=True):
+        @parallel(ncpus=NCPUS)
+        def trim_poly(poly):
+            return ring(poly)
+
         for _ in range(KEY_LIMIT):
             key = self.gen_key()
             polys = []
@@ -602,9 +644,6 @@ class AES(sr.SR_gf2):
                 if len(_vars) == len(ps.vars):
                     break
 
-            else:
-                raise ValueError('"ps_lim" exceeded.')
-
             if new_polys:
                 break
             else:
@@ -614,7 +653,11 @@ class AES(sr.SR_gf2):
             raise ValueError('The polynomial system could not be created due '
                              'to too many 0-inversions.')
 
-        ps.polys = polys
+        # ring = BPRing(names=[f'{v}' for v in _vars], order='degrevlex')
+        ring = ps.ring.remove_var(*set(ps.ring.gens()) - _vars)
+        ps.ring = ring
+        ps.polys = _par(trim_poly, polys)
+        ps.vars = ring.gens()
         ps.ps = aux_polys
         ps.pt = pt
         ps.ct = ct
