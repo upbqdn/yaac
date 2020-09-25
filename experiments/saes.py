@@ -87,10 +87,7 @@ class PolynomialSystem():
     def _sat_variety(polys):
         from sage.sat.boolean_polynomials import solve
 
-        if PRINT_DETAILS:
-            print(f'{FC}Attempting to obtain the variety.{FR}')
-
-        sol = solve(polys, s_threads=NCPUS)
+        sol = solve(polys, s_threads=1)
         return [] if not sol else [
             [k[1] for k in sorted(key.items(), reverse=True)] for key in sol
         ]
@@ -197,15 +194,15 @@ class PolynomialSystem():
     @timed(_time_log)
     def subs(self, subs={}, polys=None, par=True):
         def adjust_poly(poly):
-            return self.ring.remove_var(
-                *[self.vars[vars_txt.index(f'{v}')]
-                  for v in list(subs)])(poly.subs(subs))
+            return ring(poly.subs(subs))
 
         @parallel(ncpus=NCPUS)
         def par_adjust_poly(poly):
             return adjust_poly(poly)
 
         vars_txt = [f'{v}' for v in self.vars]
+        ring = self.ring.remove_var(
+            *[self.vars[vars_txt.index(f'{k}')] for k in subs])
         polys = flatten(polys) if polys else flatten(self.polys)
 
         return _par(par_adjust_poly, polys) if par else list(
