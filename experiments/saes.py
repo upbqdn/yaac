@@ -4,10 +4,7 @@ from __future__ import annotations
 
 import itertools
 from ast import literal_eval
-from datetime import timedelta
-from functools import reduce, wraps
-from time import time
-from typing import Dict
+from functools import reduce
 
 from brial import *
 from sage.all import *
@@ -25,31 +22,11 @@ from sage.rings.polynomial.polynomial_ring_constructor import \
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
 from config import (BG, BRES, FC, FILE_OUTPUT, FR, KEY_LIMIT, NCPUS,
-                    PRINT_DETAILS, PT_LIMIT, reload)
+                    PRINT_DETAILS, PT_LIMIT, t_log, reload, Timer) 
 
 reload('config', 'BG', 'BRES', 'FC', 'FR')
 reload('config', 'FILE_OUTPUT', 'KEY_LIMIT', 'PT_LIMIT', 'PRINT_DETAILS',
        'NCPUS')
-
-_time_log: Dict[str, float] = {}
-
-
-def time_log():
-    return {i: f'{timedelta(seconds=_time_log[i])}' for i in _time_log}
-
-
-def timed(log):
-    def decorator(f):
-        @wraps(f)
-        def wrapper(*args, **kwargs):
-            start = time()
-            result = f(*args, **kwargs)
-            log[f.__name__] = time() - start
-            return result
-
-        return wrapper
-
-    return decorator
 
 
 class Addict(dict):
@@ -71,7 +48,7 @@ def _par(function, data):
     return [item[1] for item in function(data)]
 
 
-class PolynomialSystem():
+class PolynomialSystem(metaclass=Timer):
     def __init__(self, **kwargs):
         self._prev_degs = None
         self._prev_hash = None
@@ -82,9 +59,7 @@ class PolynomialSystem():
         for k, v in kwargs.items():
             setattr(self, k, v)
 
-    @staticmethod
-    @timed(_time_log)
-    def _sat_variety(polys):
+    def _sat_variety(self, polys):
         from sage.sat.boolean_polynomials import solve
 
         sol = solve(polys, s_threads=1)
@@ -92,9 +67,7 @@ class PolynomialSystem():
             [k[1] for k in sorted(key.items(), reverse=True)] for key in sol
         ]
 
-    @staticmethod
-    @timed(_time_log)
-    def _magma_variety(polys):
+    def _magma_variety(self, polys):
         from sage.interfaces.magma import magma
 
         M_MAX = 10_000
@@ -149,7 +122,6 @@ class PolynomialSystem():
         v = magma.eval('Variety(Ideal(gb));')
         return literal_eval(mrep(v, {'<': '[', '>': ']'}))
 
-    @timed(_time_log)
     def _keys(self, subs, variety):
         subs = Addict({self.ring(k): v
                        for k, v in subs.items()}).key_sort().items()
@@ -181,17 +153,14 @@ class PolynomialSystem():
 
         return keys
 
-    @staticmethod
-    @timed(_time_log)
-    def _variety(polys, meth='sat'):
+    def _variety(self, polys, meth='sat'):
         if meth == 'magma':
-            return PolynomialSystem._magma_variety(polys)
+            return self._magma_variety(polys)
         elif meth == 'sat':
-            return PolynomialSystem._sat_variety(polys)
+            return self._sat_variety(polys)
         else:
             raise ValueError('Unknown meth type.')
 
-    @timed(_time_log)
     def subs(self, subs={}, polys=None, par=True):
         def adjust_poly(poly):
             return ring(poly.subs(subs))
@@ -208,7 +177,6 @@ class PolynomialSystem():
         return _par(par_adjust_poly, polys) if par else list(
             map(adjust_poly, polys))
 
-    @timed(_time_log)
     def guess_keys(self,
                    polys=None,
                    guess=0,
@@ -244,12 +212,10 @@ class PolynomialSystem():
             if k
         ]
 
-    @timed(_time_log)
     def keys(self, subs={}, meth='sat'):
         return self._keys(subs, self._variety(self.subs(subs, self.polys),
                                               meth))
 
-    @timed(_time_log)
     def reduce(self, polys=None):
         @parallel(ncpus=NCPUS)
         def add_closest(p):
@@ -274,7 +240,6 @@ class PolynomialSystem():
 
         return _par(add_closest, polys[0])
 
-    @timed(_time_log)
     def frequency(self,
                   polys=None,
                   target='vars',
@@ -345,7 +310,6 @@ class PolynomialSystem():
 
         return aggregate(dest_var[0], red)
 
-    @timed(_time_log)
     def key_bits(self,
                  polys=None,
                  guess=0,
@@ -383,7 +347,7 @@ class PolynomialSystem():
         return [dict(zip(self.vars, v)) for v in varietes]
 
 
-class AES(sr.SR_gf2):
+class AES(sr.SR_gf2, metaclass=Timer):
     def __init__(self, n=1, r=1, c=1, e=4, star=False, **kwargs):
         super().__init__(n, r, c, e, star, gf2=True, order='lex', **kwargs)
         self.s_size = r * c * e
@@ -391,7 +355,6 @@ class AES(sr.SR_gf2):
     def gen_key(self):
         return self.vector([randrange(0, 2) for i in range(self.s_size)])
 
-    @timed(_time_log)
     def _ps_raw(self, n=1, sim=False, key=None):
         def generate_pt():
             if not ps_raw['pt']:
@@ -462,7 +425,6 @@ class AES(sr.SR_gf2):
 
         return ps_raw
 
-    @timed(_time_log)
     def ps_key_vars(self, n=1, meth='subs', sim=False, key=None):
         def sboxes_gb(sboxes):
             return (BPIdeal(
@@ -593,14 +555,12 @@ class AES(sr.SR_gf2):
 
         return PolynomialSystem(**ps)
 
-    @timed(_time_log)
     def ps_aux_vars(self, n=1, sim=False, key=None):
         ps = self._ps_raw(n, sim, key)
         ps['polys'] = [[p for ss in s.parts() for p in ss] for s in ps['ps']]
 
         return PolynomialSystem(**ps)
 
-    @timed(_time_log)
     def ps_red(self, ps_lim=10, ps_n=1, meth='subs', sim=True):
         @parallel(ncpus=NCPUS)
         def trim_poly(poly):
@@ -650,7 +610,6 @@ class AES(sr.SR_gf2):
             raise ValueError('The polynomial system could not be created due '
                              'to too many 0-inversions.')
 
-        # ring = BPRing(names=[f'{v}' for v in _vars], order='degrevlex')
         ring = ps.ring.remove_var(*set(ps.ring.gens()) - _vars)
         ps.ring = ring
         ps.polys = _par(trim_poly, polys)

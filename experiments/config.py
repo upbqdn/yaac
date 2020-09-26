@@ -1,6 +1,11 @@
 import importlib
 import sys
 from multiprocessing import cpu_count
+from time import time
+from typing import Dict
+from functools import wraps
+from types import FunctionType
+from datetime import timedelta
 
 from colorama import Back, Fore
 
@@ -17,6 +22,35 @@ NCPUS = 24
 
 KEY_LIMIT = 100
 PT_LIMIT = 10
+
+
+def timed(f):
+    @wraps(f)
+    def wrapped(self, *args, **kwargs):
+        start = time()
+        result = f(self, *args, **kwargs)
+        self.t_log[f.__name__] = time() - start
+        return result
+
+    return wrapped
+
+
+def time_log(self):
+    return {i: f'{timedelta(seconds=self.t_log[i])}' for i in self.t_log}
+
+
+class Timer(type):
+    def __new__(cls, name, bases, attrs):
+        new_attrs = {}
+        for attr_name, attr in attrs.items():
+            if isinstance(attr, FunctionType):
+                attr = timed(attr)
+            new_attrs[attr_name] = attr
+
+        new_attrs['t_log'] = {}
+        new_attrs['time_log'] = time_log
+
+        return super().__new__(cls, name, bases, new_attrs)
 
 
 def reload(module_name: str, *names: str):
