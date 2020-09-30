@@ -8,11 +8,28 @@
 \documentclass[thesis=M,english]{FITthesis}[2019/12/23]
 
 \usepackage{dirtree} %directory tree visualisation
+\usepackage{enumitem}
+\usepackage{relsize}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{pdfpages}
+\usepackage{bm}
+\usepackage{varwidth}
+\usepackage{tasks}
+\usepackage{nbaseprt}
+\usepackage{cprotect}
+\usepackage[section]{placeins}
+
+\usepackage{siunitx}
+\usepackage{eurosym}
+\DeclareSIUnit{\eur}{\text{\euro}}
+
+\usepackage{graphicx}
+\graphicspath{ {figures/} }
+
 \usepackage{mathtools}
 \usepackage{amsthm}
 \usepackage{amssymb}
-\usepackage{enumitem}
-\usepackage{relsize}
 
 \hypersetup{
   colorlinks   = true, %Colours links instead of ugly boxes
@@ -71,7 +88,6 @@
 
 % % list of acronyms
 \usepackage[acronym,nonumberlist,toc,numberedsection=autolabel]{glossaries}
-\iflanguage{czech}{\renewcommand*{\acronymname}{Seznam pou{\v z}it{\' y}ch zkratek}}{}
 \makeglossaries
 
 \department{Department of Theoretical Computer Science}
@@ -103,7 +119,8 @@
 
 \keywordsEN{Replace with comma-separated list of keywords in English.}
 
-\declarationOfAuthenticityOption{1} %select as appropriate, according to the desired license (integer 1-6)
+% select as appropriate, according to the desired license (integer 1-6)
+\declarationOfAuthenticityOption{1}
 
 % \website{http://site.example/thesis} %optional thesis URL
 
@@ -117,6 +134,10 @@
 \setsecnumdepth{all}
 
 \include{chapters/gb/gb}
+
+\include{chapters/aes/aes}
+
+\include{chapters/experiments/experiments}
 
 \setsecnumdepth{part}
 

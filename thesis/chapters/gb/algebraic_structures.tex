@@ -75,7 +75,8 @@ The inverse under addition in a ring is called the \textbf{additive inverse},
 and the inverse under multiplication is the \textbf{multiplicative inverse}.
 Note that the axiom (iii) describes the left and right distributive laws. We
 will usually omit the symbol for multiplication, and instead of $a \cdot b$, we will
-write $ab$.
+write $ab$. Also note that subtraction in a ring can be thought of as addition
+of the additive inverse. 
 
 \begin{es}
   \begin{enumerate}[label=(\roman*)]
@@ -144,20 +145,33 @@ Considering our definition of rings, note that an ideal might not be a ring
 itself. For example, consider the ring of integers and its ideal consisting of
 even numbers. This ideal is not a ring since it has no multiplicative identity.
 
-\begin{df} A \textbf{field} $F$ is a ring where the set $F \setminus \set*{0}$ is an
+\begin{df}
+  Let $I$ be an ideal of a ring $R$. The \textbf{coset} of $I$ defined by $a \in
+  R$ is the set $\set*{b + a\ |\ b \in I}$ and denoted $I + r$.
+\end{df}
+
+Let us define the addition of cosets by $\left( I + a \right) + \left( I + a'
+\right) = I + \left( a + a' \right)$ and multiplication by $\left( I + a
+\right)\left( I + a' \right) = I + aa'$. It can be shown that the set of all
+cosets forms a ring under these operations. The proof can be found in
+\cite[Chapter~7.3]{shoup}. This ring is denoted $R / I$ and called the
+\textbf{quotient ring}.
+
+\begin{df}
+  A \textbf{field} $F$ is a ring where the set $F \setminus \set*{0}$ is an
   Abelian group under multiplication with the \textbf{multiplicative identity}
   1.
 \end{df}
 
 Fields with a finite number of elements are \textbf{finite fields} and are often
-denoted $\mathbb{F}_q$, where the number of elements $q$ is the \textbf{order}
-of the field. Since we will not encounter any rings that are not commutative, we
-will adopt the convention that by a ring, we will mean a commutative ring. Then,
-the only difference between rings and fields is that in a field, every element
-other than $0$ has its multiplicative inverse. Note that every field is a ring
-as well.
+denoted $\mathbb{F}_q$ or GF($q$) (in honor of Évariste Galois, 1811--1832), where the
+number of elements $q$ is the \textbf{order} of the field. Since we will not
+encounter any rings that are not commutative, we will adopt the convention that
+by a ring, we will mean a commutative ring. Then, the only difference between
+rings and fields is that in a field, every element other than $0$ has its
+multiplicative inverse. Note that every field is a ring as well.
 
-\begin{es}
+\begin{es}\label{e:ff}
   \begin{enumerate}[label=(\roman*)]
   \item The sets $\mathbb{Q}$, $\mathbb{R}$, and $\mathbb{C}$ are fields with
     their standard addition and multiplication.
@@ -165,15 +179,21 @@ as well.
     multiplicative inverse in this set.
   \item The set of integers modulo $p \in \mathbb{Z}$, denoted $\mathbb{Z}_p$, is
     a field whenever $p$ is prime. The primality of $p$ ensures that each
-    non-zero element has its multiplicative inverse.
+    non-zero element has its multiplicative inverse. We can find the inverses by
+    leveraging the extended Euclidean algorithm.
   \end{enumerate}
 \end{es}
 
-We will often work with the finite field $\mathbb{Z}_2$, which merits a short
-comment. We will denote this field $\mathbb{F}_2$. The additive and
-multiplicative identities are $0$ and $1$, respectively. The additive inverse of
-$0$ is $0$. The element $1$ is also its additive and multiplicative inverse.
-
+\begin{re}\label{re:ff}
+  We will often work with the finite field $\mathbb{Z}_2$, which merits a short
+  comment. We will denote this field $\mathbb{F}_2$ or GF(2). The additive and
+  multiplicative identities are $0$ and $1$, respectively. The additive inverse
+  of $0$ is $0$. The element $1$ is also its additive and multiplicative
+  inverse. Note that addition in this field corresponds to the \emph{exclusive
+    or} operation denoted XOR or $\oplus$. Also note that subtraction is
+  identical to addition. Owing to these nice properties, we will model single
+  bits (binary digits) as elements of $\mathbb{F}_2$.
+\end{re}
 % \begin{df}
 %   Let $F$ be a field. An $\mathbf{F}$\textbf{-vector space} $V$ is an Abelian
 %   group with addition and an additional operation $\circ : F \times V \mapsto V$, called

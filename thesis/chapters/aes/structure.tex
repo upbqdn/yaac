@@ -1,0 +1,250 @@
+\section{The Structure of the AES}
+\label{sec:aes}
+
+Let us now walk through the structure of the AES, which is thoroughly described
+in \cite{fips}. Further information can be found in \cite{rijndael}, a~book
+written by the original authors of Rijndael.
+
+The AES is a symmetric block cipher. The block size is 128 bits. There are three
+possible key sizes: 128, 192 and 256. The original Rijndael cipher is more
+liberal as regards the block and keys sizes, as these values can be
+independently set to any multiple of 32 bits within the range from 128 to 256
+bits. This scale is the only difference between Rijndael and the AES. We will
+restrict our attention solely to the version with both the block and key size
+set to 128 bits, which is referred to as AES-128. This restriction will have
+almost no impact on generality since the structure of all the ciphers remains
+the same up to certain constants. We will also define an even more granular and
+principally smaller structure of the cipher in the following section.
+
+The input as well as the output of the cipher can be considered as a
+one-dimensional array of 16 bytes. The cipher operates on a two-dimensional $4
+\times 4$ array of 16 bytes called the \textbf{state}. Bytes in this array are
+considered as polynomials of the form \[b_7 x^7 + \ldots + b_1 x + b_0 =
+  \sum_{i=0}^{7} b_i x^i,\] where $b_i \in \mathbb{F}_2$ are the individual
+bits, see remark \ref{re:ff}. These polynomials are the elements of the quotient
+ring $\mathbb{F}_2\!\left[ x \right] / \langle f\!\left( x \right) \rangle$,
+where $f\!\left( x \right) = x^8 + x^4 + x^3 + x + 1 \in \mathbb{F}_2\!\left[ x
+\right]$ is an irreducible polynomial in $\mathbb{F}_2\!\left[ x \right]$, so
+the quotient ring $\mathbb{F}_2\!\left[ x \right] / \langle f\!\left( x \right)
+\rangle$ is in fact a finite field. See example \ref{e:quotient} and theorem
+\ref{thm:quotient}. We will denote this finite field as GF($2^8$). We may also
+describe a byte by its hexadecimal value, e.g. $63_{16}$ represents
+$01100011_2$. We will use all these three representations --- polynomial,
+hexadecimal and binary throughout our discussion.
+
+The overall structure of the cipher is described in algorithm \ref{alg:aes}. At
+the beginning, the initial key is expanded into 44 bytes, which are then used
+throughout the encryption. This expansion is described in algorithm
+\ref{alg:aes-key} and subsection \ref{subsec:key}. The plaintext is then copied
+into the state and the initial key addition is performed. The cipher then
+performs a cycle with nine iterations. We call these iterations \textbf{rounds}.
+The lines 10 and 11 comprise the tenth round, with the exception of the
+\verb=MixColumns= operation being omitted. This omission is due to the design of
+the inverse cipher --- it makes the structure of the inverse cipher more
+consistent with the structure described in algorithm \ref{alg:aes}. The inverse
+cipher is thoroughly described in \cite{fips}. Let us remark that all the
+operations that manipulate the state have their inverted counterparts and the
+inverse cipher can be implemented by applying these inverted operations in
+reverse order.
+
+Let us now go over the individual operations described in the following
+subsections. Note that a prime on a variable (e.g. $c'$) denotes the
+updated value of the variable. Also note that each byte in the state has two
+indices: the row index $0 \le r < 4$ and the column index $0 \le c < 4$, so that
+a specific byte in the state can be denoted $s_{r,c}$.
+
+\begin{algorithm}[h]
+  \caption{High Level Overview of the AES}\label{alg:aes}
+
+  \begin{tabular}{ l l}
+    \textbf{Input:}  & $\bm{plaintext}$ --- array of 16 bytes, \\
+               & $\bm{key}$ --- array of 16 bytes \\
+    \textbf{Output:} & ciphertext $\bm{state}$ --- array of 16 bytes \\
+  \end{tabular}
+  \\
+  \begin{algorithmic}[1]
+    \Function{AES}{$plaintext$, $key$}
+    \State $expKey \gets$ ExpandKey($key$)
+    \State $state \gets plaintext$
+    \State $state \gets$ AddRoundKey($state$, $expKey[0 : 3]$)
+
+    \State
+    \For{$round \gets 1$ to 9}
+    \State $state \gets$ MixColumns(ShiftRows(SubBytes($state$)))
+    \State $state \gets$ AddRoundKey($state$,
+    $expKey[4 \cdot round : 4 \cdot (round + 1) - 1]$)
+    \EndFor
+
+    \State
+    \State $state \gets$ ShiftRows(SubBytes($state$))
+    \State $state \gets$ AddRoundKey($state$, $expKey[40 : 43]$)
+
+    \State
+    \State \Return $state$
+    \EndFunction
+  \end{algorithmic}
+\end{algorithm}
+
+\FloatBarrier
+
+\subsection{SubBytes}
+\label{subsec:subbytes}
+
+This transformation operates on the individual bytes of the state and is
+depicted in figure \ref{fig:sbox}. We will refer to this operation by the term
+\textbf{S-box}. It is a composition of the following two transformations:
+\begin{enumerate}
+\item Take the multiplicative inverse in GF($2^8$), the element $00_{16}$ is
+  mapped to itself.
+\item Apply the following affine transformation over GF($2^8$): \[b_i' = b_i \oplus
+    b_{(i + 4) \text{mod} 8} \oplus b_{(i + 5)~\text{mod}~8} \oplus b_{(i +
+      6)~\text{mod}~8} \oplus b_{(i + 7)~\text{mod}~8} \oplus c_i,\] for $0 \le i
+  < 8$, where $c = 63_{16}$.
+\end{enumerate}
+
+The S-box actually represents a substitution and it is the only non-linear
+transformation in the AES. It can be implement as a look-up table containing the
+substitution values for each byte in GF($2^8$).
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.8\textwidth]{sbox}
+  \cprotect\caption{The \verb=SubBytes= operation \cite{fips}}
+  \label{fig:sbox}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{ShiftRows}
+\label{subsec:shiftrows}
+
+This transformation operates on individual rows of the state and is depicted in
+figure \ref{fig:shiftrows}. It is defined by the following
+expression: \[s'_{r,c} = s_{r, (c + r)~\text{mod}~4} \quad \text{for} \quad 0 <
+  r < 4 \quad \text{and} \quad 0 \le c < 4.\] We can see that the first row
+remains the same, while the second row is cyclically rotated by one byte to the
+left, the third row is cyclically rotated by two bytes and the fourth row is
+cyclically rotated by three bytes to the left.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.8\textwidth]{shiftrows}
+\cprotect\caption{The \verb=ShiftRows= operation \cite{fips}}
+  \label{fig:shiftrows}
+\end{figure}
+
+\subsection{MixColumns}
+\label{subsec:mixcolumns}
+
+This transformation operates on individual columns of the state and is depicted
+in figure \ref{fig:mixcolumns}. Each column is considered as a four-term
+polynomial, in which the coefficients are the four bytes constituting the
+column. These bytes are considered as elements of GF($2^8$). With this set-up,
+each column is multiplied modulo $x^4 + 1$ with the polynomial \[a\!\left( x
+  \right) = 03_{16} x^3 + 01_{16} x^2 + 01_{16} x + 02_{16}.\] Note that the
+polynomial $x^4 + 1$ is not irreducible in GF($2^8$) since $x^4 + 1 = \left( x^2 + 1
+\right) \left( x^2 + 1 \right)$. This means that the quotient ring
+$\text{GF($2^8$)}\!\left[ x \right] / \langle f\!\left( x \right) \rangle$ is not
+a finite field, which means that not each element has its multiplicative
+inverse, so that multiplication by a fixed polynomial is not necessarily
+invertible. However, the polynomial $a\!\left( x \right)$ has its multiplicative
+inverse, namely \[a^{-1}\!\left( x \right) = 0\text{B}_{16} x^3 + 0\text{D}_{16} x^2
+  + 09_{16} x + 0\text{E}_{16},\] so that multiplication by this polynomial is
+invertible and therefore the\\\verb=MixColumns= operations remains invertible as
+well.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.8\textwidth]{mixcolumns}
+  \cprotect\caption{The \verb=MicColumns= operation \cite{fips}}
+  \label{fig:mixcolumns}
+\end{figure}
+
+\subsection{The Key Schedule}
+\label{subsec:key}
+
+The \verb=AddRoundKey= transformation takes in 4 words (16 bytes) of the
+expanded key \verb=expKey= and adds them to the state. Each word (4 bytes) is
+added into a column of the state according to the following formula \[\left(
+    s'_{0, c}, s'_{1,c}, s'_{2, c}, s'_{3, c} \right) = \left( s_{0, c},
+    s_{1,c}, s_{2, c}, s_{3, c} \right) \oplus \left( \verb=expKey=_{4 \cdot
+      \text{round} + c} \right) \quad \text{for} \quad 0 \le c < 4.\] The value
+of $round$ is 0 during the initial addition and 10 during the last addition.
+Otherwise, the value is defined by the loop in algorithm \ref{alg:aes}.
+
+The values of the expanded key are defined by algorithm \ref{alg:aes-key}. We
+can see that the initial key is copied into the first four words of the
+resulting \verb=expKey=. Each following word is the sum of the previous word and
+the word four positions earlier. For words that are in positions that are
+multiples of four, a~transformation is applied to the previous word before the
+sum. This transformation is defined on line 11 of algorithm \ref{alg:aes-key}
+and described in the following paragraph.
+
+The \verb=RotWord= operation takes a four-byte word $\left( x_0, x_1, x_2,
+  x_3\right)$, where $x_i$ are individual bytes, and produces a cyclically
+rotated word $\left( x_1, x_2, x_3, x_0 \right)$. The \verb=SubWord= operation takes
+a four-byte word and applies the S-box to each byte in the word. The round
+constant array \verb=Rcon[j]= contains ten four-byte words defined by $\left( 02_{16}^{j - 1},
+  00_{16}, 00_{16}, 00_{16} \right)$, where the only effective part is the first
+byte with $02_{16}^{j - 1}$ being the powers of $02_{16}$ in GF$\left( 2^8 \right)$.
+
+\begin{algorithm}
+  \caption{Key Schedule for the AES}\label{alg:aes-key}
+
+  \begin{tabular}{ l l}
+    \textbf{Input:} & $\bm{key}$ --- array of 16 bytes \\
+    \textbf{Output:} & key schedule $\bm{expKey}$ --- array of 44 words (176 bytes) \\
+  \end{tabular}
+  \\
+  \begin{algorithmic}[1]
+    \Function{ExpandKey}{$key$}
+    \State word $expKey[44]$
+
+    \State
+    \For{$i \gets 0$ to 3}
+    \State $expKey[i] \gets$
+    word($key[4 \cdot i]$, $key[4 \cdot i + 1]$, $key[4 \cdot i + 2]$,
+    $key[4 \cdot i + 3]$)
+    \EndFor
+
+    \State
+    \For{$i \gets 4$ to 43}
+    \State $tmp \gets expKey[i - 1]$
+
+    \State
+    \If{$i \equiv 0 \pmod{4}$}
+    \State $tmp \gets$ SubWord(RotWord($tmp$)) $\oplus\ Rcon[i / 4]$
+    \EndIf
+
+    \State
+    \State $expKey \gets expKey[i - 4] \oplus tmp$ 
+    \EndFor
+
+    \State
+    \State \Return $expKey$
+    \EndFunction
+  \end{algorithmic}
+\end{algorithm}
+
+\subsection{Time Complexity of Brute-forcing 128-bits}
+\label{subsec:complexity}
+
+The actual time complexity of guessing a key with 128 bits can be illustrated by
+a brief thought experiment.
+
+Suppose we are in possession of a computer cluster with a billion of nodes, each
+of which runs at \SI{33}{\giga\hertz}. Also suppose that one use of the AES-128
+takes only one clock cycle on each node. Say that one year has around $3 \cdot
+10^7$ seconds. Our little cluster will then go through $3 \cdot 10^7 \cdot 33
+\cdot 10^9 \cdot 10^9 \approx 10^{27} \approx 2^{90}$ keys in one year. This
+means that in the worst case, the total time required to guess the correct key
+will be around $2^{38}$ years, which is about $250$ billion.
+
+Now suppose that the average consumption of each node is only \SI{1}{\watt} and
+that \SI{1}{\kWh} of energy costs only \SI{0.01}{\eur} (the average price of
+\SI{1}{\kWh} for European household consumers is around \SI{0.2}{\eur} in 2020).
+This means that the energy cost required for our attack is around $10^9 \cdot
+0.01 \cdot 24 \cdot 365 \cdot 2^{38} \approx$ \SI{e22}{\eur}.
+
+A~quick estimate like this immediately leads to the conclusion that the
+feasibility of the classic brute-force approach is beyond reality.
