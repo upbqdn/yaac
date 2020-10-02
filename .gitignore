@@ -1,4 +1,7 @@
 *.org
+*.cpt
+*.loa
+_*
 out
 experiments/__pycache__
 *.html
