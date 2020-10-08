@@ -528,11 +528,11 @@ sp\^ osobom, ktor\'y nezni\v zuje hodnotu Diela (vr\'atane komer\v cn\'eho vyu\v
 	\cleardoublepage
 	\tableofcontents*
 
-	\cleardoublepage
-	\listoffigures*
+	% \cleardoublepage
+	% \listoffigures*
 
-	\cleardoublepage
-	\listofalgorithms
+	% \cleardoublepage
+	% \listofalgorithms
 
 	\cleardoublepage
 	\listoftablescond

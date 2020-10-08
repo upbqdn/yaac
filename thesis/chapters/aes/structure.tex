@@ -10,7 +10,7 @@ possible key sizes: 128, 192 and 256. The original Rijndael cipher is more
 liberal as regards the block and keys sizes, as these values can be
 independently set to any multiple of 32 bits within the range from 128 to 256
 bits. This scale is the only difference between Rijndael and the AES. We will
-restrict our attention solely to the version with both the block and key size
+focus our attention solely to the version with both the block and key size
 set to 128 bits, which is referred to as AES-128. This restriction will have
 almost no impact on generality since the structure of all the ciphers remains
 the same up to certain constants. We will also define an even more granular and
@@ -18,34 +18,46 @@ principally smaller structure of the cipher in the following section.
 
 The input as well as the output of the cipher can be considered as a
 one-dimensional array of 16 bytes. The cipher operates on a two-dimensional $4
-\times 4$ array of 16 bytes called the \textbf{state}. Bytes in this array are
-considered as polynomials of the form \[b_7 x^7 + \ldots + b_1 x + b_0 =
-  \sum_{i=0}^{7} b_i x^i,\] where $b_i \in \mathbb{F}_2$ are the individual
-bits, see remark \ref{re:ff}. These polynomials are the elements of the quotient
-ring $\mathbb{F}_2\!\left[ x \right] / \langle f\!\left( x \right) \rangle$,
-where $f\!\left( x \right) = x^8 + x^4 + x^3 + x + 1 \in \mathbb{F}_2\!\left[ x
-\right]$ is an irreducible polynomial in $\mathbb{F}_2\!\left[ x \right]$, so
-the quotient ring $\mathbb{F}_2\!\left[ x \right] / \langle f\!\left( x \right)
-\rangle$ is in fact a finite field. See example \ref{e:quotient} and theorem
-\ref{thm:quotient}. We will denote this finite field as GF($2^8$). We may also
-describe a byte by its hexadecimal value, e.g. $63_{16}$ represents
-$01100011_2$. We will use all these three representations --- polynomial,
-hexadecimal and binary throughout our discussion.
+\times 4$ array of 16 bytes called the \textbf{state}.
 
-The overall structure of the cipher is described in algorithm \ref{alg:aes}. At
+\begin{re}
+  Bytes in the state can be considered as polynomials of the form
+  \[
+    b_7 x^7 + \ldots + b_1 x + b_0 = \sum_{i=0}^{7} b_i x^i,
+  \]
+  where $b_i \in \mathbb{F}_2$ are the individual bits, see remark \ref{re:ff}.
+  These polynomials are the elements of the quotient ring $\mathbb{F}_2\!\left[
+    x \right] / \langle f\!\left( x \right) \rangle$, where $f\!\left( x \right)
+  = x^8 + x^4 + x^3 + x + 1 \in \mathbb{F}_2\!\left[ x \right]$ is an
+  irreducible polynomial in $\mathbb{F}_2\!\left[ x \right]$, so the quotient
+  ring $\mathbb{F}_2\!\left[ x \right] / \langle f\!\left( x \right) \rangle$ is
+  in fact a finite field --- as described in Example \ref{e:quotient} and
+  Theorem \ref{thm:quotient}. We will also denote this finite field by
+  GF($2^8$).
+\end{re}
+
+\begin{re} \label{re:hex}
+  Another way to describe a byte is by its hexadecimal value, e.g. $63_{16}$
+  represents $01100011_2$, or as described in the previous remark, $03_{16}$
+  represents the polynomial $x + 1$. Also note that a byte can be regarded as a
+  vector in an 8-dimensional vector space over GF(2). We will employ all these
+  views on bytes throughout this chapter.
+\end{re}
+
+The overall structure of the cipher is described in Algorithm \ref{alg:aes}. At
 the beginning, the initial key is expanded into 44 bytes, which are then used
-throughout the encryption. This expansion is described in algorithm
-\ref{alg:aes-key} and subsection \ref{subsec:key}. The plaintext is then copied
+throughout the encryption. This expansion is described in Algorithm
+\ref{alg:aes-key} and Subsection \ref{subsec:key}. The plaintext is then copied
 into the state and the initial key addition is performed. The cipher then
 performs a cycle with nine iterations. We call these iterations \textbf{rounds}.
 The lines 10 and 11 comprise the tenth round, with the exception of the
 \verb=MixColumns= operation being omitted. This omission is due to the design of
 the inverse cipher --- it makes the structure of the inverse cipher more
-consistent with the structure described in algorithm \ref{alg:aes}. The inverse
+consistent with the structure described in Algorithm \ref{alg:aes}. The inverse
 cipher is thoroughly described in \cite{fips}. Let us remark that all the
 operations that manipulate the state have their inverted counterparts and the
 inverse cipher can be implemented by applying these inverted operations in
-reverse order.
+reverse order where the key schedule is reversed as well.
 
 Let us now go over the individual operations described in the following
 subsections. Note that a prime on a variable (e.g. $c'$) denotes the
@@ -56,28 +68,28 @@ a specific byte in the state can be denoted $s_{r,c}$.
 \begin{algorithm}[h]
   \caption{High Level Overview of the AES}\label{alg:aes}
 
-  \begin{tabular}{ l l}
-    \textbf{Input:}  & $\bm{plaintext}$ --- array of 16 bytes, \\
-               & $\bm{key}$ --- array of 16 bytes \\
-    \textbf{Output:} & ciphertext $\bm{state}$ --- array of 16 bytes \\
+  \begin{tabular}{ l l }
+    \textbf{Input:}  & $\bm{\mathit{plaintext}}$ --- array of 16 bytes, \\
+            & $\bm{\mathit{key}}$ --- array of 16 bytes \\
+    \textbf{Output:} & ciphertext $\bm{\mathit{state}}$ --- array of 16 bytes \\
   \end{tabular}
   \\
   \begin{algorithmic}[1]
-    \Function{AES}{$plaintext$, $key$}
-    \State $expKey \gets$ ExpandKey($key$)
-    \State $state \gets plaintext$
-    \State $state \gets$ AddRoundKey($state$, $expKey[0 : 3]$)
+    \Function{AES}{$\mathit{plaintext}$, $\mathit{key}$}
+    \State $\mathit{expKey} \gets$ ExpandKey($\mathit{key}$)
+    \State $\mathit{state} \gets \mathit{plaintext}$
+    \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$, $\mathit{expKey}[0 : 3]$)
 
     \State
-    \For{$round \gets 1$ to 9}
-    \State $state \gets$ MixColumns(ShiftRows(SubBytes($state$)))
-    \State $state \gets$ AddRoundKey($state$,
-    $expKey[4 \cdot round : 4 \cdot (round + 1) - 1]$)
+    \For{$\mathit{round} \gets 1$ to 9}
+    \State $\mathit{state} \gets$ MixColumns(ShiftRows(SubBytes($\mathit{state}$)))
+    \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$,
+    $\mathit{expKey}[4 \cdot \mathit{round} : 4 \cdot (\mathit{round} + 1) - 1]$)
     \EndFor
 
     \State
-    \State $state \gets$ ShiftRows(SubBytes($state$))
-    \State $state \gets$ AddRoundKey($state$, $expKey[40 : 43]$)
+    \State $\mathit{state} \gets$ ShiftRows(SubBytes($\mathit{state}$))
+    \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$, $\mathit{expKey}[40 : 43]$)
 
     \State
     \State \Return $state$
@@ -91,17 +103,64 @@ a specific byte in the state can be denoted $s_{r,c}$.
 \label{subsec:subbytes}
 
 This transformation operates on the individual bytes of the state and is
-depicted in figure \ref{fig:sbox}. We will refer to this operation by the term
+depicted in Figure \ref{fig:sbox}. We will refer to this operation by the term
 \textbf{S-box}. It is a composition of the following two transformations:
 \begin{enumerate}
 \item Take the multiplicative inverse in GF($2^8$), the element $00_{16}$ is
   mapped to itself.
-\item Apply the following affine transformation over GF($2^8$): \[b_i' = b_i \oplus
-    b_{(i + 4) \text{mod} 8} \oplus b_{(i + 5)~\text{mod}~8} \oplus b_{(i +
-      6)~\text{mod}~8} \oplus b_{(i + 7)~\text{mod}~8} \oplus c_i,\] for $0 \le i
-  < 8$, where $c = 63_{16}$.
+\item Apply the following affine transformation over GF($2^8$):
+  \[
+    b_i' = b_i \oplus b_{(i + 4) \text{mod} 8} \oplus b_{(i + 5)~\text{mod}~8}
+    \oplus b_{(i + 6)~\text{mod}~8} \oplus b_{(i + 7)~\text{mod}~8} \oplus c_i,
+  \]
+  for $0 \le i < 8$, where $c = 63_{16}$ and $b_i \in \text{GF}(2)$.
 \end{enumerate}
-
+The affine transformation can be also expressed in matrix notation:
+\begin{equation*}
+\begin{pmatrix}
+  b_0' \\
+  b_1' \\
+  b_2' \\
+  b_3' \\
+  b_4' \\
+  b_5' \\
+  b_6' \\
+  b_7'
+\end{pmatrix}
+=
+\begin{pmatrix}
+  1 & 0 & 0 & 0 & 1 & 1 & 1 & 1 \\ 
+  1 & 1 & 0 & 0 & 0 & 1 & 1 & 1 \\ 
+  1 & 1 & 1 & 0 & 0 & 0 & 1 & 1 \\ 
+  1 & 1 & 1 & 1 & 0 & 0 & 0 & 1 \\ 
+  1 & 1 & 1 & 1 & 1 & 0 & 0 & 0 \\ 
+  0 & 1 & 1 & 1 & 1 & 1 & 0 & 0 \\ 
+  0 & 0 & 1 & 1 & 1 & 1 & 1 & 0 \\ 
+  0 & 0 & 0 & 1 & 1 & 1 & 1 & 1 \\ 
+\end{pmatrix}
+\begin{pmatrix}
+  b_0 \\
+  b_1 \\
+  b_2 \\
+  b_3 \\
+  b_4 \\
+  b_5 \\
+  b_6 \\
+  b_7
+\end{pmatrix}
++
+\begin{pmatrix}
+ 1 \\
+ 1 \\
+ 0 \\
+ 0 \\
+ 0 \\
+ 1 \\
+ 1 \\
+ 0     
+\end{pmatrix}
+.\label{eq:s-box}
+\end{equation*}
 The S-box actually represents a substitution and it is the only non-linear
 transformation in the AES. It can be implement as a look-up table containing the
 substitution values for each byte in GF($2^8$).
@@ -113,45 +172,97 @@ substitution values for each byte in GF($2^8$).
   \label{fig:sbox}
 \end{figure}
 
-\FloatBarrier
-
 \subsection{ShiftRows}
 \label{subsec:shiftrows}
 
-This transformation operates on individual rows of the state and is depicted in
-figure \ref{fig:shiftrows}. It is defined by the following
-expression: \[s'_{r,c} = s_{r, (c + r)~\text{mod}~4} \quad \text{for} \quad 0 <
-  r < 4 \quad \text{and} \quad 0 \le c < 4.\] We can see that the first row
-remains the same, while the second row is cyclically rotated by one byte to the
-left, the third row is cyclically rotated by two bytes and the fourth row is
-cyclically rotated by three bytes to the left.
+This transformation operates on the individual rows of the state and is depicted
+in Figure \ref{fig:shiftrows}. It is defined by the following expression:
+\[
+  s'_{r,c} = s_{r, (r + c)~\text{mod}~4} \quad \text{for} \quad 0 < r < 4 \quad
+  \text{and} \quad 0 \le c < 4.
+\]
+We can see that each row $i$ of the state is cyclically rotated to the left by
+$i$ bytes, where $0 \le i < 4$, so that the first row remains the same and the
+fourth row is rotated by three bytes.
 
 \begin{figure}[h]
   \centering
   \includegraphics[width=.8\textwidth]{shiftrows}
-\cprotect\caption{The \verb=ShiftRows= operation \cite{fips}}
+  \cprotect\caption{The \verb=ShiftRows= operation \cite{fips}}
   \label{fig:shiftrows}
 \end{figure}
+
+Let us now show that the \verb=ShiftRows= operation is in fact a linear
+transformation. A~cyclic rotation by one position can be represented by
+the matrix
+\begin{equation*}
+  R_r =
+  \begin{pmatrix}
+    0 & 1 & 0 & 0 \\
+    0 & 0 & 1 & 0 \\
+    0 & 0 & 0 & 1 \\
+    1 & 0 & 0 & 0
+  \end{pmatrix}.
+\end{equation*}
+Rotations by more positions can be obtained by taking higher powers of $R_r$. If
+we let $r_i$ represent the $i$th row of the state, we can define the
+\verb=ShiftRows= operation by the following expression
+\begin{equation*}
+  \begin{pmatrix}
+    r_0' \\
+    r_1' \\
+    r_2' \\
+    r_3'
+  \end{pmatrix}
+  =
+  \begin{pmatrix}
+    I & 0  & 0   & 0 \\
+    0 & R_r & 0   & 0 \\
+    0 & 0  & R^2_r & 0 \\
+    0 & 0  & 0   & R^3_r
+  \end{pmatrix}
+  \begin{pmatrix}
+    r_0 \\
+    r_1 \\
+    r_2 \\
+    r_3
+  \end{pmatrix}.
+  \label{eq:shiftrows}
+\end{equation*}
 
 \subsection{MixColumns}
 \label{subsec:mixcolumns}
 
-This transformation operates on individual columns of the state and is depicted
-in figure \ref{fig:mixcolumns}. Each column is considered as a four-term
-polynomial, in which the coefficients are the four bytes constituting the
-column. These bytes are considered as elements of GF($2^8$). With this set-up,
-each column is multiplied modulo $x^4 + 1$ with the polynomial \[a\!\left( x
-  \right) = 03_{16} x^3 + 01_{16} x^2 + 01_{16} x + 02_{16}.\] Note that the
-polynomial $x^4 + 1$ is not irreducible in GF($2^8$) since $x^4 + 1 = \left( x^2 + 1
-\right) \left( x^2 + 1 \right)$. This means that the quotient ring
-$\text{GF($2^8$)}\!\left[ x \right] / \langle f\!\left( x \right) \rangle$ is not
-a finite field, which means that not each element has its multiplicative
-inverse, so that multiplication by a fixed polynomial is not necessarily
-invertible. However, the polynomial $a\!\left( x \right)$ has its multiplicative
-inverse, namely \[a^{-1}\!\left( x \right) = 0\text{B}_{16} x^3 + 0\text{D}_{16} x^2
-  + 09_{16} x + 0\text{E}_{16},\] so that multiplication by this polynomial is
-invertible and therefore the\\\verb=MixColumns= operations remains invertible as
-well.
+This transformation operates on the individual columns of the state and is
+depicted in Figure \ref{fig:mixcolumns}. Each column is considered as a
+four-term polynomial, in which the coefficients are the four bytes constituting
+the column. These bytes are considered as elements of GF($2^8$). With this
+set-up, each column is multiplied modulo $x^4 + 1$ with the polynomial
+\[
+  a\!\left( x \right) = 03_{16} x^3 + 01_{16} x^2 + 01_{16} x + 02_{16} \in
+  \text{GF}\!( 2^8 )[x].
+\]
+The multiplication is performed as in Example \ref{e:quotient}.
+
+The coefficients were chosen so that \verb=MixColumns= is fast on 8-bit
+architectures. The constant $01_{16}$ requires no processing at all, polynomial
+multiplication by $02_{16}$ can be implemented by a shift and a conditional XOR.
+Multiplication by $03_{16}$ can be implemented as multiplication by $02_{16}$
+and an additional XOR.
+
+Note that the polynomial $x^4 + 1$ is not irreducible in GF($2^8$)
+since $x^4 + 1 = \left( x^2 + 1 \right) \left( x^2 + 1 \right)$. This means that
+the quotient ring $\text{GF($2^8$)}\!\left[ x \right] / \langle f\!\left( x
+\right) \rangle$ is not a finite field, which means that not each element has
+its multiplicative inverse, so that multiplication by a fixed polynomial is not
+necessarily invertible. However, the polynomial $a\!\left( x \right)$ has its
+multiplicative inverse, namely
+\[
+  a^{-1}\!\left( x \right) = 0\text{B}_{16} x^3 + 0\text{D}_{16} x^2 + 09_{16} x +
+  0\text{E}_{16},
+\]
+so that multiplication by this polynomial is invertible and therefore
+the\\\verb=MixColumns= operations remains invertible as well.
 
 \begin{figure}[h]
   \centering
@@ -160,68 +271,175 @@ well.
   \label{fig:mixcolumns}
 \end{figure}
 
+\FloatBarrier
+
+\begin{re}
+  Let $b(x) = b_3 x^3 + b_2 x^2 + b_1 x + b_0$ and $c(x) = c_3 x^3 + c_2 x^2 + c_1 x + c_0$
+  be two polynomials in GF$(2^8)[x]$. Addition of these two polynomials consists
+  of adding the coefficients of like powers of $x$. These coefficients are the
+  elements of GF$(2^8)$, so addition of the coefficients effectively corresponds
+  to their XOR and will be denoted by $\oplus$:
+  \[
+    b(x) + c(x) = \left( b_3 \oplus c_3 \right) x^3 + \left( b_2 \oplus c_2 \right)
+    x^2 + \left( b_1 \oplus c_1 \right) x + \left( b_0 \oplus c_0 \right).
+  \]
+  As in Example \ref{e:quotient}, multiplication modulo the polynomial $m(x) = x^4 + 1$ is
+  performed in two stages. At first, we obtain the full product $b(x) c(x) =
+  d(x)$ where
+  \[
+    d(x) = d_6 x^6 + d_5 x^5 + d_4 x^4 + d_3 x^3 + d_2 x^2 + d_1 x + d_0
+  \]
+  with
+  \begin{align*}
+    d_0 &= b_0 c_0, \\
+    d_1 &= b_1 c_0 \oplus b_0 c_1, \\
+    d_2 &= b_2 c_0 \oplus b_1 c_1 \oplus b_0 c_2, \\
+    d_3 &= b_3 c_0 \oplus b_2 c_1 \oplus b_1 c_2 \oplus b_0 c_3, \\
+    d_4 &= b_3 c_1 \oplus b_2 c_2 \oplus b_1 c_3, \\
+    d_5 &= b_3 c_2 \oplus b_2 c_3, \\
+    d_6 &= b_3 c_3.
+  \end{align*}
+  Now we divide $d(x)$ by $m(x)$ and obtain the quotient $q(x)$ and remainder
+  $r(x)$:
+  \[
+    d(x) = q(x) m(x) + r(x)
+  \]
+  where $q(x) = d_6 x^2 + d_5 x + d_4$ and $r(x) = r_3 x^3 + r_2 x^2 + r_1 x + r_0$ with
+  \begin{align*}
+    r_0 &= b_0 c_0 \oplus b_3 c_1 \oplus b_2 c_2 \oplus b_1 c_3, \\
+    r_1 &= b_1 c_0 \oplus b_0 c_1 \oplus b_3 c_2 \oplus b_2 c_3, \\
+    r_2 &= b_2 c_0 \oplus b_1 c_1 \oplus b_0 c_2 \oplus b_3 c_3, \\
+    r_3 &= b_3 c_0 \oplus b_2 c_1 \oplus b_1 c_2 \oplus b_0 c_3.
+  \end{align*}
+  Note that we may express the coefficients $r_i$ in matrix notation:
+  \begin{equation}
+    \begin{pmatrix}
+      r_0 \\
+      r_1 \\
+      r_2 \\
+      r_3
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+      b_0 & b_3 & b_2 & b_1 \\
+      b_1 & b_0 & b_3 & b_2 \\
+      b_2 & b_1 & b_0 & b_3 \\
+      b_3 & b_2 & b_1 & b_0
+    \end{pmatrix}
+    \begin{pmatrix}
+      c_0 \\
+      c_1 \\
+      c_2 \\
+      c_3
+    \end{pmatrix}
+    .\label{eq:multiplication}
+  \end{equation}
+  We take the remainder $r(x)$, as the actual result of the overall
+  multiplication of $b(x)$ and $c(x)$, so we can write
+  \[
+    b(x) c(x) \equiv r(x) \pmod{m(x)}.
+  \]
+  Observe that we consider $b(x)$ as a fixed polynomial and use its coefficients
+  to fill the matrix in Expression \ref{eq:multiplication}.
+\end{re}
+
+The remark above shows that multiplication by a fixed polynomial modulo another
+fixed polynomial can be regarded as a linear transformation, so that the
+\verb=MixColumns= operation can be seen as a linear transformation as well. As
+shown in Remark \ref{re:hex}, the coefficients $03_{16}$, $02_{16}$ and
+$01_{16}$ of the polynomial $a(x) \in \text{GF}(2^8)[x]$ can be written as the
+polynomials $x + 1$, $x$ and $1$, respectively. If we associate $a(x)$ with the
+polynomial $b(x)$ from the remark above, we get the following expression
+\begin{equation}
+  \begin{pmatrix}
+    s_{0,c}' \\
+    s_{1,c}' \\
+    s_{2,c}' \\
+    s_{3,c}'
+  \end{pmatrix}
+  =
+  \begin{pmatrix}
+      x   & x + 1 &   1   &   1   \\
+      1   &   x   & x + 1 &   1   \\
+      1   &   1   &   x   & x + 1 \\
+    x + 1 &   1   &   1   &   x
+  \end{pmatrix}
+  \begin{pmatrix}
+    s_{0,c} \\
+    s_{1,c} \\
+    s_{2,c} \\
+    s_{3,c}
+  \end{pmatrix},
+  \label{eq:mixcol}
+\end{equation}
+which describes the \verb=MixColumns= operation.
+
 \subsection{The Key Schedule}
 \label{subsec:key}
 
 The \verb=AddRoundKey= transformation takes in 4 words (16 bytes) of the
 expanded key \verb=expKey= and adds them to the state. Each word (4 bytes) is
-added into a column of the state according to the following formula \[\left(
-    s'_{0, c}, s'_{1,c}, s'_{2, c}, s'_{3, c} \right) = \left( s_{0, c},
-    s_{1,c}, s_{2, c}, s_{3, c} \right) \oplus \left( \verb=expKey=_{4 \cdot
-      \text{round} + c} \right) \quad \text{for} \quad 0 \le c < 4.\] The value
-of $round$ is 0 during the initial addition and 10 during the last addition.
-Otherwise, the value is defined by the loop in algorithm \ref{alg:aes}.
+added into a column of the state according to the following formula
+\[
+  \left( s'_{0, c}, s'_{1,c}, s'_{2, c}, s'_{3, c} \right)^T = \left( s_{0, c}, s_{1,c},
+    s_{2, c}, s_{3, c} \right)^T \oplus \left( \verb=expKey=_{4 \cdot \text{round} +
+      c} \right)^T
+\]
+for $0 \le c < 4$. The value of $round$ is 0 during the initial addition and 10
+during the last addition. Otherwise, the value is defined by the loop in
+Algorithm \ref{alg:aes}.
 
-The values of the expanded key are defined by algorithm \ref{alg:aes-key}. We
+The values of the expanded key are defined by Algorithm \ref{alg:aes-key}. We
 can see that the initial key is copied into the first four words of the
 resulting \verb=expKey=. Each following word is the sum of the previous word and
 the word four positions earlier. For words that are in positions that are
 multiples of four, a~transformation is applied to the previous word before the
-sum. This transformation is defined on line 11 of algorithm \ref{alg:aes-key}
+sum. This transformation is defined on line 11 of Algorithm \ref{alg:aes-key}
 and described in the following paragraph.
 
 The \verb=RotWord= operation takes a four-byte word $\left( x_0, x_1, x_2,
-  x_3\right)$, where $x_i$ are individual bytes, and produces a cyclically
-rotated word $\left( x_1, x_2, x_3, x_0 \right)$. The \verb=SubWord= operation takes
-a four-byte word and applies the S-box to each byte in the word. The round
-constant array \verb=Rcon[j]= contains ten four-byte words defined by $\left( 02_{16}^{j - 1},
-  00_{16}, 00_{16}, 00_{16} \right)$, where the only effective part is the first
-byte with $02_{16}^{j - 1}$ being the powers of $02_{16}$ in GF$\left( 2^8 \right)$.
+  x_3\right)$, where $x_i$ are individual bytes, and produces a cyclically rotated
+word $\left( x_1, x_2, x_3, x_0 \right)$. The \verb=SubWord= operation takes a
+four-byte word and applies the S-box to each byte in the word. The round
+constant array \verb=Rcon[j]= contains ten four-byte words defined by $\left(
+  02_{16}^{j - 1}, 00_{16}, 00_{16}, 00_{16} \right)$, where the only effective part
+is the first byte with $02_{16}^{j - 1}$ being the powers of $02_{16}$ in GF$\left(
+  2^8 \right)$.
 
 \begin{algorithm}
   \caption{Key Schedule for the AES}\label{alg:aes-key}
 
   \begin{tabular}{ l l}
-    \textbf{Input:} & $\bm{key}$ --- array of 16 bytes \\
-    \textbf{Output:} & key schedule $\bm{expKey}$ --- array of 44 words (176 bytes) \\
+    \textbf{Input:} & $\bm{\mathit{key}}$ --- array of 16 bytes \\
+    \textbf{Output:} & key schedule $\bm{\mathit{expKey}}$ --- array of 44 words (176 bytes) \\
   \end{tabular}
   \\
   \begin{algorithmic}[1]
-    \Function{ExpandKey}{$key$}
-    \State word $expKey[44]$
+    \Function{ExpandKey}{$\mathit{key}$}
+    \State word $\mathit{expKey}[44]$
 
     \State
     \For{$i \gets 0$ to 3}
-    \State $expKey[i] \gets$
-    word($key[4 \cdot i]$, $key[4 \cdot i + 1]$, $key[4 \cdot i + 2]$,
-    $key[4 \cdot i + 3]$)
+    \State $\mathit{expKey}[i] \gets$
+    word($\mathit{key}[4 \cdot i]$, $\mathit{key}[4 \cdot i + 1]$, $\mathit{key}[4 \cdot i + 2]$,
+    $\mathit{key}[4 \cdot i + 3]$)
     \EndFor
 
     \State
     \For{$i \gets 4$ to 43}
-    \State $tmp \gets expKey[i - 1]$
+    \State $\mathit{tmp} \gets \mathit{expKey}[i - 1]$
 
     \State
     \If{$i \equiv 0 \pmod{4}$}
-    \State $tmp \gets$ SubWord(RotWord($tmp$)) $\oplus\ Rcon[i / 4]$
+    \State $\mathit{tmp} \gets$ SubWord(RotWord($\mathit{tmp}$)) $\oplus\ \mathit{Rcon}[i / 4]$
     \EndIf
 
     \State
-    \State $expKey \gets expKey[i - 4] \oplus tmp$ 
+    \State $\mathit{expKey} \gets \mathit{expKey}[i - 4] \oplus \textit{tmp} $
     \EndFor
 
     \State
-    \State \Return $expKey$
+    \State \Return $\mathit{expKey}$
     \EndFunction
   \end{algorithmic}
 \end{algorithm}
@@ -232,19 +450,20 @@ byte with $02_{16}^{j - 1}$ being the powers of $02_{16}$ in GF$\left( 2^8 \righ
 The actual time complexity of guessing a key with 128 bits can be illustrated by
 a brief thought experiment.
 
-Suppose we are in possession of a computer cluster with a billion of nodes, each
-of which runs at \SI{33}{\giga\hertz}. Also suppose that one use of the AES-128
-takes only one clock cycle on each node. Say that one year has around $3 \cdot
-10^7$ seconds. Our little cluster will then go through $3 \cdot 10^7 \cdot 33
-\cdot 10^9 \cdot 10^9 \approx 10^{27} \approx 2^{90}$ keys in one year. This
-means that in the worst case, the total time required to guess the correct key
-will be around $2^{38}$ years, which is about $250$ billion.
+Suppose we are in possession of a computer cluster with ten billion of nodes,
+each of which runs at \SI{3.3}{\giga\hertz}. Also suppose that one use of the
+\mbox{AES-128} takes only one clock cycle on each node. Say that one year has
+around $3 \cdot 10^7$ seconds. Our little cluster will then go through $3 \cdot
+10^7 \cdot 3.3 \cdot 10^9 \cdot 10^{10} \approx 10^{27} \approx 2^{90}$ keys in one
+year. This means that in the worst case, the total time required to guess the
+correct key will be around $2^{38}$ years, which is about 250 billion; while the
+age of the universe is currently estimated to be around 13.8 billion years.
 
 Now suppose that the average consumption of each node is only \SI{1}{\watt} and
 that \SI{1}{\kWh} of energy costs only \SI{0.01}{\eur} (the average price of
 \SI{1}{\kWh} for European household consumers is around \SI{0.2}{\eur} in 2020).
-This means that the energy cost required for our attack is around $10^9 \cdot
-0.01 \cdot 24 \cdot 365 \cdot 2^{38} \approx$ \SI{e22}{\eur}.
+This means that the energy cost required for our attack is around $10^{10} \cdot
+0.01 \cdot 24 \cdot 365 \cdot 2^{38} \approx$ \SI{e23}{\eur}.
 
 A~quick estimate like this immediately leads to the conclusion that the
 feasibility of the classic brute-force approach is beyond reality.
