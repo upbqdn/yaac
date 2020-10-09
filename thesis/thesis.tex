@@ -10,28 +10,16 @@
 \usepackage{dirtree} %directory tree visualisation
 \usepackage{enumitem}
 \usepackage{relsize}
-\usepackage{algorithm}
-\usepackage[noend]{algpseudocode}
 \usepackage{pdfpages}
 \usepackage{bm}
 \usepackage{varwidth}
 \usepackage{tasks}
-\usepackage{nbaseprt}
 \usepackage{cprotect}
 \usepackage[section]{placeins}
 
 \usepackage{siunitx}
 \usepackage{eurosym}
 \DeclareSIUnit{\eur}{\text{\euro}}
-
-\usepackage{graphicx}
-\graphicspath{ {figures/} }
-
-\usepackage{mathtools}
-\usepackage{amsthm}
-\usepackage{amssymb}
-
-\numberwithin{equation}{section}
 
 \hypersetup{
   colorlinks   = true, %Colours links instead of ugly boxes
@@ -40,9 +28,24 @@
   citecolor   = red %Colour of citations
 }
 
-\newtheorem{thm}[subsection]{Theorem}
-\newtheorem{pr}[subsection]{Proposition}
-\newtheorem{lm}[subsection]{Lemma}
+\usepackage[section]{algorithm}
+\usepackage[noend]{algpseudocode}
+
+\makeatletter
+\let\c@algorithm\c@equation
+\makeatother
+
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\numberwithin{equation}{section}
+
+\newtheorem{thm}[algorithm]{Theorem}
+\newtheorem{pr}[algorithm]{Proposition}
+\newtheorem{lm}[algorithm]{Lemma}
 
 \newtheoremstyle{dfstyle}% % Name
   {}%                      % Space above
@@ -55,11 +58,11 @@
   {\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
 
 \theoremstyle{dfstyle}
-\newtheorem{df}[subsection]{Definition}
+\newtheorem{df}[algorithm]{Definition}
 
 \theoremstyle{definition}
-\newtheorem{e}[subsection]{Example}
-\newtheorem{re}[subsection]{Remark}
+\newtheorem{e}[algorithm]{Example}
+\newtheorem{re}[algorithm]{Remark}
 
 \newtheoremstyle{break}% name
   {}% Space above, empty = `usual value'
@@ -72,7 +75,7 @@
   {}%  Thm head spec
 
 \theoremstyle{break}
-\newtheorem{examples}[subsection]{Example}
+\newtheorem{examples}[algorithm]{Example}
 
 \newenvironment{es}[1][]{% 
 \begin{examples}[#1]\leavevmode\vspace{-\baselineskip}%
@@ -125,7 +128,6 @@
 \declarationOfAuthenticityOption{1}
 
 % \website{http://site.example/thesis} %optional thesis URL
-
 
 \begin{document}
 
