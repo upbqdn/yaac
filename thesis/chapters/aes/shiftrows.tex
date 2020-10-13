@@ -18,21 +18,23 @@ fourth row is rotated by three bytes.
 \end{figure}
 
 Let us now show that the \verb=ShiftRows= operation is in fact a linear
-transformation. A~cyclic rotation by one position can be represented by
-the matrix
-\begin{equation*}
-  R_r =
+transformation. A~cyclic rotation by one position of a vector of length four can
+be represented by the matrix
+\begin{equation}
+  \label{eq:R_4}
+  R_4=
   \begin{pmatrix}
     0 & 1 & 0 & 0 \\
     0 & 0 & 1 & 0 \\
     0 & 0 & 0 & 1 \\
     1 & 0 & 0 & 0
   \end{pmatrix}.
-\end{equation*}
-Rotations by more positions can be obtained by taking higher powers of $R_r$. If
+\end{equation}
+Rotations by more positions can be obtained by taking higher powers of $R_4$. If
 we let $r_i$ represent the $i$th row of the state, we can define the
 \verb=ShiftRows= operation by the following expression
-\begin{equation*}
+\begin{equation}
+  \label{eq:shiftrows}
   \begin{pmatrix}
     r_0' \\
     r_1' \\
@@ -42,9 +44,9 @@ we let $r_i$ represent the $i$th row of the state, we can define the
   =
   \begin{pmatrix}
     I & 0  & 0   & 0 \\
-    0 & R_r & 0   & 0 \\
-    0 & 0  & R^2_r & 0 \\
-    0 & 0  & 0   & R^3_r
+    0 & R_4 & 0   & 0 \\
+    0 & 0  & R^2_4 & 0 \\
+    0 & 0  & 0   & R^3_4
   \end{pmatrix}
   \begin{pmatrix}
     r_0 \\
@@ -52,5 +54,4 @@ we let $r_i$ represent the $i$th row of the state, we can define the
     r_2 \\
     r_3
   \end{pmatrix}.
-  \label{eq:shiftrows}
-\end{equation*}
+\end{equation}

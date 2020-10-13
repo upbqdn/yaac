@@ -4,7 +4,7 @@
 This transformation operates on the individual bytes of the state and is
 depicted in Figure \ref{fig:sbox}. We will refer to this operation by the term
 \textbf{S-box}. It is a composition of the following two transformations:
-\begin{enumerate}
+\begin{enumerate}[label=(\roman*)]
 \item Take the multiplicative inverse in GF($2^8$), the element $00_{16}$ is
   mapped to itself.
 \item Apply the following affine transformation over GF($2^8$):
@@ -15,7 +15,8 @@ depicted in Figure \ref{fig:sbox}. We will refer to this operation by the term
   for $0 \le i < 8$, where $c = 63_{16}$ and $b_i \in \text{GF}(2)$.
 \end{enumerate}
 The affine transformation can be also expressed in matrix notation:
-\begin{equation*}
+\begin{equation}
+  \label{eq:sbox}
 \begin{pmatrix}
   b_0' \\
   b_1' \\
@@ -58,8 +59,8 @@ The affine transformation can be also expressed in matrix notation:
  1 \\
  0     
 \end{pmatrix}
-.\label{eq:s-box}
-\end{equation*}
+.
+\end{equation}
 The S-box actually represents a substitution and it is the only non-linear
 transformation in the AES. It can be implement as a look-up table containing the
 substitution values for each byte in GF($2^8$).

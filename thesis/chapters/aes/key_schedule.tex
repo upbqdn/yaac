@@ -1,14 +1,15 @@
 \section{The Key Schedule}
 \label{sec:key}
 
-The \verb=AddRoundKey= transformation takes in 4 words (16 bytes) of the
+The \verb=AddRoundKey= transformation takes in four words (16 bytes) of the
 expanded key \verb=expKey= and adds them to the state. Each word (4 bytes) is
 added into a column of the state according to the following formula
-\[
+\begin{equation}
+  \label{eq:addRoundKey}
   \left( s'_{0, c}, s'_{1,c}, s'_{2, c}, s'_{3, c} \right)^T = \left( s_{0, c}, s_{1,c},
     s_{2, c}, s_{3, c} \right)^T \oplus \left( \verb=expKey=_{4 \cdot \text{round} +
       c} \right)^T
-\]
+\end{equation}
 for $0 \le c < 4$. The value of $round$ is 0 during the initial addition and 10
 during the last addition. Otherwise, the value is defined by the loop in
 Algorithm \ref{alg:aes}.
@@ -22,13 +23,14 @@ sum. This transformation is defined on line 11 of Algorithm \ref{alg:aes-key}
 and described in the following paragraph.
 
 The \verb=RotWord= operation takes a four-byte word $\left( x_0, x_1, x_2,
-  x_3\right)^T$, where $x_i$ are individual bytes, and produces a cyclically rotated
-word $\left( x_1, x_2, x_3, x_0 \right)^T$. The \verb=SubWord= operation takes a
-four-byte word and applies the S-box to each byte in the word. The round
+  x_3\right)^T$, where $x_i$ are individual bytes, and produces a cyclically
+rotated word $\left( x_1, x_2, x_3, x_0 \right)^T$. The \verb=SubWord= operation
+takes a four-byte word and applies the S-box to each byte in the word. The round
 constant array \verb=Rcon[j]= contains ten four-byte words defined by $\left(
-  02_{16}^{j - 1}, 00_{16}, 00_{16}, 00_{16} \right)^T$, where the only effective part
-is the first byte with $02_{16}^{j - 1}$ being the powers of $02_{16}$ in GF$\left(
-  2^8 \right)$.
+  02_{16}^{j - 1}, 00_{16}, 00_{16}, 00_{16} \right)^T$, where the only
+effective part is the first byte with $02_{16}^{j - 1} \in \text{GF}(2^8)$ (or
+$x^{j - 1} \in \text{GF}(2^8)$) being the powers of $02_{16} \in \text{GF}(2^8)$
+(or $x \in \text{GF}(2^8)$).
 
 \begin{algorithm}
   \caption{Key Schedule for the AES}\label{alg:aes-key}
@@ -68,3 +70,14 @@ is the first byte with $02_{16}^{j - 1}$ being the powers of $02_{16}$ in GF$\le
   \end{algorithmic}
 \end{algorithm}
 
+Figure \ref{fig:keyschedule} depicts four iterations of the loop defined on line
+7 of Algorithm \ref{alg:aes-key}. Each vertical line in the figure represents a
+4-byte word in the \verb=expKey= array. The box containing the transformation
+$F_i$ is defined on line 11 of Algorithm \ref{alg:aes-key}, which is described in the
+previous paragraph.
+
+\begin{figure}[h]
+  \centering \includegraphics[width=.5\textwidth]{keyschedule}
+  \cprotect\caption{A~schematic depiction of the key schedule \cite{cid05}}
+  \label{fig:keyschedule}
+\end{figure}

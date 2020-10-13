@@ -1,5 +1,5 @@
 \section{MixColumns}
-\label{sec:mixcolumns}
+\label{sec:mixcols}
 
 This transformation operates on the individual columns of the state and is
 depicted in Figure \ref{fig:mixcolumns}. Each column is considered as a
@@ -18,7 +18,7 @@ multiplication by $02_{16}$ can be implemented by a shift and a conditional XOR.
 Multiplication by $03_{16}$ can be implemented as multiplication by $02_{16}$
 and an additional XOR.
 
-Note that the polynomial $x^4 + 1$ is not irreducible in GF($2^8$)
+Note that the polynomial $x^4 + 1$ is not irreducible in GF($2^8$)[$x$]
 since $x^4 + 1 = \left( x^2 + 1 \right) \left( x^2 + 1 \right)$. This means that
 the quotient ring $\text{GF($2^8$)}\!\left[ x \right] / \langle f\!\left( x
 \right) \rangle$ is not a finite field, which means that not each element has
@@ -113,11 +113,12 @@ the\\\verb=MixColumns= operations remains invertible as well.
 The remark above shows that multiplication by a fixed polynomial modulo another
 fixed polynomial can be regarded as a linear transformation, so that the
 \verb=MixColumns= operation can be seen as a linear transformation as well. As
-shown in Remark \ref{re:hex}, the coefficients $03_{16}$, $02_{16}$ and
-$01_{16}$ of the polynomial $a(x) \in \text{GF}(2^8)[x]$ can be written as the
-polynomials $x + 1$, $x$ and $1$, respectively. If we associate $a(x)$ with the
-polynomial $b(x)$ from the remark above, we get the following expression
-\begin{equation*}
+shown in Remark \ref{re:hex}, the coefficients $03_{16}$, $02_{16}$ and $01_{16}$
+of the polynomial $a(x) \in \text{GF}(2^8)[x]$ can be written as the polynomials
+$x + 1$, $x$ and $1$, respectively. If we associate $a(x)$ with the polynomial
+$b(x)$ from the remark above, we get the following expression
+\begin{equation}
+  \label{eq:mixcol}
   \begin{pmatrix}
     s_{0,c}' \\
     s_{1,c}' \\
@@ -136,7 +137,7 @@ polynomial $b(x)$ from the remark above, we get the following expression
     s_{1,c} \\
     s_{2,c} \\
     s_{3,c}
-  \end{pmatrix},
-  \label{eq:mixcol}
-\end{equation*}
-which describes the \verb=MixColumns= operation.
+  \end{pmatrix}
+\end{equation}
+for $0 \le c < 4$, which indexes the columns. This expression fully describes
+the \verb=MixColumns= operation.

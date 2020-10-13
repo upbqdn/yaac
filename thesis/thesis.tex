@@ -31,21 +31,22 @@
 \usepackage[section]{algorithm}
 \usepackage[noend]{algpseudocode}
 
-\makeatletter
-\let\c@algorithm\c@equation
-\makeatother
+% \makeatletter
+% \let\c@algorithm\c@equation
+% \makeatother
 
 \usepackage{graphicx}
 \graphicspath{{figures/}}
+\usepackage{chngcntr}
 
 \usepackage{mathtools}
 \usepackage{amsthm}
 \usepackage{amssymb}
 \numberwithin{equation}{section}
 
-\newtheorem{thm}[algorithm]{Theorem}
-\newtheorem{pr}[algorithm]{Proposition}
-\newtheorem{lm}[algorithm]{Lemma}
+\newtheorem{thm}[subsection]{Theorem}
+\newtheorem{pr}[subsection]{Proposition}
+\newtheorem{lm}[subsection]{Lemma}
 
 \newtheoremstyle{dfstyle}% % Name
   {}%                      % Space above
@@ -58,11 +59,11 @@
   {\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
 
 \theoremstyle{dfstyle}
-\newtheorem{df}[algorithm]{Definition}
+\newtheorem{df}[subsection]{Definition}
 
 \theoremstyle{definition}
-\newtheorem{e}[algorithm]{Example}
-\newtheorem{re}[algorithm]{Remark}
+\newtheorem{e}[subsection]{Example}
+\newtheorem{re}[subsection]{Remark}
 
 \newtheoremstyle{break}% name
   {}% Space above, empty = `usual value'
@@ -75,7 +76,7 @@
   {}%  Thm head spec
 
 \theoremstyle{break}
-\newtheorem{examples}[algorithm]{Example}
+\newtheorem{examples}[subsection]{Example}
 
 \newenvironment{es}[1][]{% 
 \begin{examples}[#1]\leavevmode\vspace{-\baselineskip}%
@@ -156,15 +157,16 @@
 \chapter{Abbreviations and Symbols}
 \printglossaries
 \begin{description}
-	\item[$\mathbb{N}_0 = $] the set of natural numbers including zero
-	\item[$\mathbb{N}_{>0} = $] the set of natural numbers excluding zero
-  \item[$\mathbb{Z} = $] the set of integers
-  \item[$\mathbb{Q} = $] the set of rational numbers (fractions)
-  \item[$\mathbb{R} = $] the set of real numbers
-  \item[$\mathbb{C} = $] the set of complex numbers
-	\item[$\square$] indicates the end of a proof
-  \item[e.g.] (Latin \textit{exempli gratia}) for example 
-  \item[i.e.] (Latin \textit{id est}) that is  
+\item[$\mathbb{N}_0 = $] the set of natural numbers including zero
+\item[$\mathbb{N}_{>0} = $] the set of natural numbers excluding zero
+\item[$\mathbb{Z} = $] the set of integers
+\item[$\mathbb{Q} = $] the set of rational numbers (fractions)
+\item[$\mathbb{R} = $] the set of real numbers
+\item[$\mathbb{C} = $] the set of complex numbers
+\item[$\square$] indicates the end of a proof
+\item[e.g.] (Latin \textit{exempli gratia}) for example
+\item[i.e.] (Latin \textit{id est}) that is
+\item[et al.] (Latin \textit{et alii}) and others
 \end{description}
 
 
