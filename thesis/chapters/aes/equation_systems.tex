@@ -23,6 +23,9 @@ derivatives can be modeled in the same way, including the AES itself. Note that
 we will use one ciphertext with its corresponding plaintext for our model. Our
 method therefore comes under the known-plaintext type of cryptanalysis.
 
+\subsection*{Non-linear Equations}
+\label{subsec:non-lin}
+
 Let us start by considering the inversion part of the s-box. We know that $bc =
 1$, where $b~\in \text{GF}(2^e)$ is the input and $c~\in \text{GF}(2^e)$ is the
 output of the s-box. This equation holds unless $b~= 0$, in which case we have
@@ -193,6 +196,9 @@ all the quadratic equations over GF(2). A~further discussion can be found in
 the first 12 bilinear and biaffine quadratic equations we have obtained and we
 will omit the remaining eight ones.
 
+\subsection*{Linear Equations}
+\label{subsec:lin}
+
 The equations we have derived for the inversion part of the s-box account for
 the only non-linear equations in the whole system that models the \mbox{SR(1, 2,
-  2, 4)} cipher. We can use the expression \ref{eq:small_sbox}
+  2, 4)} cipher. Let us now derive the remaining linear equations.

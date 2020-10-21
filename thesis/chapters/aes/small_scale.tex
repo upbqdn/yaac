@@ -1,10 +1,33 @@
 \section{Small Scale Variants of the AES}
 \label{sec:small}
 
-The previous section unveiled the striking infeasibility of attacking the
-\mbox{AES-128}. For this reason, Carlos Cid et al. introduced scaled-down
-versions of the AES in \cite{cid05} and \cite{cid06} . The reductions emerge
-naturally and the new cipher can be described by the following parameters:
+Before we define the scaled-down derivatives of the AES, let us try to estimate
+how long it would take to attack the full \mbox{AES-128} by brute force. The
+actual time complexity of guessing a key with 128 bits can be illustrated by a
+brief thought experiment.
+
+Suppose we are in possession of a computer cluster with ten billion of nodes,
+each of which runs at \SI{3.3}{\giga\hertz}. Also suppose that one use of the
+\mbox{AES-128} takes only one clock cycle on each node. Say that one year has
+around $3 \cdot 10^7$ seconds. Our little cluster will then go through $3 \cdot
+10^7 \cdot 3.3 \cdot 10^9 \cdot 10^{10} \approx 10^{27} \approx 2^{90}$ keys in one
+year. This means that in the worst case, the total time required to guess the
+correct key will be around $2^{38}$ years, which is about 250 billion; while the
+age of the universe is currently estimated to be around 13.8 billion years.
+
+Now suppose that the average consumption of each node is only \SI{1}{\watt} and
+that \SI{1}{\kWh} of energy costs only \SI{0.01}{\eur} (the average price of
+\SI{1}{\kWh} for European household consumers is around \SI{0.2}{\eur} in 2020).
+This means that the energy cost required for our attack is around $10^{10} \cdot
+0.01 \cdot 24 \cdot 365 \cdot 2^{38} \approx$ \SI{e23}{\eur}.
+
+A~quick estimate like this immediately leads to the conclusion that the
+feasibility of the classic brute-force approach is beyond reality. This striking
+infeasibility of attacking the full \mbox{AES-128} motivated researchers to come
+up with scaled down versions of the cipher in order to provide manageable
+insight into its internals. Carlos Cid et al. introduced such versions in
+\cite{cid05} and \cite{cid06}. The reductions emerge naturally and the new
+cipher can be described by the following parameters:
 \begin{enumerate}[label=(\roman*)]
 \item the number of rounds $n$, $1 \le n \le 10$;
 \item the number of rows $r$ of the state, $r = 1, 2, 4$;
