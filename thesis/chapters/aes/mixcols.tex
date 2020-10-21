@@ -41,6 +41,7 @@ the\\\verb=MixColumns= operations remains invertible as well.
 \FloatBarrier
 
 \begin{re}
+  \label{re:mul}
   Let $b(x) = b_3 x^3 + b_2 x^2 + b_1 x + b_0$ and $c(x) = c_3 x^3 + c_2 x^2 + c_1 x + c_0$
   be two polynomials in GF$(2^8)[x]$. Addition of these two polynomials consists
   of adding the coefficients of like powers of $x$. These coefficients are the
@@ -50,9 +51,9 @@ the\\\verb=MixColumns= operations remains invertible as well.
     b(x) + c(x) = \left( b_3 \oplus c_3 \right) x^3 + \left( b_2 \oplus c_2 \right)
     x^2 + \left( b_1 \oplus c_1 \right) x + \left( b_0 \oplus c_0 \right).
   \]
-  As in Example \ref{e:quotient}, multiplication modulo the polynomial $m(x) = x^4 + 1$ is
-  performed in two stages. At first, we obtain the full product $b(x) c(x) =
-  d(x)$ where
+  As in Example \ref{e:quotient}, multiplication modulo the polynomial $m(x) =
+  x^4 + 1$ is performed in two stages. At first, we obtain the full product $b(x)
+  c(x) = d(x)$ where
   \[
     d(x) = d_6 x^6 + d_5 x^5 + d_4 x^4 + d_3 x^3 + d_2 x^2 + d_1 x + d_0
   \]

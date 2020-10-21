@@ -42,7 +42,7 @@ following two transformations:
   to itself.
 \item Similarly to expression \ref{eq:sbox}, apply the following affine
   transformation over GF($2^4$):
-  \begin{equation*}
+  \begin{equation}
     \label{eq:small_sbox}
     \begin{pmatrix}
       b_0' \\
@@ -52,10 +52,10 @@ following two transformations:
     \end{pmatrix}
     =
     \begin{pmatrix}
-      1 & 1 & 1 & 0 \\
-      0 & 1 & 1 & 1 \\
       1 & 0 & 1 & 1 \\
-      1 & 1 & 0 & 1
+      1 & 1 & 0 & 1 \\
+      1 & 1 & 1 & 0 \\
+      0 & 1 & 1 & 1
     \end{pmatrix}
     \begin{pmatrix}
       b_0 \\
@@ -71,7 +71,7 @@ following two transformations:
       0
     \end{pmatrix}
     .
-  \end{equation*}
+  \end{equation}
 \end{enumerate}
 
 The \verb=ShiftRows= operation cyclically rotates the row $i$ of the state by

@@ -1,4 +1,198 @@
 \section{The AES as a System of Equations}
+The AES (and its small scale derivatives) is a symmetric block cipher where the
+block is represented by the state, which is further divided into sub-blocks. The
+AES is also an example of an iterated substitution-permutation network where one
+iteration is split into three stages \cite{shannon}. The first stage is a local
+nonlinear transformation (substitution) of the sub-blocks of the state. This
+transformation is performed by the \verb=SubBytes= operation --- the s-box is
+locally applied to each sub-block in order to substitute its value, while the
+mutual positions of the sub-blocks are left intact. This stage provides
+so-called confusion. The next stage is a global linear transformation of the
+state. This is performed by the \verb=ShiftRows= and \verb=MixColumns=
+operations, which are linear transformations over GF($2^e$), and which also
+change the mutual positions of the sub-blocks. This stage provides so-called
+diffusion and it tries to distribute the output bits of the s-boxes in the
+current iteration to as many s-box inputs as possible in the next iteration. The
+last stage is the addition of the key.
 
 Let us now model the AES and its scaled-down variants as a system of
-multivariate polynomial equations over $\mathbb{F}_2$.
+multivariate polynomial equations over GF(2). We will focus our attention mainly
+to SR(1, 2, 2, 4) and derive a system of equations for this cipher. A~solution
+to this system will provide us with the encryption key. Other scaled-down
+derivatives can be modeled in the same way, including the AES itself. Note that
+we will use one ciphertext with its corresponding plaintext for our model. Our
+method therefore comes under the known-plaintext type of cryptanalysis.
+
+Let us start by considering the inversion part of the s-box. We know that $bc =
+1$, where $b~\in \text{GF}(2^e)$ is the input and $c~\in \text{GF}(2^e)$ is the
+output of the s-box. This equation holds unless $b~= 0$, in which case we have
+$b~= c = 0$ and we will say that a 0-inversion has taken place. The probability
+of a 0\=/inversion occurring is quite low, namely $\frac{1}{16}$ when $e = 4$
+and $\frac{1}{256}$ when $e = 8$, so the probability of no 0-inversion occurring
+is $1 - \frac{1}{16} = \frac{15}{16}$ and $1 - \frac{1}{256} = \frac{255}{256}$.
+Notice however that these probabilities hold for a single application of the
+s-box. In SR($n, 2, 2, 4$), there are four applications of the s-box during the
+encryption in one round, so the probability of no 0-inversions occurring during
+the encryption is $(\frac{15}{16})^{4n}$. There are also two applications of the
+s-box during the key schedule in one round, so the probability of no
+0-inversions occurring during the key schedule is $(\frac{15}{16})^{2n}$. We
+presume statistical independence of the 0-inversions.
+
+The actual occurrence of a 0-inversion either during the encryption or key
+schedule is deterministically given by the choice of the plaintext and initial
+key. If we happen to hit a 0-inversion during the generation of the ciphertext,
+we can simply disregard the current combination of the plaintext and key, and
+pick another combination. The issue, as we will see later on, is that one of the
+equations that model the s-box would have to change, and we as the cryptanalyst,
+would not know which one it would have to be since we do not know the key
+anymore. For this reason, we will assume that no 0-inversions have occurred for
+the given plaintext/key combination when we start generating the equations.
+
+We may regard both $b = \sum_{i = 0}^{3} b_i x^i$ and $c = \sum_{i = 0}^{3} c_i x^i$ as
+polynomials over GF($2^4$). Considering Remark \ref{re:mul}, the product $bc$
+modulo the polynomial $m(x) = x^4 + x + 1$ is $r(x) = r_3 x^3 + r_2 x^2 + r_1 x + r_0$
+where
+\begin{equation}
+  \label{eq:r}
+  \begin{aligned}
+    r_0 &= b_0 c_0 \oplus b_3 c_1 \oplus b_2 c_2 \oplus b_1 c_3, \\
+    r_1 &= b_1 c_0 \oplus b_0 c_1 \oplus b_3 c_2 \oplus b_2 c_3 \oplus b_3 c_1 \oplus b_2 c_2 \oplus b_1 c_3, \\
+    r_2 &= b_2 c_0 \oplus b_1 c_1 \oplus b_0 c_2 \oplus b_3 c_3 \oplus b_3 c_2 \oplus b_2 c_3, \\
+    r_3 &= b_3 c_0 \oplus b_2 c_1 \oplus b_1 c_2 \oplus b_0 c_3 \oplus b_3 c_3.
+  \end{aligned}
+\end{equation}
+It is important to note that in contradistinction to Remark \ref{re:mul}, the
+coefficients $b_i$ and $c_i$ are the elements of GF($2$). We have $bc = r = 1$.
+This gives us four multivariate quadratic equations over GF($2$): $r_0 = 1$ and
+$r_i = 0$ where $i = 1, 2, 3$. These equations are bilinear in the $b$ and $c$
+variables.
+
+If there was a 0-inversion, either during the encryption or key schedule, the
+first equation would change to $r_0 = 0$. However as already mentioned, we do
+not consider this case, since we can detect 0-inversions before we start
+generating the equations and disregard the plaintext/key combinations that
+produce them.
+
+Along with these equations, it is possible to obtain further quadratic equations
+from the relation $bc = 1$. Notice that we also have $bc^2 = c$ and $b^2c = b$.
+Let us focus on the first relation and compute the resulting equations. The
+equations for $b^2c = b$ can be produced in the same fashion. Since we work over
+GF(2), we can write $bc^2 + c = 0$. We have already computed the product $bc$,
+so we could just multiply it by $c$ and get the result. This computation would
+require unnecessary steps as it would lead to many intermediate cubic terms
+which we would have to cross out before obtaining the final coefficients. We can
+instead compute the square of $c$ and pre-multiply it by $b$. We are working
+over a commutative structure, so the order in which we perform the
+multiplication is of no relevance. In order to work out the square of $c$, we
+can use the expression \ref{eq:r} and substitute $c$ for $b$. We get the
+polynomial $d = c^2$ where $d(x) = d_3 x^3 + d_2 x^2 + d_1 x + d_0$ with
+\begin{align*}
+  d_0 &= c_0 \oplus c_2 \\
+  d_1 &=    c_2   \\
+  d_2 &= c_1 \oplus c_3 \\
+  d_3 &=    c_3.
+\end{align*}
+We can now obtain the final result $t = bd + c$ where $t(x) = t_3 x^3 + t_2 x^2
++ t_1 x + t_0$ with
+\begin{align*}
+  t_0 &= b_0 c_0 \oplus b_0 c_2 \oplus b_3 c_2 \oplus b_2 c_1 \oplus b_2 c_3 \oplus b_1 c_3 \oplus c_1, \\
+  t_1 &= b_1 c_0 \oplus b_1 c_2 \oplus b_0 c_2 \oplus b_3 c_1 \oplus b_3 c_3 \oplus b_3 c_2 \oplus b_2 c_1 \oplus b_1 c_3 \oplus c_1, \\
+  t_2 &= b_2 c_0 \oplus b_2 c_2 \oplus b_1 c_2 \oplus b_0 c_1 \oplus b_0 c_3 \oplus b_3c_1 \oplus b_2 c_3 \oplus c_2, \\
+  t_3 &= b_3 c_0 \oplus b_3 c_2 \oplus b_2 c_2 \oplus b_1 c_1 \oplus b_1 c_3 \oplus b_0 c_3 \oplus b_3 c_3 \oplus c_3.
+\end{align*}
+We know that $t = 0$, so we have four equations $t_i = 0$ for $0 \le i < 4$.
+Notice that these equations are quadratic as well. We can obtain reciprocal
+equations from $b^2c = b$. All of these eight equations are biaffine in the $b$
+and $c$ variables.
+
+It is possible to obtain even more quadratic equations by considering the
+relations $bc^4 = c^3$ and $b^4c = b^3$. As in the previous case, let us focus our
+attention to the first one and rewrite it to $bc^4 + c^3 = 0$. We can square $d$
+to obtain $c^4$, so let $e = d^2$ where $e(x) = e_3 x^3 + e_2 x^2 + e_1 x + e_0$ with
+\begin{align*}
+  e_0 &= c_0 \oplus c_1 \oplus c_2 \oplus c_3 \\
+  e_1 &=      c_1 \oplus c_3 \\
+  e_2 &=      c_2 \oplus c_3 \\
+  e_3 &=         c_3.
+\end{align*}
+The polynomial $c^3$ can be obtained by multiplying $d$ by $c$. We then get $f =
+dc$ where $f(x) = f_3 x^3 + f_2 x^2 + f_1 x + f_0$ with
+\begin{align*}
+  f_0 &= c_0 \oplus c_0 c_2 \oplus c_1 c_2 \oplus c_2 c_3 \\
+  f_1 &= c_3 \oplus c_0 c_1 \oplus c_0 c_2 \oplus c_2 c_3 \\
+  f_2 &= c_2 \oplus c_0 c_1 \oplus c_0 c_2 \oplus c_0 c_3 \oplus c_1 c_2 \oplus c_1 c_3 \oplus c_2 c_3 \\
+  f_3 &= c_1 \oplus   c_2  \oplus   c_3  \oplus c_1 c_3 \oplus c_2 c_3.
+\end{align*}
+We are now in a position to obtain the result $u = be + f$ where $u(x) = u_3 x^3
++ u_2 x^2 + u_1 x + u_0$ with
+\begin{align*}
+  u_0 &= b_3 c_3 \oplus b_3 c_1 \oplus b_2 c_3 \oplus b_2 c_2 \oplus b_1 c_3 \oplus b_0 c_3 \oplus b_0 c_2 \oplus b_0 c_1 \\
+     &\quad \quad \quad  \oplus b_0 c_0 \oplus c_3 c_1 \oplus c_2 c_1 \oplus c_2 c_0 \oplus c_0, \\
+  u_1 &= b_3 c_2 \oplus b_3 c_1 \oplus b_2 c_2 \oplus b_1 c_2 \oplus b_1 c_1 \oplus b_1 c_0 \oplus b_0 c_3 \oplus b_0 c_1 \\
+     &\quad \quad \quad  \oplus c_3 c_2 \oplus c_2 c_0 \oplus c_1 c_0 \oplus c_3, \\
+  u_2 &= b_3 c_2 \oplus b_2 c_2 \oplus b_2 c_1 \oplus b_2 c_0 \oplus b_1 c_3 \oplus b_1 c_1 \oplus b_0 c_3 \oplus b_0 c_2 \\
+     &\quad \quad \quad  \oplus c_3 c_2 \oplus c_3 c_1 \oplus c_3 c_0 \oplus c_2 c_1 \oplus c_2 c_0 \oplus c_1 c_0 \oplus c_2, \\
+  u_3 &= b_3 c_2 \oplus b_3 c_1 \oplus b_3 c_0 \oplus b_2 c_3 \oplus b_2 c_1 \oplus b_1 c_3 \oplus b_1 c_2 \oplus b_0 c_3 \\
+     &\quad \quad \quad  \oplus c_3 c_2 \oplus c_3 c_2 \oplus c_3 c_1 \oplus   c_3  \oplus   c_2  \oplus  c_1.
+\end{align*}
+We know that $u = 0$, so we have another four equations $u_i = 0$ for $0 \le i <
+4$. Observe that these equations are still quadratic. We can obtain reciprocal
+equations from $b^4c = b^3$.
+
+% We can obtain the same equations by following a different path presented in
+% \cite[p. 76]{cid06}. Let us rewrite the expression \ref{eq:r} into matrix form:
+% \begin{equation}
+%   \label{eq:mul}
+%   \begin{pmatrix}
+%     r_0 \\
+%     r_1 \\
+%     r_2 \\
+%     r_3
+%   \end{pmatrix}
+%   =
+%   \begin{pmatrix}
+%        b_0    &    b_3    &   b_2    &    b_1   \\
+%        b_1    & b_0 \oplus b_3 & b_3 \oplus b_2 & b_2 \oplus b_1 \\
+%        b_2    &    b_1    & b_0 \oplus b_3 & b_3 \oplus b_2 \\
+%        b_3    &    b_2    &   b_1    & b_0 \oplus b_3
+%   \end{pmatrix}
+%   \begin{pmatrix}
+%     c_0 \\
+%     c_1 \\
+%     c_2 \\
+%     c_3
+%   \end{pmatrix}.
+% \end{equation}
+% If we substitute the polynomial $p(x) = x$ for $b$, we get the matrix
+% \begin{equation*}
+%   \label{eq:pmul}
+%   T_x =
+%   \begin{pmatrix}
+%     0 & 0 & 0 & 1 \\
+%     1 & 0 & 0 & 1 \\
+%     0 & 1 & 0 & 0 \\
+%     0 & 0 & 1 & 0
+%   \end{pmatrix},
+% \end{equation*}
+% which represents the multiplication by the element $x \in \text{GF}(2^4)$. We
+% can obtain a matrix which represents the multiplication by any element $b \in
+% \text{GF}(2^4)$ by setting
+% \begin{equation*}
+%   \label{}
+%   C_x = \left( T^3_x b~\middle|~T^2_x b~\middle|~T_x b~\middle|~b\right)
+% \end{equation*}
+
+So far, we have derived 20 quadratic equations from the relation $bc = 1$.
+A~natural question arises whether we have identified all quadratic equations in
+the $b$ and $c$ variables. Notice, for example, that we have skipped the
+relation $bc^3 = c^2$. The reason is that it would produce equations with cubic
+terms. Relations involving higher powers than $c^4$ would also lead to equations
+with higher than quadratic terms. In fact, the 20 equations we have derived are
+all the quadratic equations over GF(2). A~further discussion can be found in
+\cite[p. 77]{cid06}. As also advised in \cite[p. 77]{cid06}, we will focus on
+the first 12 bilinear and biaffine quadratic equations we have obtained and we
+will omit the remaining eight ones.
+
+The equations we have derived for the inversion part of the s-box account for
+the only non-linear equations in the whole system that models the \mbox{SR(1, 2,
+  2, 4)} cipher. We can use the expression \ref{eq:small_sbox}
