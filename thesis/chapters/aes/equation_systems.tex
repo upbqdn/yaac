@@ -17,7 +17,7 @@ last stage is the addition of the key.
 
 Let us now model the AES and its scaled-down variants as a system of
 multivariate polynomial equations over GF(2). We will focus our attention mainly
-to SR(1, 2, 2, 4) and derive a system of equations for this cipher. A~solution
+to SR($n$, 2, 2, 4) and derive a system of equations for this cipher. A~solution
 to this system will provide us with the encryption key. Other scaled-down
 derivatives can be modeled in the same way, including the AES itself. Note that
 we will use one ciphertext with its corresponding plaintext for our model. Our
@@ -67,8 +67,9 @@ where
 It is important to note that in contradistinction to Remark \ref{re:mul}, the
 coefficients $b_i$ and $c_i$ are the elements of GF($2$). We have $bc = r = 1$.
 This gives us four multivariate quadratic equations over GF($2$): $r_0 = 1$ and
-$r_i = 0$ where $i = 1, 2, 3$. These equations are bilinear in the $b$ and $c$
-variables.
+$r_i = 0$ where $i = 1, 2, 3$. These equations are bilinear in the $b_i$ and $c_i$
+variables. For $e = 8$, we would have got eight multivariate quadratic equations
+in the variables $b_i$ and $c_i$ instead of four.
 
 If there was a 0-inversion, either during the encryption or key schedule, the
 first equation would change to $r_0 = 0$. However as already mentioned, we do
@@ -105,28 +106,28 @@ We can now obtain the final result $t = bd + c$ where $t(x) = t_3 x^3 + t_2 x^2
 \end{align*}
 We know that $t = 0$, so we have four equations $t_i = 0$ for $0 \le i < 4$.
 Notice that these equations are quadratic as well. We can obtain reciprocal
-equations from $b^2c = b$. All of these eight equations are biaffine in the $b$
-and $c$ variables.
+equations from $b^2c = b$. All of these eight equations are biaffine in the $b_i$
+and $c_i$ variables.
 
 It is possible to obtain even more quadratic equations by considering the
 relations $bc^4 = c^3$ and $b^4c = b^3$. As in the previous case, let us focus our
 attention to the first one and rewrite it to $bc^4 + c^3 = 0$. We can square $d$
-to obtain $c^4$, so let $e = d^2$ where $e(x) = e_3 x^3 + e_2 x^2 + e_1 x + e_0$ with
+to obtain $c^4$, so let $f = d^2$ where $f(x) = f_3 x^3 + f_2 x^2 + f_1 x + f_0$ with
 \begin{align*}
-  e_0 &= c_0 \oplus c_1 \oplus c_2 \oplus c_3 \\
-  e_1 &=      c_1 \oplus c_3 \\
-  e_2 &=      c_2 \oplus c_3 \\
-  e_3 &=         c_3.
+  f_0 &= c_0 \oplus c_1 \oplus c_2 \oplus c_3 \\
+  f_1 &=      c_1 \oplus c_3 \\
+  f_2 &=      c_2 \oplus c_3 \\
+  f_3 &=         c_3.
 \end{align*}
-The polynomial $c^3$ can be obtained by multiplying $d$ by $c$. We then get $f =
-dc$ where $f(x) = f_3 x^3 + f_2 x^2 + f_1 x + f_0$ with
+The polynomial $c^3$ can be obtained by multiplying $d$ by $c$. We then get
+$g = dc$ where $g(x) = g_3 x^3 + g_2 x^2 + g_1 x + g_0$ with
 \begin{align*}
-  f_0 &= c_0 \oplus c_0 c_2 \oplus c_1 c_2 \oplus c_2 c_3 \\
-  f_1 &= c_3 \oplus c_0 c_1 \oplus c_0 c_2 \oplus c_2 c_3 \\
-  f_2 &= c_2 \oplus c_0 c_1 \oplus c_0 c_2 \oplus c_0 c_3 \oplus c_1 c_2 \oplus c_1 c_3 \oplus c_2 c_3 \\
-  f_3 &= c_1 \oplus   c_2  \oplus   c_3  \oplus c_1 c_3 \oplus c_2 c_3.
+  g_0 &= c_0 \oplus c_0 c_2 \oplus c_1 c_2 \oplus c_2 c_3 \\
+  g_1 &= c_3 \oplus c_0 c_1 \oplus c_0 c_2 \oplus c_2 c_3 \\
+  g_2 &= c_2 \oplus c_0 c_1 \oplus c_0 c_2 \oplus c_0 c_3 \oplus c_1 c_2 \oplus c_1 c_3 \oplus c_2 c_3 \\
+  g_3 &= c_1 \oplus   c_2  \oplus   c_3  \oplus c_1 c_3 \oplus c_2 c_3.
 \end{align*}
-We are now in a position to obtain the result $u = be + f$ where $u(x) = u_3 x^3
+We are now in a position to obtain the result $u = bf + g$ where $u(x) = u_3 x^3
 + u_2 x^2 + u_1 x + u_0$ with
 \begin{align*}
   u_0 &= b_3 c_3 \oplus b_3 c_1 \oplus b_2 c_3 \oplus b_2 c_2 \oplus b_1 c_3 \oplus b_0 c_3 \oplus b_0 c_2 \oplus b_0 c_1 \\
@@ -185,20 +186,150 @@ equations from $b^4c = b^3$.
 %   C_x = \left( T^3_x b~\middle|~T^2_x b~\middle|~T_x b~\middle|~b\right)
 % \end{equation*}
 
-So far, we have derived 20 quadratic equations from the relation $bc = 1$.
-A~natural question arises whether we have identified all quadratic equations in
-the $b$ and $c$ variables. Notice, for example, that we have skipped the
-relation $bc^3 = c^2$. The reason is that it would produce equations with cubic
-terms. Relations involving higher powers than $c^4$ would also lead to equations
-with higher than quadratic terms. In fact, the 20 equations we have derived are
-all the quadratic equations over GF(2). A~further discussion can be found in
-\cite[p. 77]{cid06}. As also advised in \cite[p. 77]{cid06}, we will focus on
-the first 12 bilinear and biaffine quadratic equations we have obtained and we
-will omit the remaining eight ones.
+So far, we have derived 20 multivariate quadratic equations from the relation
+$bc = 1$. A~natural question arises whether we have identified all quadratic
+equations in the $b_i$ and $c_i$ variables. Notice, for example, that we have
+skipped the relation $bc^3 = c^2$. The reason is that it would produce equations
+with cubic terms. Relations involving higher powers than $c^4$ would also lead
+to equations with higher than quadratic terms. In fact, the 20 equations we have
+derived are all the quadratic equations over GF(2). A~further discussion can be
+found in \cite[p. 77]{cid06}. As also advised in \cite[p. 77]{cid06}, we will
+focus on the first 12 bilinear and biaffine quadratic equations we have obtained
+and we will omit the remaining eight ones. For $e = 8$, we would have got 40
+multivariate quadratic equations in the variables $b_i$ and $c_i$ instead of 20.
 
 \subsection*{Linear Equations}
 \label{subsec:lin}
 
 The equations we have derived for the inversion part of the s-box account for
-the only non-linear equations in the whole system that models the \mbox{SR(1, 2,
-  2, 4)} cipher. Let us now derive the remaining linear equations.
+the only non-linear equations in the whole system that models the \mbox{SR($n$,
+  2, 2, 4)} cipher. Let us now derive the remaining linear equations.
+
+The affine transformation of the s-box can be expressed directly by expression
+\ref{eq:small_sbox} where the input is the polynomial $c(x)$ from the previous
+subsection. This gives us four linear equations in the $c_i$ variables. These
+equations together with the non-linear equations from the previous subsection
+fully describe a single s-box. Let $L_s$ denote the matrix from expression
+\ref{eq:small_sbox}. In order to describe the whole \verb=SubBytes= operation,
+we can extend the matrix $L_s$ to the whole state array of SR($n$, 2, 2, 4), so
+we have the matrix
+\begin{equation*}
+  L =
+  \begin{pmatrix}
+    L_s & 0 & 0 & 0 \\
+    0 & L_s & 0 & 0 \\
+    0 & 0 & L_s & 0 \\
+    0 & 0 & 0 & L_s
+  \end{pmatrix}.
+\end{equation*}
+We can also extend the s-box constant vector $(0, 1, 1, 0)^T = 6_{16}$ to the
+vector $\mathbf{6} = (6_{16}, 6_{16}, 6_{16}, 6_{16})$, so that we cover the
+whole state array. We will use $\mathbf{b}$ to denote the input vector of the
+\verb=SubBytes= operation, and $\mathbf{b}^{-1}$ to denote its output --- the
+vector of the inverted elements in GF($2^4$). Note that each component in these
+vectors is made of the four coefficients of the polynomials $b(x)$ and $c(x)$,
+respectively; so we have 12 non-linear equations for each component.
+
+\begin{figure}[h]
+  \centering \includegraphics[width=.15\textwidth]{small_state}
+  \cprotect\caption{The state array of the SR($n$, 2, 2, $e$) cipher.}
+  \label{fig:small_state}
+\end{figure}
+
+The actual state array is depicted in Figure \ref{fig:small_state}. We will
+represent it as the vector $(s_0, s_1, s_2, s_3)^T$. The \verb=ShiftRows= operation
+can be then described by the matrix
+\begin{equation*}
+  R =
+  \begin{pmatrix}
+    I_4 & 0 & 0 & 0 \\
+    0 & 0 & 0 & I_4 \\
+    0 & 0 & I_4 & 0 \\
+    0 & I_4 & 0 & 0
+  \end{pmatrix}
+\end{equation*}
+where $I_4$ is the identity matrix of size four. Before we describe the
+\verb=MixColumns= operation, let us rewrite the expression \ref{eq:r} into
+matrix form:
+\begin{equation*}
+  \label{eq:mul}
+  \begin{pmatrix}
+    r_0 \\
+    r_1 \\
+    r_2 \\
+    r_3
+  \end{pmatrix}
+  =
+  \begin{pmatrix}
+    b_0    &    b_3    &   b_2    &    b_1   \\
+    b_1    & b_0 \oplus b_3 & b_3 \oplus b_2 & b_2 \oplus b_1 \\
+    b_2    &    b_1    & b_0 \oplus b_3 & b_3 \oplus b_2 \\
+    b_3    &    b_2    &   b_1    & b_0 \oplus b_3
+  \end{pmatrix}
+  \begin{pmatrix}
+    c_0 \\
+    c_1 \\
+    c_2 \\
+    c_3
+  \end{pmatrix}.
+\end{equation*}
+If we substitute the binary values of the coefficients of the polynomials $x +
+1$ and $x$ into the matrix in the expression above, we get the matrices
+\[
+  M_{x+1} = 
+  \begin{pmatrix}
+    1 & 0 & 0 & 1 \\
+    1 & 1 & 0 & 1 \\
+    0 & 1 & 1 & 0 \\
+    0 & 0 & 1 & 1
+  \end{pmatrix}
+  \qquad \text{and} \qquad
+  M_x = 
+  \begin{pmatrix}
+    0 & 0 & 0 & 1 \\
+    1 & 0 & 0 & 1 \\
+    0 & 1 & 0 & 0 \\
+    0 & 0 & 1 & 0
+  \end{pmatrix}.
+\]
+These matrices represent the multiplication by the polynomials $x + 1$ and $x$
+modulo the polynomial $x^4 + x + 1$. The \verb=MixColumns= operation, defined by
+the expression \ref{eq:small_mixcol}, can then be expressed by the matrix
+\begin{equation*}
+  M =
+  \begin{pmatrix}
+    M_{x+1} &   M_x  &   0   &   0   \\
+      M_x  & M_{x+1} &   0   &   0   \\
+      0   &   0   & M_{x+1} &  M_x   \\
+      0   &   0   &  M_x   & M_{x+1}
+  \end{pmatrix}.
+\end{equation*}
+We can now describe one round of SR($n$, 2, 2, 4) by the expression
+\[
+  \mathbf{b}_i = MR(L \mathbf{b}_{i-1}^{-1} + \mathbf{6}) + \mathbf{k}_i \quad
+  \text{for} \quad i < 0 \le n
+\]
+where $\mathbf{k}_i$ is the round key described in the following subsection and
+$i$ is the round number. It is straightforward to check that $C \mathbf{6} = M
+\mathbf{6} = \mathbf{6}$. We can then write
+\[
+  \mathbf{b}_i = MRL \mathbf{b}_{i-1}^{-1} + \mathbf{k}_i + \mathbf{6} \quad
+  \text{for} \quad i < 0 \le n.
+\]
+The relation above gives 16 linear equations, which represent one round of
+SR($n$, 2, 2, 4). Each component... When $i = n$, we have
+\[
+  \mathbf{c}_t = MRL \mathbf{b}_{n-1}^{-1} + \mathbf{k}_n + \mathbf{6}
+\]
+where $\mathbf{c}_t$ is the ciphertext, which is a binary vector of lenght 16. We
+obtain $\mathbf{b}_0$ by adding the initial key $\mathbf{k}_0$ to the known
+plaintext $\mathbf{p}_t$, so we have
+\[
+  \mathbf{b}_0 = \mathbf{p}_t + \mathbf{k}_0.
+\]
+This addition gives us further 16 initial equations.
+
+\subsection{Key Schedule}
+\label{subsec:keyschedule}
+
+The

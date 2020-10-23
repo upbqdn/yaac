@@ -128,14 +128,15 @@ expression simply becomes
     r_1
   \end{pmatrix}
 \end{equation}
-where $R$ is either $R_4$ or $R_2$. When $r = 1$ or $c = 1$, the operation has no
-effect since either $R_2$ becomes $(1)$ or the matrix from the expression above
-becomes $I$.
+where $R$ is either $R_4$ or $R_2$ and $I$ is the identity matrix of corresponding
+size. When $r = 1$ or $c = 1$, the operation has no effect since either $R_2$
+becomes $(1)$ or the matrix from the expression above becomes $I$.
 
 The \verb=MixColumns= operation remains the same as in the \mbox{AES-128} when
 $r = 4$. When $r = 2$, the operation is defined by the following linear
 transformation:
-\begin{equation*}
+\begin{equation}
+  \label{eq:small_mixcol}
   \begin{pmatrix}
     s_{0,j}' \\
     s_{1,j}'
@@ -149,8 +150,7 @@ transformation:
     s_{0,j} \\
     s_{1,j}
   \end{pmatrix}
-  \label{eq:small_mixcol}
-\end{equation*}
+\end{equation}
 for $0 \le j < 2$, which indexes the columns, similarly to expression
 \ref{eq:mixcol}. When $r = 1$, the matrix defining the \verb=MixColumns=
 operation simply becomes $(1)$, so the operation has no effect.
@@ -173,6 +173,6 @@ starting the encryption and generating the subsequent sub-keys, just as in the
 \begin{figure}[h]
   \centering \includegraphics[width=.5\textwidth]{1_2_keyschedule}
   \cprotect\caption{A~schematic depiction of the scaled-down key schedule
-    \cite{cid05}}
+    \cite{cid05}.}
   \label{fig:1_2_keyschedule}
 \end{figure}
