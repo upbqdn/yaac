@@ -225,7 +225,7 @@ we have the matrix
 We can also extend the s-box constant vector $(0, 1, 1, 0)^T = 6_{16}$ to the
 vector $\mathbf{6} = (6_{16}, 6_{16}, 6_{16}, 6_{16})$, so that we cover the
 whole state array. We will use $\mathbf{b}$ to denote the input vector of the
-\verb=SubBytes= operation, and $\mathbf{b}^{-1}$ to denote its output --- the
+\verb=SubBytes= operation, and $\mathbf{b^{-1}}$ to denote its output --- the
 vector of the inverted elements in GF($2^4$). Note that each component in these
 vectors is made of the four coefficients of the polynomials $b(x)$ and $c(x)$,
 respectively; so we have 12 non-linear equations for each component.
@@ -306,30 +306,76 @@ the expression \ref{eq:small_mixcol}, can then be expressed by the matrix
 \end{equation*}
 We can now describe one round of SR($n$, 2, 2, 4) by the expression
 \[
-  \mathbf{b}_i = MR(L \mathbf{b}_{i-1}^{-1} + \mathbf{6}) + \mathbf{k}_i \quad
+  \mathbf{b_i} = MR(L \mathbf{b_{i-1}^{-1}} + \mathbf{6}) + \mathbf{k_i} \quad
   \text{for} \quad i < 0 \le n
 \]
-where $\mathbf{k}_i$ is the round key described in the following subsection and
-$i$ is the round number. It is straightforward to check that $C \mathbf{6} = M
-\mathbf{6} = \mathbf{6}$. We can then write
+where $\mathbf{k_i}$ is a vector containing 16 binary variables of the round key
+described in the following subsection and $i$ is the round number. The vector
+$\mathbf{b_{i-1}^{-1}}$ contains four components --- the outputs from the
+S-boxes --- each of which has four binary variables. It is straightforward to
+check that $R \mathbf{6} = M \mathbf{6} = \mathbf{6}$. We can then write
 \[
-  \mathbf{b}_i = MRL \mathbf{b}_{i-1}^{-1} + \mathbf{k}_i + \mathbf{6} \quad
+  \mathbf{b_i} = MRL \mathbf{b_{i-1}^{-1}} + \mathbf{k_i} + \mathbf{6} \quad
   \text{for} \quad i < 0 \le n.
 \]
 The relation above gives 16 linear equations, which represent one round of
-SR($n$, 2, 2, 4). Each component... When $i = n$, we have
+SR($n$, 2, 2, 4). In addition, we have 12 non-linear equations for each
+component in $\mathbf{b_{i-1}^{-1}}$, so in total, we have $16 + 4 \cdot 12 =
+64$ equations describing one round of encryption in the SR($n$, 2, 2, 4) cipher.
+When $i = n$, we have
 \[
-  \mathbf{c}_t = MRL \mathbf{b}_{n-1}^{-1} + \mathbf{k}_n + \mathbf{6}
+  \mathbf{c_t} = MRL \mathbf{b_{n-1}^{-1}} + \mathbf{k_n} + \mathbf{6}
 \]
-where $\mathbf{c}_t$ is the ciphertext, which is a binary vector of lenght 16. We
-obtain $\mathbf{b}_0$ by adding the initial key $\mathbf{k}_0$ to the known
-plaintext $\mathbf{p}_t$, so we have
+where $\mathbf{c_t}$ is the known ciphertext, which is a vector of 16 binary
+values. We obtain $\mathbf{b_0}$ by adding the initial unknown key
+$\mathbf{k_0}$ to the known plaintext $\mathbf{p_t}$, so we have
 \[
-  \mathbf{b}_0 = \mathbf{p}_t + \mathbf{k}_0.
+  \mathbf{b_0} = \mathbf{p_t} + \mathbf{k_0}.
 \]
-This addition gives us further 16 initial equations.
+This addition gives us further 16 initial equations where $\mathbf{p_t}$ is a
+vector of 16 binary values and $\mathbf{k_0}$ is a vector of 16 binary
+variables. Our goal is to actually compute the values of $\mathbf{k_0}$ since
+this is the user's~key. All other variables are auxiliary.
 
-\subsection{Key Schedule}
+\subsection*{Key Schedule}
 \label{subsec:keyschedule}
 
-The
+The generation of round keys for SR($n, r, c, e$) is thoroughly described in
+Appendix A of \cite{cid05}. Let us now describe the equations for SR($n$, 2, 2,
+4). Let $\mathbf{k}_{\mathbf{i}} = \left( k_{i,0}, k_{i,1}, k_{i,2}, k_{i,3},
+\right)^T \in GF(2^4)^4$ be the round key of round $i$. The round key can be then
+defined by
+\[
+  \begin{pmatrix}
+    k_{i,2q} \\
+    k_{i,2q+1}
+  \end{pmatrix}
+  =
+  \begin{pmatrix}
+    L k_{i-1,3}^{-1} \\
+    L k_{i-1,2}^{-1}
+  \end{pmatrix}
+  +
+  \begin{pmatrix}
+    6_{16} \\
+    6_{16}
+  \end{pmatrix}
+  +
+  \begin{pmatrix}
+    x^{i-1} \\
+    0
+  \end{pmatrix}
+  +
+  \sum_{t=0}^{q}
+  \begin{pmatrix}
+    k_{i-1,2t} \\
+    k_{i-1,2t+1}
+  \end{pmatrix}
+\]
+for $0 \le q < 2$ where $x^{i-1}$ is an element of GF($2^4$). This expression
+gives 16 linear equations for each $\mathbf{k_i}$. Note that $\mathbf{k_0}$ is
+not provided by the user --- it is a vector of 16 binary variables that we, as
+the cryptanalyst, are trying to compute. We also get $2 \cdot 12 = 24$
+non-linear equations since the computation of each $\mathbf{k_i}$ requires two
+applications of the S-box. One round of the key schedule in SR($n$, 2, 2, 4) is
+then described by 40 equations.
