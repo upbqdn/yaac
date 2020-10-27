@@ -22,7 +22,7 @@ from sage.rings.polynomial.polynomial_ring_constructor import \
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
 from config import (BG, BRES, FC, FILE_OUTPUT, FR, KEY_LIMIT, NCPUS,
-                    PRINT_DETAILS, PT_LIMIT, t_log, reload, Timer) 
+                    PRINT_DETAILS, PT_LIMIT, reload, Timer)
 
 reload('config', 'BG', 'BRES', 'FC', 'FR')
 reload('config', 'FILE_OUTPUT', 'KEY_LIMIT', 'PT_LIMIT', 'PRINT_DETAILS',
@@ -67,13 +67,15 @@ class PolynomialSystem(metaclass=Timer):
             [k[1] for k in sorted(key.items(), reverse=True)] for key in sol
         ]
 
-    def _magma_variety(self, polys):
+    def _magma_variety(self, polys, faugere=True):
         from sage.interfaces.magma import magma
 
         M_MAX = 10_000
 
         def mrep(s, d):
             return s if not d else mrep(s.replace(*d.popitem()), d)
+
+        faugere = 'true' if faugere else 'false'
 
         # orders = {'lex': 'lex', 'deglex': 'glex', 'degrevlex': 'grevlex'}
 
@@ -104,15 +106,16 @@ class PolynomialSystem(metaclass=Timer):
                 polys_txt += f'p{i} := {poly};\n\n'
 
         gb_m = (f'B := Basis(Ideal({polys_m}));\n\n'
-                'gb := GroebnerBasis(B, 4: Boolean, HFE);\n\n'
+                f'gb := GroebnerBasis(B, 4: Boolean, Faugere := {faugere}, '
+                'HFE);\n\n'
                 'gb;\n')
 
         if FILE_OUTPUT:
             with open('../out/magma.txt', 'w') as f:
                 f.write(BPR_m + polys_txt + gb_m)
 
-        gb_m = magma.eval(gb_m)
-        if gb_m[2] == '1':
+        gb = magma.eval(gb_m)
+        if gb[2] == '1':
             return []
 
         if PRINT_DETAILS:
@@ -153,9 +156,9 @@ class PolynomialSystem(metaclass=Timer):
 
         return keys
 
-    def _variety(self, polys, meth='sat'):
+    def _variety(self, polys, faugere=True, meth='sat'):
         if meth == 'magma':
-            return self._magma_variety(polys)
+            return self._magma_variety(polys, faugere)
         elif meth == 'sat':
             return self._sat_variety(polys)
         else:
@@ -184,12 +187,15 @@ class PolynomialSystem(metaclass=Timer):
                    reverse=False,
                    degs=False,
                    w_exp=1,
+                   faugere=True,
                    meth='sat'):
         @parallel(ncpus=NCPUS)
         def obtain_key(*guess):
             subs = dict(zip(vars_, guess))
             return self._keys(
-                subs, self._variety(self.subs(subs, polys, par=False), meth))
+                subs,
+                self._variety(self.subs(subs, polys, par=False), faugere,
+                              meth))
 
         polys = flatten(polys) if polys else flatten(self.polys)
 
@@ -212,9 +218,9 @@ class PolynomialSystem(metaclass=Timer):
             if k
         ]
 
-    def keys(self, subs={}, meth='sat'):
-        return self._keys(subs, self._variety(self.subs(subs, self.polys),
-                                              meth))
+    def keys(self, subs={}, faugere=True, meth='sat'):
+        return self._keys(
+            subs, self._variety(self.subs(subs, self.polys), faugere, meth))
 
     def reduce(self, polys=None):
         @parallel(ncpus=NCPUS)
@@ -317,11 +323,13 @@ class PolynomialSystem(metaclass=Timer):
                  reverse=False,
                  degs=False,
                  w_exp=1,
+                 faugere=True,
                  meth='sat'):
         @parallel(ncpus=NCPUS)
         def obtain_variety(*guess):
             subs = dict(zip(vars_, guess))
-            return self._variety(self.subs(subs, polys, par=False), meth)
+            return self._variety(self.subs(subs, polys, par=False), faugere,
+                                 meth)
 
         polys = flatten(polys) if polys else flatten(self.polys)
 

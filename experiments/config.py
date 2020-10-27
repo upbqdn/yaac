@@ -16,7 +16,7 @@ BRED = Back.RED
 BRES = Back.RESET
 
 PRINT_DETAILS = True
-FILE_OUTPUT = False
+FILE_OUTPUT = True
 # NCPUS = cpu_count()
 NCPUS = 24
 
