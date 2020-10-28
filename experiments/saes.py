@@ -50,6 +50,7 @@ def _par(function, data):
 
 class PolynomialSystem(metaclass=Timer):
     def __init__(self, **kwargs):
+        self.mem = 0
         self._prev_degs = None
         self._prev_hash = None
         self._prev_w_exp = None
@@ -105,9 +106,13 @@ class PolynomialSystem(metaclass=Timer):
             if FILE_OUTPUT:
                 polys_txt += f'p{i} := {poly};\n\n'
 
-        gb_m = (f'B := Basis(Ideal({polys_m}));\n\n'
-                f'gb := GroebnerBasis(B, 4: Boolean, Faugere := {faugere}, '
-                'HFE);\n\n'
+        # gb_m = (f'B := Basis(Ideal({polys_m}));\n\n'
+        #         f'gb := GroebnerBasis(B, 4: Boolean, '
+        #         'HFE);\n\n'
+        #         'gb;\n')
+
+        gb_m = (f'gb := GroebnerBasis(Ideal({polys_m}):'
+                f' Faugere := {faugere}, Boolean, HFE);\n\n'
                 'gb;\n')
 
         if FILE_OUTPUT:
@@ -123,6 +128,7 @@ class PolynomialSystem(metaclass=Timer):
                   f'Attempting to obtain the variety.{FR}')
 
         v = magma.eval('Variety(Ideal(gb));')
+        self.mem = int(magma.eval('GetMaximumMemoryUsage()')) // 1_000_000
         return literal_eval(mrep(v, {'<': '[', '>': ']'}))
 
     def _keys(self, subs, variety):
@@ -162,7 +168,7 @@ class PolynomialSystem(metaclass=Timer):
         elif meth == 'sat':
             return self._sat_variety(polys)
         else:
-            raise ValueError('Unknown meth type.')
+            raise ValueError('Unknown meth.')
 
     def subs(self, subs={}, polys=None, par=True):
         def adjust_poly(poly):
@@ -195,7 +201,7 @@ class PolynomialSystem(metaclass=Timer):
             return self._keys(
                 subs,
                 self._variety(self.subs(subs, polys, par=False), faugere,
-                              meth))
+                              meth)), self.mem
 
         polys = flatten(polys) if polys else flatten(self.polys)
 
@@ -212,11 +218,9 @@ class PolynomialSystem(metaclass=Timer):
         if PRINT_DETAILS:
             print(f'{FC}Frequencies computed.{FR}')
 
-        return [
-            k[0] for k in _par(obtain_key,
-                               list(itertools.product((0, 1), repeat=guess)))
-            if k
-        ]
+        res = _par(obtain_key, list(itertools.product((0, 1), repeat=guess)))
+        self.mem = max([e[1] for e in res])
+        return [e[0][0] for e in res if e[0]]
 
     def keys(self, subs={}, faugere=True, meth='sat'):
         return self._keys(
@@ -555,7 +559,7 @@ class AES(sr.SR_gf2, metaclass=Timer):
         elif meth == 'fgb':
             ps['polys'] = fgb(ps['ps'])
         else:
-            raise ValueError('Unknown meth type.')
+            raise ValueError('Unknown meth.')
 
         ring = ps['polys'][0][0].ring()
         ps['ring'] = ring
