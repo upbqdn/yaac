@@ -5,7 +5,8 @@ from time import time
 from typing import Dict
 from functools import wraps
 from types import FunctionType
-from datetime import timedelta
+import datetime as dt
+from datetime import timedelta as td
 
 from colorama import Back, Fore
 
@@ -16,7 +17,7 @@ BRED = Back.RED
 BRES = Back.RESET
 
 PRINT_DETAILS = True
-FILE_OUTPUT = True
+FILE_OUTPUT = False
 # NCPUS = cpu_count()
 NCPUS = 24
 
@@ -36,7 +37,10 @@ def timed(f):
 
 
 def time_log(self):
-    return {i: f'{timedelta(seconds=self.t_log[i])}' for i in self.t_log}
+    return {
+        i: f'{td(seconds=td(seconds=v) // td(seconds=1))}'
+        for i, v in self.t_log.items()
+    }
 
 
 class Timer(type):
