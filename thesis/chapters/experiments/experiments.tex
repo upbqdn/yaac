@@ -1,1 +1,264 @@
-\chapter{Experiments}
+\chapter{Results of Experiments}
+
+\setlength{\epigraphwidth}{0.8\textwidth}
+
+\epigraph{I feel I am nibbling on the edges of this world when I am capable of
+  getting what Picasso means when he says to me---perfectly
+  straight-facedly---later of the enormous new mechanical brains or calculating
+  machines: “But they are useless. They can only give you answers.”}{William
+  Fifield, Pablo Picasso: A Composite Interview, \\ The Paris Review 32}
+
+The experiments were carried out on GNU/Linux 5.4 running on on two
+Intel\textsuperscript{\textregistered} Xeon\textsuperscript{\textregistered}
+Gold 6136 processors with \SI{768}{\GA\B} DDR4 memory evenly split up into 12
+modules. The baseboard was Supermicro X11DPi-NT. The polynomial systems were
+generated in SageMath 9.1 \cite{sagemath} using Python 3.7.3 and PolyBoRi
+\cite{polybori}. The systems were solved in Magma V2.25-5 \cite{magma} and
+CryptoMiniSat \cite{cryptominisat}. The source code for the experiments can be
+found at \url{https://gitlab.com/marek.onl/masters-thesis}. The generation and
+preprocessing of the polynomial systems was implemented in parallel utilizing
+all 24 available cores. Magma, however, was able to solve one system on one core
+only, so in order to keep the comparison even, we explicitly restricted
+CryptoMiniSat to one core only as well. We measured the runtime and memory
+consumption only during the solving of the polynomials since the preparation of
+the system takes only a fraction of the resources relative to solving it.
+
+As stated in Definition \ref{df:basis}, we may regard a system of polynomials as
+a basis of an ideal $I$. We can then compute the Gröbner basis of $I$, from
+which we can easily obtain the solution. As discussed and shown in Section
+\ref{sec:eqs}, the solution represents the secret key.
+
+Table \ref{tab:aux} shows the results of experiments with systems containing
+auxiliary variables. The average number of monomials per polynomial was 6 when
+
+Recall that the key size for SR($n, r, c, e$) is given by the product $rce$.
+Notice that we were not able to compute the solution for even one round of
+SR($n, 4, 4, 8$), the key size of which is 128 bits.
+
+\begin{table}[h]
+  \catcode`\-=12
+  \centering
+  \caption{Initial experiments with systems containing auxiliary variables.}
+    \begin{tabular}{c c c c c c c }
+      \toprule
+      Cipher & \mc{Key \\ bits} & Vars & Polys & \multicolumn{2}{c}{F4} & SAT  \\
+      \cmidrule(rl){5-6} \cmidrule(rl){7-7}
+             &                 &      &       & Time & Mem.   & Time \\
+      \midrule
+      SR(1, 2, 2, 4)  & 16  & 72  & 120  & \SI{1}{\s}  & \SI{33}{\MA\B}  & \SI{2}{\s}    \\
+      SR(2, 2, 2, 4)  & 16  & 128 & 224  & \SI{19}{\s} & \SI{848}{\MA\B} & \SI{12}{\s}   \\
+      SR(3, 2, 2, 4)  & 16  & 184 & 328  & \SI{4}{\h}  & \SI{76}{\GA\B}  & \SI{17}{\s}   \\
+      SR(4, 2, 2, 4)  & 16  & 240 & 432  &     ---     &       ---       & \SI{27}{\s}   \\
+      SR(10, 2, 2, 4) & 16  & 576 & 1056 &     ---     &       ---       & \SI{50}{\s}   \\
+
+      SR(1, 4, 2, 4)  & 32  & 144 & 240  & \SI{48}{\s} & \SI{981}{\MA\B} & \SI{9}{\s}    \\
+      SR(2, 4, 2, 4)  & 32  & 256 & 448  &     ---     &       ---       & \SI{1.5}{\m}  \\
+      SR(3, 4, 2, 4)  & 32  & 368 & 656  &     ---     &       ---       & \SI{63}{\h}  \\
+
+      SR(1, 2, 4, 4)  & 32  & 136 & 216  & \SI{3}{\s}  & \SI{67}{\MA\B}  & \SI{11}{\s}   \\
+      SR(2, 2, 4, 4)  & 32  & 240 & 400  &     ---     &       ---       & \SI{33}{\s}   \\
+      SR(3, 2, 4, 4)  & 32  & 344 & 584  &     ---     &       ---       & \SI{15.5}{\m} \\
+      SR(4, 2, 4, 4)  & 32  & 448 & 768  &     ---     &       ---       & \SI{34}{\h}   \\
+
+      SR(1, 4, 4, 4)  & 64  & 272 & 432  &     ---     &       ---       & \SI{2.5}{\m}  \\
+
+      SR(1, 2, 2, 8)  & 32  & 144 & 240  & \SI{1}{\m}  & \SI{2.2}{\GA\B} & \SI{22}{\s}   \\
+      SR(2, 2, 2, 8)  & 32  & 256 & 448  &     ---     &       ---       & \SI{11.5}{\m} \\
+
+      SR(1, 4, 2, 8)  & 64  & 288 & 480  &     ---     &       ---       & \SI{41.5}{\m} \\
+
+      SR(1, 2, 4, 8)  & 64  & 272 & 432  &     ---     &       ---       & \SI{4}{\m}    \\
+
+      SR(1, 4, 4, 8)  & 128 & 544 & 864  &     ---     &       ---       & ---           \\
+      \bottomrule
+    \end{tabular}
+  \label{tab:aux}
+\end{table}
+
+{
+  \catcode`\-=12
+  \ctable[
+  caption = Initial experiments with systems with no auxiliary variables.,
+  label = tab:key,
+  pos = h,
+  ]{c c c c c c c}{
+    \tnote[a]{Preprocessing Time---the time required to obtain the polynomial system}
+    \tnote[b]{Average number of Monomials per Polynomial}
+  }{
+    \FL
+    Cipher & \mc{Key \\ bits} & PT \tmark[a] & AMP \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
+    \cmidrule(rl){5-6} \cmidrule(rl){7-7}
+           &                 &              &                & Time & Mem.   & Time
+    \ML
+    SR(1, 2, 2, 4)  & 16 & \SI{1}{\s}   & 20    & \SI{1}{\s}   & \SI{33}{\MA\B}   & \SI{1}{\s}   \NN
+    SR(2, 2, 2, 4)  & 16 & \SI{1}{\s}   & 2475  & \SI{2.5}{\m} & \SI{4.8}{\GA\B}  & \SI{1}{\m}   \NN
+    SR(3, 2, 2, 4)  & 16 & \SI{8}{\s}   & 32784 & \SI{8.5}{\m} & \SI{18.5}{\GA\B} & \SI{13}{\m}  \NN
+    SR(10, 2, 2, 4) & 16 & \SI{2.5}{\m} & 32814 & \SI{9}{\m}   & \SI{19.5}{\GA\B} & \SI{14}{\m}  \NN
+
+    SR(1, 4, 2, 4)  & 32 & \SI{1}{\s}   & 37    & \SI{55}{\s}  & \SI{1.2}{\GA\B}  & \SI{1}{\s}   \NN
+                            
+    SR(1, 2, 4, 4)  & 32 & \SI{1}{\s}   & 23    & \SI{13}{\s}  & \SI{671}{\MA\B } & \SI{1}{\s}   \NN
+                            
+    SR(1, 4, 4, 4)  & 64 & \SI{4}{\s}   & 40    & ---          & ---              & \SI{2}{\m}   \NN
+                            
+    SR(1, 2, 2, 8)  & 32 & \SI{8}{\s}   & 314   & ---          & ---              & \SI{1.5}{\m} \NN
+                            
+    SR(1, 4, 2, 8)  & 64 & \SI{18}{\s}  & 567   & ---          & ---              & \SI{33}{\m}  \NN
+                            
+    SR(1, 2, 4, 8)  & 64 & \SI{14}{\s}  & 348   & ---          & ---              & \SI{1.5}{\h}
+    \LL
+  }
+}
+
+\begin{table}[h]
+  \catcode`\-=12
+  \caption{Distribution of monomials of a given degree in SR(3, 2, 2, 4).}
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{c c c c c c c c c c c c c c c c c c c}  
+    \toprule
+    Poly & \multicolumn{17}{c}{Number of monomials of the given degree}  \\
+           \cmidrule(rl){2-19}
+         & 0   & 1  & 2  & 3   & 4   & 5    & 6    & 7    & 8    & 9    & 10   & 11   & 12  & 13  & 14 & 15 & 16  & all   \\
+    \midrule
+    1    & 0   & 6  & 62 & 277 & 939 & 2177 & 3965 & 5820 & 6500 & 5769 & 4001 & 2201 & 893 & 262 & 55 & 9  & 1   & 32937 \\
+    2    & 1   & 9  & 55 & 295 & 906 & 2154 & 3931 & 5780 & 6519 & 5790 & 3990 & 2212 & 902 & 279 & 51 & 4  & 0   & 32878 \\
+    3    & 1   & 7  & 57 & 277 & 908 & 2199 & 4010 & 5653 & 6510 & 5685 & 3978 & 2232 & 912 & 277 & 60 & 7  & 0   & 32773 \\
+    4    & 0   & 7  & 66 & 276 & 940 & 2159 & 3997 & 5759 & 6514 & 5737 & 3979 & 2260 & 939 & 268 & 59 & 13 & 0   & 32973 \\
+    5    & 1   & 11 & 69 & 268 & 940 & 2244 & 4023 & 5701 & 6440 & 5738 & 4009 & 2142 & 892 & 262 & 69 & 6  & 1   & 32816 \\
+    6    & 1   & 5  & 59 & 286 & 940 & 2169 & 4067 & 5692 & 6399 & 5830 & 4074 & 2152 & 917 & 269 & 59 & 8  & 1   & 32928 \\
+    7    & 0   & 8  & 67 & 276 & 904 & 2236 & 3990 & 5634 & 6407 & 5764 & 4034 & 2164 & 914 & 259 & 58 & 2  & 1   & 32718 \\
+    8    & 1   & 11 & 61 & 281 & 908 & 2201 & 4045 & 5637 & 6305 & 5775 & 3974 & 2208 & 919 & 285 & 53 & 7  & 1   & 32672 \\
+    9    & 1   & 6  & 57 & 277 & 869 & 2202 & 4064 & 5775 & 6359 & 5676 & 4053 & 2182 & 925 & 302 & 58 & 8  & 1   & 32815 \\
+    10   & 1   & 9  & 47 & 277 & 937 & 2185 & 4012 & 5718 & 6359 & 5713 & 4027 & 2191 & 907 & 260 & 56 & 10 & 1   & 32710 \\
+    11   & 1   & 8  & 68 & 293 & 907 & 2226 & 3985 & 5698 & 6490 & 5747 & 4023 & 2139 & 903 & 287 & 57 & 6  & 0   & 32838 \\
+    12   & 0   & 8  & 54 & 293 & 926 & 2167 & 3948 & 5693 & 6330 & 5665 & 4038 & 2172 & 935 & 294 & 62 & 10 & 0   & 32595 \\
+    13   & 1   & 7  & 59 & 287 & 918 & 2230 & 4067 & 5804 & 6505 & 5700 & 4035 & 2208 & 879 & 267 & 58 & 11 & 1   & 33037 \\
+    14   & 1   & 10 & 46 & 260 & 902 & 2173 & 3957 & 5789 & 6446 & 5739 & 4080 & 2237 & 885 & 270 & 65 & 10 & 1   & 32871 \\
+    15   & 1   & 7  & 57 & 275 & 922 & 2189 & 4037 & 5793 & 6358 & 5721 & 3989 & 2224 & 880 & 294 & 61 & 3  & 0   & 32811 \\
+    16   & 0   & 10 & 57 & 260 & 905 & 2174 & 4057 & 5741 & 6533 & 5824 & 3942 & 2180 & 939 & 264 & 76 & 7  & 1   & 32970 \\
+    \cmidrule(rl){1-19}
+    Avg. & 0.7 & 8  & 59 & 279 & 917 & 2193 & 4010 & 5730 & 6436 & 5742 & 4014 & 2194 & 909 & 275 & 60 & 8  & 0.6 & 32834 \\
+    \bottomrule
+  \end{tabular}}
+\label{tab:dist}
+\end{table}
+% 16446, 16393
+
+{
+  \catcode`\-=12
+  \ctable[
+  caption = Experiments with two combined systems without auxiliary variables.,
+  label = tab:combo,
+  pos = h,
+  ]{c c c c c c c}{
+    \tnote[a]{Preprocessing Time---the time required to obtain the polynomial system}
+    \tnote[b]{Average number of Monomials per Polynomial}
+  }{
+    \FL
+    Cipher & \mc{Key \\ bits} & PT \tmark[a] & AMP \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
+    \cmidrule(rl){5-6} \cmidrule(rl){7-7}
+           &                 &              &                & Time & Mem.   & Time
+    \ML
+    SR(1, 2, 2, 4)  & 16  & \SI{1}{\s}  & 21    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
+    SR(2, 2, 2, 4)  & 16  & \SI{2}{\s}  & 2469  & \SI{5}{\s}  & \SI{100}{\MA\B}  & \SI{1}{\m}    \NN
+    SR(3, 2, 2, 4)  & 16  & \SI{9}{\s}  & 32798 & \SI{13}{\m} & \SI{19.8}{\GA\B} & \SI{1}{\h}    \NN
+    SR(10, 2, 2, 4) & 16  & \SI{3}{\m}  & 32774 & \SI{11}{\m} & \SI{25.5}{\GA\B} & \SI{10.5}{\m} \NN
+
+    SR(1, 4, 2, 4)  & 32  & \SI{2}{\s}  & 37    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
+    SR(2, 4, 2, 4)  & 32  & \SI{6}{\s}  & 33360 & ---         & ---              & ---           \NN
+                             
+    SR(1, 2, 4, 4)  & 32  & \SI{2}{\s}  & 23    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
+    SR(2, 2, 4, 4)  & 32  & \SI{3}{\s}  & 6701  & ---         & ---              & \SI{6.5}{\m}  \NN
+                             
+    SR(1, 4, 4, 4)  & 64  & \SI{4}{\s}  & 39    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{2}{\s}    \NN
+                             
+    SR(1, 2, 2, 8)  & 32  & \SI{10}{\s} & 316   & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{8}{\s}    \NN
+                             
+    SR(1, 4, 2, 8)  & 64  & \SI{18}{\s} & 568   & \SI{2}{\s}  & \SI{33}{\MA\B}   & \SI{17}{\s}   \NN
+                             
+    SR(1, 2, 4, 8)  & 64  & \SI{15}{\s} & 348   & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{17}{\s}   \NN
+
+    SR(1, 4, 4, 8)  & 128 & \SI{34}{\s} & 599   & \SI{4}{\s}  & \SI{33}{\MA\B}   & \SI{35}{\s}   
+    \LL
+  }
+}
+
+{
+  \catcode`\-=12
+  \ctable[
+  caption = Experiments with reduced polynomial systems.,
+  label = tab:red,
+  pos = h,
+  ]{c c c c c c c c}{
+    \tnote[a]{Preprocessing Time---the time required to obtain the polynomial system}
+    \tnote[b]{Average number of Monomials per Polynomial after Reduction}
+    \tnote[c]{Number of polynomial systems for Reduction}
+  }{
+    \FL
+    Cipher & \mc{Key \\ bits} & PT \tmark[a] & AMPR \tmark[b] & NR \tmark[c] & \multicolumn{2}{c}{F4} & SAT \NN
+    \cmidrule(rl){6-7} \cmidrule(rl){8-8}
+           &                 &              &                 &              & Time & Mem.   & Time
+    \ML
+    SR(2, 2, 2, 4) & 16 & \SI{5}{\s}  & 601   & 2 & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{29}{\s}   \NN
+    SR(2, 2, 2, 4) & 16 & \SI{5}{\s}  & 519   & 5 & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{24}{\s}   \NN
+    SR(3, 2, 2, 4) & 16 & \SI{25}{\s} & 32592 & 2 & \SI{16}{\m} & \SI{17.9}{\GA\B} & \SI{20.5}{\m} \NN
+    SR(3, 2, 2, 4) & 16 & \SI{40}{\s} & 32555 & 5 & \SI{18}{\m} & \SI{23.1}{\GA\B} & \SI{32}{\m}   \NN
+
+    SR(2, 4, 2, 4) & 32 & \SI{26}{\s} & 4938  & 2 & ---         & ---              & ---           \NN
+    SR(2, 4, 2, 4) & 32 & \SI{1}{\m}  & 4563  & 5 & ---         & ---              & ---           \NN
+    
+    SR(2, 2, 4, 4) & 32 & \SI{14}{\s} & 3410  & 2 & \SI{0}{\m}  & \SI{0}{\GA\B}    & \SI{22}{\m}   \NN
+    SR(2, 2, 4, 4) & 32 & \SI{18}{\s} & 1192  & 5 & \SI{0}{\s}  & \SI{0}{\MA\B}    & \SI{3.5}{\m}  
+    \LL
+  }
+}
+
+
+{
+  \catcode`\-=12
+  \ctable[
+  caption = Experiments with reduced polynomial systems and guessed variables.,
+  label = tab:guess,
+  pos = h,
+  ]{c c c c c c c}{
+    \tnote[a]{Preprocessing Time---the time required to obtain the polynomial system}
+    \tnote[b]{GV---the number of Guessed Variables in the system}
+  }{
+    \FL
+    Cipher & \mc{Key \\ bits} & PT \tmark[a] & GV \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
+    \cmidrule(rl){5-6} \cmidrule(rl){7-7}
+           &                 &              &              & Time & Mem.   & Time
+    \ML
+    SR(3, 2, 2, 4) & 16 & \SI{37}{\s} & 4 & \SI{4}{\s}    & \SI{134}{\MA\B}  & \SI{51}{\s}  \NN
+    SR(3, 2, 2, 4) & 16 & \SI{39}{\s} & 8 & \SI{6}{\s}    & \SI{33}{\MA\B}   & \SI{21}{\s}  \NN
+
+    SR(2, 4, 2, 4) & 32 & \SI{55}{\s} & 4 & \SI{14.5}{\m} & \SI{16.2}{\GA\B} & \SI{4}{\m}   \NN
+    SR(2, 4, 2, 4) & 32 & \SI{55}{\s} & 8 & \SI{4.5}{\m}  & \SI{1.7}{\GA\B}  & \SI{12}{\m}  \NN
+    
+    SR(2, 2, 4, 4) & 32 & \SI{17}{\s} & 4 & \SI{5}{\m}    & \SI{4.25}{\GA\B} & \SI{2.5}{\m} \NN
+    SR(2, 2, 4, 4) & 32 & \SI{17}{\s} & 8 & \SI{14}{\s}   & \SI{33}{\MA\B}   & \SI{8}{\m}  
+    \LL
+  }
+}
+
+{
+  \catcode`\-=12
+  \ctable[
+  caption = Experiments with reduced polynomial systems and variables guessed
+  according to their frequencies.,
+  label = tab:guess_freq,
+  pos = h,
+  ]{c c c c c c c}{
+    \tnote[a]{Preprocessing Time---the time required to obtain the polynomial system}
+    \tnote[b]{GV---the number of Guessed Variables in the system}
+  }{
+    \FL
+    Cipher & \mc{Key \\ bits} & PT \tmark[a] & GV \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
+    \cmidrule(rl){5-6} \cmidrule(rl){7-7}
+           &                 &              &              & Time & Mem.   & Time
+    \ML
+    SR(2, 2, 4, 4) & 32 & \SI{41}{\s} & 4 & \SI{3}{\s}  & \SI{100}{\MA\B} & \SI{2}{\m} \NN
+    SR(2, 2, 4, 4) & 32 & \SI{44}{\s} & 8 & \SI{11}{\s} & \SI{33}{\MA\B}  & \SI{6}{\m}  
+    \LL
+  }
+}

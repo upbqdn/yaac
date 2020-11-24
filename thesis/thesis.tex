@@ -7,7 +7,7 @@
 
 \documentclass[thesis=M,english]{FITthesis}[2019/12/23]
 
-\usepackage{dirtree} %directory tree visualisation
+\usepackage{dirtree}
 \usepackage{enumitem}
 \usepackage{relsize}
 \usepackage{pdfpages}
@@ -16,10 +16,26 @@
 \usepackage{tasks}
 \usepackage{cprotect}
 \usepackage[section]{placeins}
+% \usepackage{booktabs}
+\usepackage{ctable}
 
-\usepackage{siunitx}
+\usepackage{epigraph}
+\renewcommand{\epigraphflush}{center}
+
+\usepackage{tablefootnote}
+\newcommand{\tf}[1]{\tablefootnote{#1}}
+
+\usepackage{makecell}
+\newcommand{\mc}[1]{\makecell{#1}}
+
+\usepackage[binary-units=true]{siunitx}
 \usepackage{eurosym}
 \DeclareSIUnit{\eur}{\text{\euro}}
+\newcommand{\h}{\hour}
+\newcommand{\MA}{\mega}
+\newcommand{\GA}{\giga}
+\newcommand{\B}{\byte}
+
 
 \hypersetup{
   colorlinks   = true, %Colours links instead of ugly boxes

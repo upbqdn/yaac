@@ -64,6 +64,7 @@ class PolynomialSystem(metaclass=Timer):
         from sage.sat.boolean_polynomials import solve
 
         sol = solve(polys, s_threads=1)
+        self.mem = 0
         return [] if not sol else [
             [k[1] for k in sorted(key.items(), reverse=True)] for key in sol
         ]
@@ -76,7 +77,7 @@ class PolynomialSystem(metaclass=Timer):
         def mrep(s, d):
             return s if not d else mrep(s.replace(*d.popitem()), d)
 
-        faugere = 'true' if faugere else 'false'
+        faugere = 'Faugere,' if faugere else ''
 
         # orders = {'lex': 'lex', 'deglex': 'glex', 'degrevlex': 'grevlex'}
 
@@ -112,7 +113,7 @@ class PolynomialSystem(metaclass=Timer):
         #         'gb;\n')
 
         gb_m = (f'gb := GroebnerBasis(Ideal({polys_m}):'
-                f' Faugere := {faugere}, Boolean, HFE);\n\n'
+                f' {faugere} Boolean, HFE);\n\n'
                 'gb;\n')
 
         if FILE_OUTPUT:
@@ -120,6 +121,7 @@ class PolynomialSystem(metaclass=Timer):
                 f.write(BPR_m + polys_txt + gb_m)
 
         gb = magma.eval(gb_m)
+        self.mem = int(magma.eval('GetMaximumMemoryUsage()')) // 1_000_000
         if gb[2] == '1':
             return []
 
@@ -128,7 +130,6 @@ class PolynomialSystem(metaclass=Timer):
                   f'Attempting to obtain the variety.{FR}')
 
         v = magma.eval('Variety(Ideal(gb));')
-        self.mem = int(magma.eval('GetMaximumMemoryUsage()')) // 1_000_000
         return literal_eval(mrep(v, {'<': '[', '>': ']'}))
 
     def _keys(self, subs, variety):
@@ -189,10 +190,10 @@ class PolynomialSystem(metaclass=Timer):
     def guess_keys(self,
                    polys=None,
                    guess=0,
-                   sort=True,
+                   rnd=False,
                    reverse=False,
                    degs=False,
-                   w_exp=1,
+                   w_exp=0,
                    faugere=True,
                    meth='sat'):
         @parallel(ncpus=NCPUS)
@@ -203,17 +204,18 @@ class PolynomialSystem(metaclass=Timer):
                 self._variety(self.subs(subs, polys, par=False), faugere,
                               meth)), self.mem
 
+        self.mem = 0
         polys = flatten(polys) if polys else flatten(self.polys)
 
-        if sort:
+        if rnd:
+            vars_ = sample(self.vars, guess)
+        else:
             vars_ = list(
                 self.frequency(
                     polys=polys,
                     degs=degs,
                     w_exp=w_exp,
                 ).val_sort(not reverse))[:guess]
-        else:
-            vars_ = sample(self.vars, guess)
 
         if PRINT_DETAILS:
             print(f'{FC}Frequencies computed.{FR}')
@@ -223,6 +225,7 @@ class PolynomialSystem(metaclass=Timer):
         return [e[0][0] for e in res if e[0]]
 
     def keys(self, subs={}, faugere=True, meth='sat'):
+        self.mem = 0
         return self._keys(
             subs, self._variety(self.subs(subs, self.polys), faugere, meth))
 
@@ -230,17 +233,17 @@ class PolynomialSystem(metaclass=Timer):
         @parallel(ncpus=NCPUS)
         def add_closest(p):
             closest_poly = 0
-            prev_simity = 0
+            prev_similarity = 0
             p_monomials = set(p.monomials())
 
             for poly in flatten(polys[1:]):
                 if p == poly:
                     continue
 
-                simity = len(p_monomials.intersection(poly.monomials()))
-                if simity > prev_simity:
+                similarity = len(p_monomials.intersection(poly.monomials()))
+                if similarity > prev_similarity:
                     closest_poly = poly
-                    prev_simity = simity
+                    prev_similarity = similarity
 
             red_p = p + closest_poly
 
@@ -364,9 +367,6 @@ class AES(sr.SR_gf2, metaclass=Timer):
         super().__init__(n, r, c, e, star, gf2=True, order='lex', **kwargs)
         self.s_size = r * c * e
 
-    def gen_key(self):
-        return self.vector([randrange(0, 2) for i in range(self.s_size)])
-
     def _ps_raw(self, n=1, sim=False, key=None):
         def generate_pt():
             if not ps_raw['pt']:
@@ -394,11 +394,8 @@ class AES(sr.SR_gf2, metaclass=Timer):
         ps_raw['aes'] = self
 
         for _ in range(KEY_LIMIT):
-            if key:
-                ps_raw['org_key'] = key
-            else:
-                ps_raw['org_key'] = self.vector(
-                    [randrange(0, 2) for i in range(self.s_size)])
+            ps_raw['org_key'] = key if key else self.vector(
+                [randrange(0, 2) for i in range(self.s_size)])
             ps_raw['pt'] = []
             ps_raw['ct'] = []
             ps_raw['ps'] = []
@@ -436,6 +433,9 @@ class AES(sr.SR_gf2, metaclass=Timer):
         ps_raw['vars'] = ps.ring().gens()
 
         return ps_raw
+
+    def gen_key(self):
+        return self.vector([randrange(0, 2) for i in range(self.s_size)])
 
     def ps_key_vars(self, n=1, meth='subs', sim=False, key=None):
         def sboxes_gb(sboxes):
@@ -573,12 +573,16 @@ class AES(sr.SR_gf2, metaclass=Timer):
 
         return PolynomialSystem(**ps)
 
-    def ps_red(self, ps_lim=10, ps_n=1, meth='subs', sim=True):
+    def ps_red(self, ps_lim=10, ps_min=1, ps_num=1, meth='subs', sim=True):
         @parallel(ncpus=NCPUS)
         def trim_poly(poly):
             return ring(poly)
 
+        if ps_num > self.s_size:
+            raise ValueError(f"'ps_num' cannot be greater than {self.s_size}")
+
         for _ in range(KEY_LIMIT):
+            ps_cnt = 0
             key = self.gen_key()
             polys = []
             aux_polys = []
@@ -590,7 +594,7 @@ class AES(sr.SR_gf2, metaclass=Timer):
                 new_polys = None
 
                 try:
-                    ps = self.ps_key_vars(n=ps_n,
+                    ps = self.ps_key_vars(n=ps_num,
                                           meth='subs',
                                           sim=True,
                                           key=key)
@@ -600,7 +604,9 @@ class AES(sr.SR_gf2, metaclass=Timer):
                 new_polys = ps.reduce()
                 new_vars = set(flatten([p.variables() for p in new_polys]))
                 tmp_vars = _vars | new_vars
-                if len(tmp_vars) > len(_vars):
+                if len(tmp_vars) > len(_vars) or (len(_vars) == len(ps.vars)
+                                                  and ps_cnt < ps_min):
+                    ps_cnt += 1
                     polys += new_polys
                     aux_polys += ps.ps
                     pt += ps.pt
@@ -610,7 +616,7 @@ class AES(sr.SR_gf2, metaclass=Timer):
                 if PRINT_DETAILS:
                     print(f'{FC}Variables in the system: {len(_vars)}{FR}')
 
-                if len(_vars) == len(ps.vars):
+                if len(_vars) == len(ps.vars) and ps_cnt >= ps_min:
                     break
 
             if new_polys:
