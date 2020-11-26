@@ -19,9 +19,7 @@ found at \url{https://gitlab.com/marek.onl/masters-thesis}. The generation and
 preprocessing of the polynomial systems was implemented in parallel utilizing
 all 24 available cores. Magma, however, was able to solve one system on one core
 only, so in order to keep the comparison even, we explicitly restricted
-CryptoMiniSat to one core only as well. We measured the runtime and memory
-consumption only during the solving of the polynomials since the preparation of
-the system takes only a fraction of the resources relative to solving it.
+CryptoMiniSat to one core only as well. 
 
 As stated in Definition \ref{df:basis}, we may regard a system of polynomials as
 a basis of an ideal $I$. We can then compute the Gröbner basis of $I$, from
@@ -29,11 +27,35 @@ which we can easily obtain the solution. As discussed and shown in Section
 \ref{sec:eqs}, the solution represents the secret key.
 
 Table \ref{tab:aux} shows the results of experiments with systems containing
-auxiliary variables. The average number of monomials per polynomial was 6 when
+auxiliary variables. The average number of monomials per polynomial is between 6
+and 8 when $e = 4$ and between 18 and 20 when $e = 8$. Both the average and
+highest degrees of monomials are equal to two, so all polynomials are quadratic
+or linear, as the case may be. In our experiments, we do not consider the
+ciphers with $r < 2$ or $c < 2$ as these have the matrices for the operations
+\verb=MixColumns= and \verb=ShiftRows= reduced to (1). Recall that the
+dimensions of the state array $r$ and $c$ are restricted to the values 1, 2 and
+4; the exponent $e$ can be either 4 or 8; and for the number of rounds $n$, we
+have $1 \le n \le 10$.
+
+Since we work over GF(2), the polynomials can be seen as logical formulas in
+algebraic normal form (ANF). SageMath supports a conversion from ANF to CNF
+(conjunctive normal form). Formulas in CNF can be passed to CryptoMiniSat and
+the initial key can be then easily recovered from the solution. We have included
+the SAT solver so that we can compare it to the performance of the F4 algorithm
+and we can see in the table that the solver performs much better. The SAT solver
+also takes a negligible amount of memory, so this value is not stated in the
+table.
+
+The column named Vars contains the number of variables in the whole polynomial
+system and the column named Polys contains the number of polynomials in the
+system. We measured the runtime and memory consumption only during the solving
+of the polynomials since the preparation of the system takes only a fraction of
+the resources relative to solving it.
 
 Recall that the key size for SR($n, r, c, e$) is given by the product $rce$.
 Notice that we were not able to compute the solution for even one round of
-SR($n, 4, 4, 8$), the key size of which is 128 bits.
+SR($n, 4, 4, 8$), the key size of which is 128 bits. On the other hand, the SAT
+solver could quickly compute the solution for all ten round of SR($n, 2, 2, 4$).
 
 \begin{table}[h]
   \catcode`\-=12
@@ -75,6 +97,29 @@ SR($n, 4, 4, 8$), the key size of which is 128 bits.
   \label{tab:aux}
 \end{table}
 
+Table \ref{tab:key} contains the results of experiments with systems that
+contain only the variables of the key. The auxiliary variables are eliminated by
+gradual substitution of the initial key variables through the system, starting
+by adding the known plaintext bits and ending by adding the known ciphertext
+bits. The time required for this substitution is stated in the column named PT.
+This system always contains $k$ polynomials in $k$ variables where $k$ is the
+number of the key bits. Since $k$ is the number of variables and we work over
+GF(2), $k$ is also the maximal limit of the total degree of the polynomials.
+
+The column named AMP contains the average number of monomials per polynomial in
+the whole system. We can see that this number grows fast as $n$ increases. The
+maximal limit of the number of monomials in one polynomial is $2^k - 1$. When $n
+= 1$ and $e = 4$, the average degree of monomials is 2 and the highest degree is
+3. When $n = 2$, the average and highest degrees are 5 and 9, respectively. Note
+that the average degree has its maximum at $\frac{k}{2}$. We were not able to
+generate systems with $n > 2$ and $r, c > 2$ for $e = 4$. For $n = 1$ and $e =
+8$, the average degree is 4 and the maximal degree is 7. We were not able to
+generate systems with $e = 8$ and $n > 1$ (recall that we do not consider the
+cases when $r < 2$ or $c < 2$). We can see in the table that the overall
+performance is worse compared to the previous table and that the SAT solver
+still outperforms the F4 algorithm. Moreover, we were able to solve less systems
+than in the previous experiments. 
+
 {
   \catcode`\-=12
   \ctable[
@@ -110,6 +155,39 @@ SR($n, 4, 4, 8$), the key size of which is 128 bits.
   }
 }
 
+In the table above, we can see that the the AMP value and the solving time and
+memory are almost the same for SR(3, 2, 2, 4) and SR(10, 2, 2, 4). This means
+that the maximal diffusion for SR($n, 2, 2, 4$) is reached in the third round of
+the cipher and the subsequent rounds do not provide any further security as
+regards the algebraic cryptanalysis, except for a longer time required for the
+generation of the polynomial system. This observation seems to be in line with
+the statements made in \cite{aumasson}. The following table provides a deeper
+insight into the distribution of monomials in SR(3, 2, 2, 4). At full diffusion,
+the expected degree of monomials should be equal to $\frac{1}{2} \binom{k}{d}$
+where $k$ is the number of variables and $d$ is the degree. Since we have SR(3,
+2, 2, 4), we get $k = 2 \cdot 2 \cdot 4 = 16$, recall that we also have $k$
+polynomials in the whole system. In table \ref{tab:dist}, the expected value is
+stated in the last row. We see that all the polynomials follow this value very
+closely, meaning that it is not possible to get much closer to the expected
+value in the subsequent rounds. For this reason, we will not consider any
+further rounds of the cipher SR($n, 2, 2, 4$). The table also shows that the
+average monomial degree is 8 for each polynomial, which is half of the maximal
+degree, and that no polynomial significantly differs from the expected values
+for monomial degrees. The second last row shows the average value for all of the
+polynomials --- the whole column above.
+
+The last column contains the number of all monomials in the polynomial. At full
+diffusion, this number should be equal to $\sum_{d=0}^{16} \frac{1}{2}
+\binom{k}{d} = \frac{2^{16}}{2} = 32768$, so that every polynomial contains half
+of all of the possible monomials. We see that the number of monomials is close
+to the expected value for each of the polynomials as well. We may also be
+interested in the frequency of the variables in the polynomial system.
+Considering the full diffusion again, each variable should be contained in half
+of the monomials in every polynomial, so the expected value is $\frac{2^{16}}{4}
+= 16384$. In the actual system described in table \ref{tab:dist}, the most
+frequent variable had 16446 occurrences and the least frequent variable had
+16393 occurrences, these are aggregated values.
+
 \begin{table}[h]
   \catcode`\-=12
   \caption{Distribution of monomials of a given degree in SR(3, 2, 2, 4).}
@@ -138,11 +216,13 @@ SR($n, 4, 4, 8$), the key size of which is 128 bits.
     16   & 0   & 10 & 57 & 260 & 905 & 2174 & 4057 & 5741 & 6533 & 5824 & 3942 & 2180 & 939 & 264 & 76 & 7  & 1   & 32970 \\
     \cmidrule(rl){1-19}
     Avg. & 0.7 & 8  & 59 & 279 & 917 & 2193 & 4010 & 5730 & 6436 & 5742 & 4014 & 2194 & 909 & 275 & 60 & 8  & 0.6 & 32834 \\
+    Exp. & 0.5 & 8  & 60 & 280 & 910 & 2184 & 4004 & 5720 & 6435 & 5720 & 4004 & 2184 & 910 & 280 & 60 & 8  & 0.5 & 32768 \\
     \bottomrule
   \end{tabular}}
 \label{tab:dist}
 \end{table}
-% 16446, 16393
+
+
 
 {
   \catcode`\-=12
@@ -207,7 +287,7 @@ SR($n, 4, 4, 8$), the key size of which is 128 bits.
     SR(2, 4, 2, 4) & 32 & \SI{26}{\s} & 4938  & 2 & ---         & ---              & ---           \NN
     SR(2, 4, 2, 4) & 32 & \SI{1}{\m}  & 4563  & 5 & ---         & ---              & ---           \NN
     
-    SR(2, 2, 4, 4) & 32 & \SI{14}{\s} & 3410  & 2 & \SI{0}{\m}  & \SI{0}{\GA\B}    & \SI{22}{\m}   \NN
+    SR(2, 2, 4, 4) & 32 & \SI{14}{\s} & 3410  & 2 & \SI{23}{\m} & \SI{111}{\GA\B}  & \SI{22}{\m}   \NN
     SR(2, 2, 4, 4) & 32 & \SI{18}{\s} & 1192  & 5 & \SI{0}{\s}  & \SI{0}{\MA\B}    & \SI{3.5}{\m}  
     \LL
   }
