@@ -1,12 +1,12 @@
-\chapter{Results of Experiments}
+\chapter{Experiments}
 
 \setlength{\epigraphwidth}{0.8\textwidth}
 
 \epigraph{I feel I am nibbling on the edges of this world when I am capable of
-  getting what Picasso means when he says to me---perfectly
-  straight-facedly---later of the enormous new mechanical brains or calculating
-  machines: “But they are useless. They can only give you answers.”}{William
-  Fifield, Pablo Picasso: A Composite Interview, \\ The Paris Review 32}
+  getting what Picasso means when he says to me --- perfectly straight-facedly
+  --- later of the enormous new mechanical brains or calculating machines: “But
+  they are useless. They can only give you answers.”}{William Fifield, Pablo
+  Picasso: A Composite Interview, \\ The Paris Review 32}
 
 The experiments were carried out on GNU/Linux 5.4 running on on two
 Intel\textsuperscript{\textregistered} Xeon\textsuperscript{\textregistered}
@@ -97,6 +97,8 @@ solver could quickly compute the solution for all ten round of SR($n, 2, 2, 4$).
   \label{tab:aux}
 \end{table}
 
+\FloatBarrier
+
 Table \ref{tab:key} contains the results of experiments with systems that
 contain only the variables of the key. The auxiliary variables are eliminated by
 gradual substitution of the initial key variables through the system, starting
@@ -105,6 +107,23 @@ bits. The time required for this substitution is stated in the column named PT.
 This system always contains $k$ polynomials in $k$ variables where $k$ is the
 number of the key bits. Since $k$ is the number of variables and we work over
 GF(2), $k$ is also the maximal limit of the total degree of the polynomials.
+
+All further experiments will be carried out with systems of polynomials
+involving only the variables of the initial key. In systems with auxiliary
+variables, the structure of the polynomial systems derived from different
+plaintexts remains unchanged. Only the initial and final polynomials that add
+the bits of the plaintext and ciphertext differ by this bitwise addition. Since
+we have eliminated the auxiliary variables by a gradual substitution of the
+initial key bits starting from the initial plaintext addition, each of the $k$
+polynomials now depends on the choice of plaintext and its corresponding
+ciphertext. Since the structure of each polynomial system is now different, the
+time and memory required for obtaining the solution started to differ as well,
+especially the time required by the SAT solver. For this reason, all the
+following tables contain average results of five different runs for each
+experiment. We can still see that the results for the SAT solver differ across
+tables for the same experiment, so even more than five runs would be required
+for further investigation. Nevertheless, we restricted ourselves to such number
+due to limited time resources.
 
 The column named AMP contains the average number of monomials per polynomial in
 the whole system. We can see that this number grows fast as $n$ increases. The
@@ -123,11 +142,11 @@ than in the previous experiments.
 {
   \catcode`\-=12
   \ctable[
-  caption = Initial experiments with systems with no auxiliary variables.,
+  caption = Experiments with systems with no auxiliary variables.,
   label = tab:key,
   pos = h,
   ]{c c c c c c c}{
-    \tnote[a]{Preprocessing Time---the time required to obtain the polynomial system}
+    \tnote[a]{Preprocessing Time --- the time required to obtain the system}
     \tnote[b]{Average number of Monomials per Polynomial}
   }{
     \FL
@@ -155,26 +174,28 @@ than in the previous experiments.
   }
 }
 
+\FloatBarrier
+
 In the table above, we can see that the the AMP value and the solving time and
-memory are almost the same for SR(3, 2, 2, 4) and SR(10, 2, 2, 4). This means
-that the maximal diffusion for SR($n, 2, 2, 4$) is reached in the third round of
-the cipher and the subsequent rounds do not provide any further security as
-regards the algebraic cryptanalysis, except for a longer time required for the
-generation of the polynomial system. This observation seems to be in line with
-the statements made in \cite{aumasson}. The following table provides a deeper
-insight into the distribution of monomials in SR(3, 2, 2, 4). At full diffusion,
-the expected degree of monomials should be equal to $\frac{1}{2} \binom{k}{d}$
-where $k$ is the number of variables and $d$ is the degree. Since we have SR(3,
-2, 2, 4), we get $k = 2 \cdot 2 \cdot 4 = 16$, recall that we also have $k$
-polynomials in the whole system. In table \ref{tab:dist}, the expected value is
-stated in the last row. We see that all the polynomials follow this value very
-closely, meaning that it is not possible to get much closer to the expected
-value in the subsequent rounds. For this reason, we will not consider any
-further rounds of the cipher SR($n, 2, 2, 4$). The table also shows that the
-average monomial degree is 8 for each polynomial, which is half of the maximal
-degree, and that no polynomial significantly differs from the expected values
-for monomial degrees. The second last row shows the average value for all of the
-polynomials --- the whole column above.
+memory are almost the same for SR(3, 2, 2, 4) and \mbox{SR(10, 2, 2, 4)}. This
+means that the maximal diffusion for SR($n, 2, 2, 4$) is reached in the third
+round of the cipher and the subsequent rounds do not provide any further
+security as regards the algebraic cryptanalysis, except for a longer time
+required for the generation of the polynomial system. This observation seems to
+be in line with the statements made in \cite{aumasson}. The following table
+provides a deeper insight into the distribution of monomials in SR(3, 2, 2, 4).
+At full diffusion, the expected degree of monomials should be equal to
+$\frac{1}{2} \binom{k}{d}$ where $k$ is the number of variables and $d$ is the
+degree. Since we have SR(3, 2, 2, 4), we get $k = 2 \cdot 2 \cdot 4 = 16$,
+recall that we also have $k$ polynomials in the whole system. In Table
+\ref{tab:dist}, the expected value is stated in the last row. We see that all
+the polynomials follow this value very closely, meaning that it is not possible
+to get much closer to the expected value in the subsequent rounds. For this
+reason, we do not consider the rounds between the third and tenth one. The table
+also shows that the average monomial degree is 8 for each polynomial, which is
+half of the maximal degree, and that no polynomial significantly differs from
+the expected values for monomial degrees. The second last row shows the average
+value for all of the polynomials --- the average of the whole column above.
 
 The last column contains the number of all monomials in the polynomial. At full
 diffusion, this number should be equal to $\sum_{d=0}^{16} \frac{1}{2}
@@ -184,7 +205,7 @@ to the expected value for each of the polynomials as well. We may also be
 interested in the frequency of the variables in the polynomial system.
 Considering the full diffusion again, each variable should be contained in half
 of the monomials in every polynomial, so the expected value is $\frac{2^{16}}{4}
-= 16384$. In the actual system described in table \ref{tab:dist}, the most
+= 16384$. In the actual system described in Table \ref{tab:dist}, the most
 frequent variable had 16446 occurrences and the least frequent variable had
 16393 occurrences, these are aggregated values.
 
@@ -222,33 +243,67 @@ frequent variable had 16446 occurrences and the least frequent variable had
 \label{tab:dist}
 \end{table}
 
+\FloatBarrier
 
+Let us see if we can obtain any better results than those in Table
+\ref{tab:key}. Let $\mathbf{k}$ be the initial key. By Proposition
+\ref{pr:VIdeal}, we know that $I(\mathbf{k})$ is an ideal. Now let
+$\{\s[k]{f}\}$ and $\{\s[k]{g}\}$ be two polynomial systems generated from two
+different pairs of plaintext and ciphertext under the same key $\mathbf{k}$.
+Since each $f_i \! \left( \mathbf{k} \right) = 0$ and $g_j \! \left( \mathbf{k}
+\right) = 0$, we have $I = \langle \s[k]{f}, \s[k]{g} \rangle \subseteq
+I(\mathbf{k})$. In general, in order to obtain the ideal $I$, we may combine any
+number of polynomial systems instead of two. We can now compute the Gröbner
+basis for $I$ and we still get the initial key $\mathbf{k}$. The ideal $I$
+represents an overdefined system for which it could be easier to obtain the
+solution. We will call one pair of plaintext and its corresponding ciphertext a
+\textbf{PC pair}. In our further experiments, we assume that all PC pairs use
+the same key.
+
+Table \ref{tab:combo} summarizes the experimental results. We can see that the
+results are much better than in the previous table and that the F4 algorithm
+often performs better than the SAT solver. We can also see that we are able to
+solve more polynomial systems and even the system for SR(1, 4, 4, 8) is solved
+in a few seconds. Recall that we were unable to obtain this solution for systems
+with auxiliary variables. This practically means that one round of the \mbox{AES-128}
+provides no security against this attack. We were not able to obtain any
+solution for SR($n, 4, 4, e$) with $n > 1$ though. Observe that we used two PC
+pairs in this scenario. Further experiments with more than two pairs were
+carried out as well, but did not provide any better results. After adding more
+than five systems, the time required to obtain to solution started increasing.
+
+We note that it would be not possible to combine the systems if we did not
+eliminate the auxiliary variables. The reason is that the auxiliary variables do
+not depend on the PC pair --- when we use two different PC pairs, we get the
+same equations, up to the initial additions of the plaintext and ciphertext. On
+the other hand, when we express the equations only in the variables of the
+initial key, we get a different system for each PC pair.
 
 {
   \catcode`\-=12
   \ctable[
-  caption = Experiments with two combined systems without auxiliary variables.,
+  caption = Experiments with two combined systems.,
   label = tab:combo,
   pos = h,
   ]{c c c c c c c}{
-    \tnote[a]{Preprocessing Time---the time required to obtain the polynomial system}
+    \tnote[a]{Preprocessing Time --- the time required to obtain the system}
     \tnote[b]{Average number of Monomials per Polynomial}
   }{
     \FL
     Cipher & \mc{Key \\ bits} & PT \tmark[a] & AMP \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
     \cmidrule(rl){5-6} \cmidrule(rl){7-7}
-           &                 &              &                & Time & Mem.   & Time
+           &                 &              &               & Time & Mem.   & Time
     \ML
     SR(1, 2, 2, 4)  & 16  & \SI{1}{\s}  & 21    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
     SR(2, 2, 2, 4)  & 16  & \SI{2}{\s}  & 2469  & \SI{5}{\s}  & \SI{100}{\MA\B}  & \SI{1}{\m}    \NN
-    SR(3, 2, 2, 4)  & 16  & \SI{9}{\s}  & 32798 & \SI{13}{\m} & \SI{19.8}{\GA\B} & \SI{1}{\h}    \NN
-    SR(10, 2, 2, 4) & 16  & \SI{3}{\m}  & 32774 & \SI{11}{\m} & \SI{25.5}{\GA\B} & \SI{10.5}{\m} \NN
+    SR(3, 2, 2, 4)  & 16  & \SI{9}{\s}  & 32798 & \SI{13}{\m} & \SI{19.8}{\GA\B} & \SI{45.5}{\m} \NN
+    SR(10, 2, 2, 4) & 16  & \SI{3}{\m}  & 32774 & \SI{11}{\m} & \SI{25.5}{\GA\B} & \SI{31.5}{\m} \NN
 
     SR(1, 4, 2, 4)  & 32  & \SI{2}{\s}  & 37    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
     SR(2, 4, 2, 4)  & 32  & \SI{6}{\s}  & 33360 & ---         & ---              & ---           \NN
                              
     SR(1, 2, 4, 4)  & 32  & \SI{2}{\s}  & 23    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
-    SR(2, 2, 4, 4)  & 32  & \SI{3}{\s}  & 6701  & ---         & ---              & \SI{6.5}{\m}  \NN
+    SR(2, 2, 4, 4)  & 32  & \SI{3}{\s}  & 6701  & ---         & ---              & ---           \NN
                              
     SR(1, 4, 4, 4)  & 64  & \SI{4}{\s}  & 39    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{2}{\s}    \NN
                              
@@ -263,6 +318,58 @@ frequent variable had 16446 occurrences and the least frequent variable had
   }
 }
 
+\FloatBarrier
+
+The table above shows that the hardest systems to solve were the ones with high
+AMP. Let us see if we can reduce this value. 
+\begin{df}
+  Let $f, g \in \Fx$ be two polynomials. We define their similarity $\sigma(f,
+  g)$ as $\sigma(f, g) = \left| M(f) \cap M(g) \right|$, where $M(h)$ is the set
+  of monomials in $h$.
+\end{df}
+
+Consider again a polynomial system $F = \{\s[k]{f}\}$ and a set of $l$
+polynomial systems $G = \{\s[m]{g}\}$ where $m = k l$. We will refer to $F$ as
+the primal system and to $G$ as the reduction set. Each polynomial system is
+generated from a different PC pair under the same key $\mathbf{k}$. For each
+$f_i$ we find a $g_j$ so that $\sigma(f_i, g_j)$ is maximal and compute $h_i =
+f_i + g_j \in I(\mathbf{k})$. We get an ideal $I = \langle \s[k]{h} \rangle
+\subseteq I(\mathbf{k})$. Similarly to the previous experiments, we can now
+compute the Gröbner basis and obtain the solution $\mathbf{k}$. Since we work
+over GF(2), if the polynomials $f_i$ and $g_j$ are similar enough, the alike
+monomials cancel each other out and the resulting polynomials $h_i$ might be
+smaller than $f_i$. This might allow faster computation.
+
+As already mentioned, we get a different system for each PC pair. How much
+different depends on the degree of diffusion in the cipher. In Table
+\ref{tab:dist}, we have shown that the polynomials for SR($n, 2, 2, 4$) with $n
+\ge 3$ are essentially random. This reflects in Table \ref{tab:red}, which
+contains the results of experiments with the reduced polynomials $h_i$. We see
+that for \mbox{SR(3, 2, 2, 4)}, the Average number of Monomials per Polynomial
+after the Reduction (AMPR) does not differ from the AMP value in the previous
+table. On the other hand, for example, for \mbox{SR(2, 4, 2, 4)} and $l = 5$,
+AMPR is reduced by \SI{86}{\percent}. Unfortunately, we could still not compute
+the solution. For SR(2, 2, 4, 4) and $l = 5$, the reduction allowed us to solve
+the system, but for $l = 2$, it did so only for the SAT solver. For \mbox{SR(2,
+  2, 2, 4)}, the reduction shortened the computation time. We note that we
+considered only the ciphers that required more than five seconds to solve in the
+previous table. We can also see that the number of polynomial systems for
+reduction $l$ considerably lowered the AMPR value only for SR(2, 2, 4, 4) and
+for other ciphers it had no, or very subtle effect. We have also tried other
+values of $l$, all of which were $\le 50$ due to limited time, with no
+significant effect either, even for \mbox{SR(2, 2, 4, 4)}. The column labeled PT
+now includes the time required for the reduction.
+
+In order to increase the reduction, we have tried generating the plaintexts in
+the PC pairs for the polynomial systems in $G$ so that each of them would differ
+only by one bit from the plaintext for $F$. It emerged that this approach did
+not bring any significant improvement. 
+
+We suspect that the reduction technique proposed above might not be the only
+one and that other techniques might provide better results. For example,
+a~method based on locality-sensitive hashing (LSH) might be a reasonable
+choice.
+
 {
   \catcode`\-=12
   \ctable[
@@ -270,29 +377,82 @@ frequent variable had 16446 occurrences and the least frequent variable had
   label = tab:red,
   pos = h,
   ]{c c c c c c c c}{
-    \tnote[a]{Preprocessing Time---the time required to obtain the polynomial system}
+    \tnote[a]{Preprocessing Time --- the time required to obtain the system}
     \tnote[b]{Average number of Monomials per Polynomial after Reduction}
-    \tnote[c]{Number of polynomial systems for Reduction}
+    \tnote[c]{Number of polynomial systems for reduction}
   }{
     \FL
-    Cipher & \mc{Key \\ bits} & PT \tmark[a] & AMPR \tmark[b] & NR \tmark[c] & \multicolumn{2}{c}{F4} & SAT \NN
+    Cipher & \mc{Key \\ bits} & PT \tmark[a] & AMPR \tmark[b]  & $l$ \tmark[c] & \multicolumn{2}{c}{F4} & SAT \NN
     \cmidrule(rl){6-7} \cmidrule(rl){8-8}
-           &                 &              &                 &              & Time & Mem.   & Time
+           &                 &              &                 &               & Time & Mem.   & Time
     \ML
-    SR(2, 2, 2, 4) & 16 & \SI{5}{\s}  & 601   & 2 & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{29}{\s}   \NN
+    SR(2, 2, 2, 4) & 16 & \SI{5}{\s}  & 601   & 1 & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{29}{\s}   \NN
     SR(2, 2, 2, 4) & 16 & \SI{5}{\s}  & 519   & 5 & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{24}{\s}   \NN
-    SR(3, 2, 2, 4) & 16 & \SI{25}{\s} & 32592 & 2 & \SI{16}{\m} & \SI{17.9}{\GA\B} & \SI{20.5}{\m} \NN
-    SR(3, 2, 2, 4) & 16 & \SI{40}{\s} & 32555 & 5 & \SI{18}{\m} & \SI{23.1}{\GA\B} & \SI{32}{\m}   \NN
+    SR(3, 2, 2, 4) & 16 & \SI{25}{\s} & 32592 & 1 & \SI{16}{\m} & \SI{17.9}{\GA\B} & \SI{37.5}{\m} \NN
+    SR(3, 2, 2, 4) & 16 & \SI{40}{\s} & 32555 & 5 & \SI{18}{\m} & \SI{23.1}{\GA\B} & \SI{41}{\m}   \NN
 
-    SR(2, 4, 2, 4) & 32 & \SI{26}{\s} & 4938  & 2 & ---         & ---              & ---           \NN
+    SR(2, 4, 2, 4) & 32 & \SI{26}{\s} & 4938  & 1 & ---         & ---              & ---           \NN
     SR(2, 4, 2, 4) & 32 & \SI{1}{\m}  & 4563  & 5 & ---         & ---              & ---           \NN
     
-    SR(2, 2, 4, 4) & 32 & \SI{14}{\s} & 3410  & 2 & \SI{23}{\m} & \SI{111}{\GA\B}  & \SI{22}{\m}   \NN
-    SR(2, 2, 4, 4) & 32 & \SI{18}{\s} & 1192  & 5 & \SI{0}{\s}  & \SI{0}{\MA\B}    & \SI{3.5}{\m}  
+    SR(2, 2, 4, 4) & 32 & \SI{14}{\s} & 3410  & 1 & ---         & ---              & \SI{83}{\m}   \NN
+    SR(2, 2, 4, 4) & 32 & \SI{18}{\s} & 1192  & 5 & \SI{60}{\m} & \SI{34.5}{\GA\B} & \SI{50}{\m}  
     \LL
   }
 }
 
+\FloatBarrier
+
+Since the F4 algorithm and the SAT solver run in a single thread and we had a
+parallel architecture at our disposal, we tried guessing some variables in the
+reduced polynomial systems with $l = 5$. Instead of guessing the variables at
+random, we have tried to guess the most frequent ones in order to shorten the
+polynomials even further. The reason can be seen in figures \ref{fig:2244} and
+\ref{fig:2424}. These figures contain the frequencies of the variables for five
+instances of \mbox{SR(2, 2, 4, 4)} and SR(2, 4, 2, 4). The variables are ordered
+in a descending order, so their labels correspond to their relative positions in
+the plot according to their frequency --- the first variable is just the most
+frequent one. It can be seen that the frequencies differ significantly. Recall
+that, on the other hand, the frequencies of the variables of SR(3, 2, 2, 4) are
+evenly distributed as we already showed. We have tried guessing the eight most
+frequent variables, so we had $2^8 = 256$ parallel threads, one thread for each
+guess. The results are in table \ref{tab:guess}. We see that we were able to
+obtain the solution for \mbox{SR(2, 4, 2, 4)} and that the solving time is
+reduced significantly for the other two ciphers. Observe that the preprocessing
+time for SR(3, 2, 2, 4) is much longer. This is caused by counting the
+frequencies since each of the 16 polynomials has around $2^{14}$ monomials. We
+have also tried guessing eight of the least frequent variables and we were not
+able to obtain the solutions for SR(2, 4, 2, 4) and SR(2, 2, 4, 4) even though
+we solved the system for SR(2, 2, 4, 4) in the previous table. This was due to
+memory limitations as each of the parallel processes allocated dozens of
+gigabytes --- we see in Table \ref{tab:red} that the F4 algorithm allocated on
+average \SI{34.5}{\GA\B} when solving SR(2, 2, 4, 4) with no guessed variables.
+We note that each of the threads finished its computation in a different time.
+The threads that provided no solution usually ended earlier. This could be
+leveraged in further analysis since this observation also provides information
+about the correct key. The times stated in the table are always the overall wall
+times. Recall that each value in the table is the average for five independent
+experiments. We have also tried guessing different numbers of variables.
+Guessing more than eight variables produced even longer solving times. This was
+caused by creating too many threads. On the other hand, we were often unable to
+obtain the solutions for SR(2, 4, 2, 4) when we guessed less than six variables.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.9\textwidth]{2244}
+  \cprotect\caption{Frequencies of the key variables for five instances of \mbox{SR(2, 2, 4, 4)}. The
+    variables are ordered according to their frequency.}
+  \label{fig:2244}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.9\textwidth]{2424}
+  \cprotect\caption{Frequencies of the key variables for five instances of \mbox{SR(2, 4, 2, 4)}. The
+    variables are ordered according to their frequency.}
+  \label{fig:2424}
+\end{figure}
+
+\FloatBarrier
 
 {
   \catcode`\-=12
@@ -300,45 +460,19 @@ frequent variable had 16446 occurrences and the least frequent variable had
   caption = Experiments with reduced polynomial systems and guessed variables.,
   label = tab:guess,
   pos = h,
-  ]{c c c c c c c}{
-    \tnote[a]{Preprocessing Time---the time required to obtain the polynomial system}
-    \tnote[b]{GV---the number of Guessed Variables in the system}
+  ]{c c c c c c}{
+    \tnote[a]{Preprocessing Time --- the time required to obtain the system}
   }{
     \FL
-    Cipher & \mc{Key \\ bits} & PT \tmark[a] & GV \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
-    \cmidrule(rl){5-6} \cmidrule(rl){7-7}
-           &                 &              &              & Time & Mem.   & Time
+    Cipher & \mc{Key \\ bits} & PT \tmark[a] &  \multicolumn{2}{c}{F4} & SAT \NN
+    \cmidrule(rl){4-5} \cmidrule(rl){6-6}
+           &                 &              &  Time & Mem.   & Time
     \ML
-    SR(3, 2, 2, 4) & 16 & \SI{37}{\s} & 4 & \SI{4}{\s}    & \SI{134}{\MA\B}  & \SI{51}{\s}  \NN
-    SR(3, 2, 2, 4) & 16 & \SI{39}{\s} & 8 & \SI{6}{\s}    & \SI{33}{\MA\B}   & \SI{21}{\s}  \NN
+    SR(3, 2, 2, 4) & 16 & \SI{8}{\m}   & \SI{6}{\s}  & \SI{33}{\MA\B}  & \SI{35}{\s} \NN
 
-    SR(2, 4, 2, 4) & 32 & \SI{55}{\s} & 4 & \SI{14.5}{\m} & \SI{16.2}{\GA\B} & \SI{4}{\m}   \NN
-    SR(2, 4, 2, 4) & 32 & \SI{55}{\s} & 8 & \SI{4.5}{\m}  & \SI{1.7}{\GA\B}  & \SI{12}{\m}  \NN
+    SR(2, 4, 2, 4) & 32 & \SI{2.5}{\m} & \SI{43}{\s} & \SI{620}{\MA\B} & \SI{9}{\m}  \NN
     
-    SR(2, 2, 4, 4) & 32 & \SI{17}{\s} & 4 & \SI{5}{\m}    & \SI{4.25}{\GA\B} & \SI{2.5}{\m} \NN
-    SR(2, 2, 4, 4) & 32 & \SI{17}{\s} & 8 & \SI{14}{\s}   & \SI{33}{\MA\B}   & \SI{8}{\m}  
-    \LL
-  }
-}
-
-{
-  \catcode`\-=12
-  \ctable[
-  caption = Experiments with reduced polynomial systems and variables guessed
-  according to their frequencies.,
-  label = tab:guess_freq,
-  pos = h,
-  ]{c c c c c c c}{
-    \tnote[a]{Preprocessing Time---the time required to obtain the polynomial system}
-    \tnote[b]{GV---the number of Guessed Variables in the system}
-  }{
-    \FL
-    Cipher & \mc{Key \\ bits} & PT \tmark[a] & GV \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
-    \cmidrule(rl){5-6} \cmidrule(rl){7-7}
-           &                 &              &              & Time & Mem.   & Time
-    \ML
-    SR(2, 2, 4, 4) & 32 & \SI{41}{\s} & 4 & \SI{3}{\s}  & \SI{100}{\MA\B} & \SI{2}{\m} \NN
-    SR(2, 2, 4, 4) & 32 & \SI{44}{\s} & 8 & \SI{11}{\s} & \SI{33}{\MA\B}  & \SI{6}{\m}  
+    SR(2, 2, 4, 4) & 32 & \SI{31}{\s}  & \SI{14}{\s} & \SI{72}{\MA\B}  & \SI{5.5}{\m}  
     \LL
   }
 }

@@ -7,6 +7,7 @@
 
 \documentclass[thesis=M,english]{FITthesis}[2019/12/23]
 
+\usepackage{sagetex}
 \usepackage{dirtree}
 \usepackage{enumitem}
 \usepackage{relsize}
@@ -59,6 +60,11 @@
 \usepackage{amsthm}
 \usepackage{amssymb}
 \numberwithin{equation}{section}
+\newcommand{\Fx}{\mathbb{F} \! \left[ x_1, \ldots, x_n \right]}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\s}[2][n]{#2_1, \ldots, #2_{#1}}
+\newcommand{\n}[1]{\! \left( \s{#1} \right)}
+\newcommand{\sn}[1]{\left(#1_1, \ldots, #1_n \right)}
 
 \newtheorem{thm}[subsection]{Theorem}
 \newtheorem{pr}[subsection]{Proposition}
@@ -128,20 +134,25 @@
 
 \supervisor{Mgr. Martin Jureček}
 
-\acknowledgements{THANKS (remove entirely in case you do not with to thank
-  anyone)}
+\acknowledgements{I~thank my supervisor for introducing me to the
+realm of algebraic cryptanalysis and my parents for their generosity.}
 
-\abstractEN{Summarize the contents and contribution of your work in a few
-  sentences in English language.}
+\abstractEN{This work proposes and demonstrates new advances in algebraic
+  cryptanalysis of small scale derivatives of the Advanced Encryption Standard
+  (AES). We model the AES as a system of polynomial equations over GF(2) so that
+  it involves only the variables of the initial key, and we subsequently attempt
+  to solve such a system. We show, for example, that one of the attacks can
+  recover the secret key for one round of the AES-128 under one minute on a
+  current CPU. This attack requires only two known plaintexts and their
+  corresponding ciphertexts.}
 
-\abstractCS{V n{\v e}kolika v{\v e}t{\' a}ch shr{\v n}te obsah a p{\v r}{\'
-    i}nos t{\' e}to pr{\' a}ce v {\v c}esk{\' e}m jazyce.}
+\abstractCS{TBA}
 
 \placeForDeclarationOfAuthenticity{Prague}
 
-\keywordsCS{Replace with comma-separated list of keywords in Czech.}
+\keywordsCS{AES a její zmenšené verze, algebraická kryptanalýza}
 
-\keywordsEN{Replace with comma-separated list of keywords in English.}
+\keywordsEN{small scale AES, algebraic cryptanalysis}
 
 % select as appropriate, according to the desired license (integer 1-6)
 \declarationOfAuthenticityOption{1}
@@ -163,8 +174,6 @@
 \include{chapters/experiments/experiments}
 
 \setsecnumdepth{part}
-
-\include{chapters/conclusion}
 
 \bibliographystyle{iso690}
 \bibliography{ref}
@@ -188,19 +197,19 @@
 \end{description}
 
 
-\chapter{Contents of enclosed CD}
+% \chapter{Contents of enclosed CD}
 
-\begin{figure}
-	\dirtree{%
-		.1 readme.txt\DTcomment{the file with CD contents description}.
-		.1 exe\DTcomment{the directory with executables}.
-		.1 src\DTcomment{the directory of source codes}.
-		.2 wbdcm\DTcomment{implementation sources}.
-		.2 thesis\DTcomment{the directory of \LaTeX{} source codes of the thesis}.
-		.1 text\DTcomment{the thesis text directory}.
-		.2 thesis.pdf\DTcomment{the thesis text in PDF format}.
-		.2 thesis.ps\DTcomment{the thesis text in PS format}.
-	}
-\end{figure}
+% \begin{figure}
+% 	\dirtree{%
+% 		.1 readme.txt\DTcomment{the file with CD contents description}.
+% 		.1 exe\DTcomment{the directory with executables}.
+% 		.1 src\DTcomment{the directory of source codes}.
+% 		.2 wbdcm\DTcomment{implementation sources}.
+% 		.2 thesis\DTcomment{the directory of \LaTeX{} source codes of the thesis}.
+% 		.1 text\DTcomment{the thesis text directory}.
+% 		.2 thesis.pdf\DTcomment{the thesis text in PDF format}.
+% 		.2 thesis.ps\DTcomment{the thesis text in PS format}.
+% 	}
+% \end{figure}
 
 \end{document}

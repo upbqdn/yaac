@@ -1,7 +1,9 @@
-\section{Multivariate Polynomials}
+\section{Polynomials and Varietes}
 
-% Polynomials are the moving spirit behind Gröbner bases.
-Intro
+Polynomials are the moving spirit behind algebra. In the next chapter, we will
+describe a way how to obtain the model the AES as a system of multivariate
+polynomials. On the other hand, the design of the AES itself is based on
+univariate polynomials.
 
 \begin{df}
   Let $\alpha = \left( \alpha_1, \ldots, \alpha_n \right)$ be an $n$-tuple of
@@ -256,3 +258,28 @@ cipher as system of polynomial equations and then we will transform this system
 into a new one which will be solvable in linear time. We will show that a
 Gröbner basis is the new system and that the transformation will be the most
 demanding part of the computation as regards both time and memory.
+
+\begin{df}
+  Let $V \subseteq \F^n$ be an affine variety. We define
+  \[
+    I(V) = \{ f \in \Fx \mid f\n{a} = 0 \text{ for all } \sn{a} \in V \}.
+  \]
+\end{df}
+
+\begin{pr}
+  \label{pr:VIdeal}
+  If $V \subseteq \F^n$ is an affine variety, then $I(V) \subseteq \Fx$ is an
+  ideal. We call $I(V)$ the \textbf{ideal of} $V$.
+\end{pr}
+
+\begin{p}
+  We have $0 \in I(V)$ since the zero polynomial vanishes on all points in
+  $\F^n$. Now let $f, g \in I(V), h \in \Fx$ and let $\sn{a}$ be an arbitrary
+  point in $V$. We get $f\n{a} + g\n{a} = 0 + 0 = 0$ and $h\n{a} f\n{a} =
+  h\n{a} \cdot 0 = 0$, which shows that $I(V)$ is an ideal.
+\end{p}
+
+We will use Proposition \ref{pr:VIdeal} in order to combine and subsequently
+reduce our polynomial systems during the experiments. As we will see, this will
+allow us to compute the solutions of larger systems, which we would be not able
+to obtain otherwise.

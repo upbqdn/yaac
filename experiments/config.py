@@ -38,7 +38,7 @@ def timed(f):
 
 def time_log(self):
     return {
-        i: f'{td(seconds=td(seconds=v) // td(seconds=1))}'
+        i: td(seconds=td(seconds=v) // td(seconds=1))
         for i, v in self.t_log.items()
     }
 

@@ -20,6 +20,10 @@ def adjust_mem(mem):
 
 
 def print_time(t, k):
+    if k == 'guess_keys' and 'frequency' in t:
+        print(f'{FC}Time of "{k}": {t[k] - t["frequency"]}{FR}', sep='\n')
+        return
+
     try:
         print(f'{FC}Time of "{k}": {t[k]}{FR}', sep='\n')
     except KeyError:

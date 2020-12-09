@@ -42,7 +42,7 @@ difference described in the following paragraph:
 As shown in Algorithm \ref{alg:aes}, the last round differs from the previous
 ones inasmuch as the \verb=MixColumns= operation is omitted in it. This omission
 is due to the design of the inverse AES. The new SR($n, r, c, e$) cipher keeps
-the \verb=MixColumns= operation in the last round. In section \ref{sec:mixcols},
+the \verb=MixColumns= operation in the last round. In section \ref{sec:aes},
 we saw that this operation is a linear transformation, so the overall complexity
 of the cryptanalysis of both ciphers remains the same, since a solution of a
 system of polynomial equations for one cipher would provide a solution for the
@@ -171,7 +171,8 @@ starting the encryption and generating the subsequent sub-keys, just as in the
 \mbox{AES-128}.
 
 \begin{figure}[h]
-  \centering \includegraphics[width=.5\textwidth]{1_2_keyschedule}
+  \centering
+  \includegraphics[width=.5\textwidth]{1_2_keyschedule}
   \cprotect\caption{A~schematic depiction of the scaled-down key schedule
     \cite{cid05}.}
   \label{fig:1_2_keyschedule}

@@ -1,3 +1,5 @@
+*.sagetex.*
+*sage-plots-for-*
 *.org
 *.lot
 *.cpt

@@ -15,6 +15,7 @@ Intro.
     $x^{\text{multideg}\left( f \right)}$.
   \item The \textbf{leading term} of $f$ is LT($f$) = LC($f$) $\cdot$ LM($f$).
   \end{enumerate}
+  Furthermore, $M(f)$ will denote the set of all monomials in $f$.
 \end{df}
 
 \begin{e}
@@ -108,3 +109,28 @@ Intro.
 
 \subsection*{Multivariate Division}
 \label{subsec:mdiv}
+
+\begin{algorithm}
+  \caption{Multivariate polynomial division}\label{alg:muldiv}
+
+  \begin{tabular}{ l l}
+    \textbf{Input:}  & polynomials $\bm{g, f}$, \\
+    \textbf{Output:} & polynomials $\bm{q, r}$ \\
+  \end{tabular}
+  \\
+  \begin{algorithmic}[1]
+    \Function{univariate\_division}{$g, f$}
+    \State $q \gets 0$
+    \State $r \gets f$
+
+    \State
+    \While{$r \neq 0$ \& LT($g$) divides LT($r$)}
+    \State $q \gets q~+$ LT($r$) / LT($g$)
+    \State $r \gets r~-$ (LT($r$) / LT(g)) $\cdot~g$
+    \EndWhile
+
+    \State
+    \State \Return $q, r$
+    \EndFunction
+  \end{algorithmic}
+\end{algorithm}

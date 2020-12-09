@@ -53,7 +53,7 @@ anymore. For this reason, we will assume that no 0-inversions have occurred for
 the given plaintext/key combination when we start generating the equations.
 
 We may regard both $b = \sum_{i = 0}^{3} b_i x^i$ and $c = \sum_{i = 0}^{3} c_i x^i$ as
-polynomials over GF($2^4$). Considering Remark \ref{re:mul}, the product $bc$
+polynomials over GF(2). Considering Remark \ref{re:mul}, the product $bc$
 modulo the polynomial $m(x) = x^4 + x + 1$ is $r(x) = r_3 x^3 + r_2 x^2 + r_1 x + r_0$
 where
 \begin{equation}
@@ -384,3 +384,16 @@ then described by 40 equations.
 \subsection*{Equations without auxiliary variables}
 \label{subsec:key_eqs}
 
+
+
+\begin{equation}
+  \label{eq:gb}
+  \begin{aligned}
+    c0         &\oplus b_2 b_1 b_0 \oplus b_3 b_2 b_1 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3, \\
+    c1         &\oplus b_3 b_1 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_1 \oplus b_3, \\
+    c2         &\oplus b_3 b_2 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_3 b_0 \oplus b_2 \oplus b_3, \\
+    c3         &\oplus b_3 b_2 b_1 \oplus b_3 b_0 \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_1 \oplus b_2 \oplus b_3, \\
+    b_3 b_2 b_1 b_0 &\oplus b_2 b_1 b_0 \oplus b_3 b_1 b_0 \oplus b_3 b_2 b_0 \oplus b_3 b_2 b_1 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_0 \oplus b_3 b_1 \\
+               &\oplus b_3 b_2 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3 \oplus 1
+  \end{aligned}
+\end{equation}
