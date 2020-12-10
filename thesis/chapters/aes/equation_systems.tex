@@ -384,16 +384,45 @@ then described by 40 equations.
 \subsection*{Equations without auxiliary variables}
 \label{subsec:key_eqs}
 
+We can also derive equations that contain only the variables of the initial key.
+In order to obtain such a system, we can eliminate the auxiliary variables by a
+gradual substitution of the initial key variables since we know that the cipher
+starts by adding the initial key to the known plaintext. It is straightforward
+to perform this substitution for the linear equations. For the non-linear
+equations, which model the s-box, we can leverage Gröbner bases. Consider the
+four polynomials $r_0, \ldots, r_3$ from \ref{eq:r} as polynomials over $\F \!
+\left[ c_0, \ldots, c_3, b_0, \ldots, b_3 \right]$. We see that it is not
+straightforward to express the output bits $c_i$ in terms of the input bits
+$b_i$ by ordinary manipulation techniques. If we impose, for example, a block
+order $\succeq_{grlex, grlex}$ on $\F \! \left[ c_0, \ldots, c_3, b_0, \ldots,
+  b_3 \right]$ with $\succeq_{grlex}$ on both $\F \! \left[ c_0, \ldots, c_3
+\right]$ and $\F \! \left[ b_0, \ldots, b_3 \right]$, and compute the reduced
+Gröbner basis, we get the following polynomial system.
 
+\begin{align*}
+  f_1 &= c0 \oplus b_2 b_1 b_0 \oplus b_3 b_2 b_1 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3, \\
+  f_2 &= c1 \oplus b_3 b_1 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_1 \oplus b_3, \\
+  f_3 &= c2 \oplus b_3 b_2 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_3 b_0 \oplus b_2 \oplus b_3, \\
+  f_4 &= c3 \oplus b_3 b_2 b_1 \oplus b_3 b_0 \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_1 \oplus b_2 \oplus b_3, \\
+  f_5 &= b_3 b_2 b_1 b_0 \oplus b_2 b_1 b_0 \oplus b_3 b_1 b_0 \oplus b_3 b_2 b_0 \oplus b_3 b_2 b_1 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_0 \\
+     & \quad \quad \quad \quad \quad\! \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3 \oplus 1
+\end{align*}
 
-\begin{equation}
-  \label{eq:gb}
-  \begin{aligned}
-    c0         &\oplus b_2 b_1 b_0 \oplus b_3 b_2 b_1 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3, \\
-    c1         &\oplus b_3 b_1 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_1 \oplus b_3, \\
-    c2         &\oplus b_3 b_2 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_3 b_0 \oplus b_2 \oplus b_3, \\
-    c3         &\oplus b_3 b_2 b_1 \oplus b_3 b_0 \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_1 \oplus b_2 \oplus b_3, \\
-    b_3 b_2 b_1 b_0 &\oplus b_2 b_1 b_0 \oplus b_3 b_1 b_0 \oplus b_3 b_2 b_0 \oplus b_3 b_2 b_1 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_0 \oplus b_3 b_1 \\
-               &\oplus b_3 b_2 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3 \oplus 1
-  \end{aligned}
-\end{equation}
+We see that the last polynomial $f_5$ involves only the variables $b_i$. Notice
+that this polynomial is not satisfied only if all $b_i = 0$ and it holds
+whenever we have at least one $b_i = 1$. Recall that we do not consider
+0-inversions. This polynomial is therefore always satisfied and we can omit it
+from the system. We also see that in the remaining polynomials, the output
+variables $c_0, \ldots, c_3$ are expressed solely by the input variables $b_i$.
+This allows us to perform the gradual substitution of the unknown variables of
+the initial key $\mathbf{k_0}$ throughout the whole polynomial system. Note that we
+obtain $\abs{\mathbf{k_0}} = 16$ polynomials after we finish the substitution.
+
+Another way of obtaining polynomials without auxiliary variables is to regard
+the cipher as a set of boolean functions of $\mathbf{k_0}$, one function per one
+bit of $\mathbf{k_0}$. We can then convert such functions into an Algebraic
+Normal Form (ANF) in order to obtain the polynomials. Such a conversion can be
+found in \cite{anf}. However, the complexity of this approach requires at least
+$\abs{\mathbf{k_0}} 2^{\abs{\mathbf{k_0}}}$ encryptions even if we consider only
+one round of the cipher. For this reason, we will not examine this method any
+further.
