@@ -415,21 +415,21 @@ whenever we have at least one $b_i = 1$. Recall that we do not consider
 from the system. We also see that in the remaining polynomials, the output
 variables $c_0, \ldots, c_3$ are expressed solely by the input variables $b_i$.
 This allows us to perform the gradual substitution of the unknown variables of
-the initial key $\mathbf{k_0}$ throughout the whole polynomial system. Note that
-we obtain $\abs{\mathbf{k_0}} = 16$ polynomials after we finish the
+the initial key $\mathbf{k_0}$ throughout the whole polynomial system. Notice
+that we obtain $\abs{\mathbf{k_0}} = 16$ polynomials after we finish the
 substitution. We note that the size of the polynomials is close to
-$2^{\abs{\mathbf{k_0}}}$ at full diffusion of the cipher. The diffusion grows
-rapidly with each round. For example, as our experiments will reveal, the cipher
-SR($n$, 2, 2, 4) reaches its full diffusion at round $n = 3$. This way of
+$2^{\abs{\mathbf{k_0}} - 1}$ at full diffusion of the cipher. The diffusion
+grows rapidly with each round. For example, as our experiments will reveal, the
+cipher SR($n$, 2, 2, 4) reaches its full diffusion at round $n = 3$. This way of
 generating the polynomials is therefore suitable only for low values of $n$.
 A~different method for obtaining polynomials without auxiliary variables is
 described in \cite{bulygin}.
 
 Yet another way of obtaining polynomials involving only the variables of the
 initial key $\mathbf{k_0}$ is to regard the cipher as a set of boolean functions
-of $\mathbf{k_0}$, one function per one bit of $\mathbf{k_0}$. We can then
-convert such functions into an Algebraic Normal Form (ANF) in order to obtain
-the polynomials. Such a conversion can be found in \cite{anf}. However, the
+of $\mathbf{k_0}$, one function per one bit of $\mathbf{k_0}$. We can then convert
+such functions into an Algebraic Normal Form (ANF) in order to obtain the
+polynomials. Such a conversion can be found in \cite{anf}. However, the
 complexity of this approach requires at least $\abs{\mathbf{k_0}}
 2^{\abs{\mathbf{k_0}}}$ encryptions even if we consider only one round of the
 cipher. For this reason, we will not examine this method any further.
