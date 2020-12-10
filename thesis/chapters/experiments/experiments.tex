@@ -101,7 +101,7 @@ solver could quickly compute the solution for all ten round of SR($n, 2, 2, 4$).
 
 Table \ref{tab:key} contains the results of experiments with systems that
 contain only the variables of the key. The auxiliary variables are eliminated by
-gradual substitution of the initial key variables through the system, starting
+a gradual substitution of the initial key variables through the system, starting
 by adding the known plaintext bits and ending by adding the known ciphertext
 bits. The time required for this substitution is stated in the column named PT.
 This system always contains $k$ polynomials in $k$ variables where $k$ is the
@@ -323,7 +323,7 @@ initial key, we get a different system for each PC pair.
 The table above shows that the hardest systems to solve were the ones with high
 AMP. Let us see if we can reduce this value. 
 \begin{df}
-  Let $f, g \in \Fx$ be two polynomials. We define their similarity $\sigma(f,
+  Let $f, g \in \Fx{x}$ be two polynomials. We define their similarity $\sigma(f,
   g)$ as $\sigma(f, g) = \left| M(f) \cap M(g) \right|$, where $M(h)$ is the set
   of monomials in $h$.
 \end{df}

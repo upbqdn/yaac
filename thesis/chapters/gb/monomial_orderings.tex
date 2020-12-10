@@ -300,3 +300,19 @@ such a name, so we will follow it.
     \alpha + \gamma \right) = \left( \beta + \gamma \right)$. This shows that $x^{\alpha+\gamma} \succeq_{grlex}
   x^{\beta+\gamma}$ and completes the proof.
 \end{p}
+
+\begin{df}[Block Order]
+  \sloppy Let $x^\alpha, x^\mathrm{A} \in \mathcal{M}\n{x}$ and $y^\beta,
+  y^\mathrm{B} \in \mathcal{M}\!\left( y_1, \ldots, y_m \right)$ be monomials,
+  $\succeq_1$ a monomial order on $\Fx{x}$ and $\succeq_2$ a monomial order on
+  $\Fx[m]{y}$. We say $x^\alpha y^\beta \succeq_{1,2} x^\mathrm{A}
+  y^\mathrm{B}$ on $\F \! \left[ \s{x}, \s[m]{y} \right]$ if $x^\alpha \succeq_1
+  x^\mathrm{A}$, or $x^\alpha = x^\mathrm{A}$ and $y^\beta \succeq_2 y^\mathrm{B}$.
+\end{df}
+
+Considering a block order from the definition above, note that $x^\alpha
+\succeq_{1,2} x^\mathrm{A}$ implies $x^\alpha y^\beta \succeq_{1,2}
+x^\mathrm{A} y^\mathrm{B}$. In combination with Gröbner bases, this observation
+will allow us to eliminate the variables $x_i$ from a system of polynomials. We
+will leverage this in order to express the output bits of an s-box only in terms
+of the input bits.
