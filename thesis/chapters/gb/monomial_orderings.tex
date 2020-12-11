@@ -60,15 +60,15 @@ strict part of the relation $\ge$. We will also denote our orders on monomials b
 $\succeq$, the inverse will be $\preceq$ and the strict parts will be denoted
 $\succ$ and $\prec$.
 
-We will denote by $\mathcal{M}\!\left( x_1, \ldots, x_n \right)$, or simply
-$\mathcal{M}$, the set of all monomials in the indeterminates $x_1, \ldots, x_n$. It
-turns out that $\mathcal{M}$ forms an Abelian monoid under natural
-multiplication where we add corresponding exponents of the indeterminates. The
-multiplicative identity is the monomial 1. Note that we can associate any
-monomial $x^\alpha \in \mathcal{M}\!\left( x_1, \ldots, x_n \right)$ with its $n$-tuple of
-exponents $\alpha = \left(\alpha_1, \ldots, \alpha_n\right) \in \mathbb{N}_0^n$ in a one-to-one
-fashion. Thus, we can use the sets $\mathcal{M}$ and $\mathbb{N}_0^n$
-interchangeably.
+We will denote by $\mathcal{M}\!\left( x_1, \ldots, x_n \right)$,
+$\mathcal{M}(\mathbf{x})$ or simply $\mathcal{M}$, the set of all monomials in
+the indeterminates $x_1, \ldots, x_n$. It turns out that $\mathcal{M}$ forms an
+Abelian monoid under natural multiplication where we add corresponding exponents
+of the indeterminates. The multiplicative identity is the monomial 1. Note that
+we can associate any monomial $x^\alpha \in \mathcal{M}\!\left( x_1, \ldots, x_n
+\right)$ with its $n$-tuple of exponents $\alpha = \left(\alpha_1, \ldots,
+  \alpha_n\right) \in \mathbb{N}_0^n$ in a one-to-one fashion. Thus, we can use
+the sets $\mathcal{M}$ and $\mathbb{N}_0^n$ interchangeably.
 
 \begin{lm}
   \label{order_lm}
@@ -304,10 +304,11 @@ such a name, so we will follow it.
 \begin{df}[Block Order]
   \sloppy Let $x^\alpha, x^\mathrm{A} \in \mathcal{M}\n{x}$ and $y^\beta,
   y^\mathrm{B} \in \mathcal{M}\!\left( y_1, \ldots, y_m \right)$ be monomials,
-  $\succeq_1$ a monomial order on $\Fx{x}$ and $\succeq_2$ a monomial order on
-  $\Fx[m]{y}$. We say $x^\alpha y^\beta \succeq_{1,2} x^\mathrm{A}
-  y^\mathrm{B}$ on $\F \! \left[ \s{x}, \s[m]{y} \right]$ if $x^\alpha \succeq_1
-  x^\mathrm{A}$, or $x^\alpha = x^\mathrm{A}$ and $y^\beta \succeq_2 y^\mathrm{B}$.
+  $\succeq_1$ a monomial order on $\mathcal{M}\n{x}$ and $\succeq_2$ a monomial
+  order on $\mathcal{M}\n[m]{y}$. We say $x^\alpha y^\beta \succeq_{1,2} x^\mathrm{A}
+  y^\mathrm{B}$ on $\mathcal{M} \! \left(\s{x}, \s[m]{y} \right)$ if $x^\alpha \succeq_1
+  x^\mathrm{A}$, or $x^\alpha = x^\mathrm{A}$ and $y^\beta \succeq_2
+  y^\mathrm{B}$.
 \end{df}
 
 Considering a block order from the definition above, note that $x^\alpha

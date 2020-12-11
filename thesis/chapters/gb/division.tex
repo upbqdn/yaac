@@ -1,6 +1,6 @@
 \section{Polynomial Division}
 
-Intro.
+TBA
 
 \begin{df}
   Let $f = \sum c_\alpha x^\alpha \ne 0 \in K\!\left[\textbf{x} \right]$ be a
@@ -32,6 +32,8 @@ Intro.
 \subsection*{Univariate Division and Construction of Finite Fields}
 \label{subsec:udiv}
 
+TBA
+
 \begin{thm}[\textbf{Univariate Division}]\label{thm:unidiv}
   Let $g\!\left( x \right) \in K\!\left[ x \right]$ be a univariate polynomial.
   Then every $f\!\left( x \right)$ in $K\!\left[ x \right]$ can be written as
@@ -62,7 +64,7 @@ Intro.
     \State
     \While{$r \neq 0$ \& LT($g$) divides LT($r$)}
     \State $q \gets q~+$ LT($r$) / LT($g$)
-    \State $r \gets r~-$ (LT($r$) / LT(g)) $\cdot~g$
+    \State $r \gets r~-$ (LT($r$) / LT($g$))$g$
     \EndWhile
 
     \State
@@ -108,29 +110,65 @@ Intro.
 \end{p}
 
 \subsection*{Multivariate Division}
-\label{subsec:mdiv}
+\label{subsec:muldiv}
+
+TBA
+
+\begin{thm}[\textbf{Multivariate Division}]\label{thm:muldiv}
+  Let $\succeq$ be a monomial order on $\Mx$ and let $F = \sn[s]{f}$ be an
+  ordered $s$-tuple of polynomials in $\Fg$. Then every $f \in \Fg$ can be
+  written as $f = q_1 f_1 + \ldots + q_s f_s + r$, where $q_i, r \in \Fg$, and
+  either $r = 0$ or $r$ is a linear combination, with coefficients in $\F$, of
+  monomials, none of which is divisible by any of $\mathrm{LT}(f_1), \ldots,
+  \mathrm{LT}(f_s)$. We call $r$ a \textbf{remainder} of $f$ on division by $F$.
+  Furthermore, if $q_i f_i \neq 0$, then $\mathrm{multideg}(f) \ge
+  \mathrm{multideg} \! \left( q_i f_i \right)$.
+\end{thm}
+
+\begin{p}
+  We can use algorithm \ref{alg:muldiv} for finding the polynomials $q_i$ and
+  $r$. The proof of correctness and termination can be found in \cite[p.
+  64]{iva}.
+\end{p}
 
 \begin{algorithm}
   \caption{Multivariate polynomial division}\label{alg:muldiv}
 
   \begin{tabular}{ l l}
-    \textbf{Input:}  & polynomials $\bm{g, f}$, \\
-    \textbf{Output:} & polynomials $\bm{q, r}$ \\
+    \textbf{Input:}  & polynomials $\bm{f_1, \ldots, f_s, f}$, \\
+    \textbf{Output:} & polynomials $\bm{q_1, \ldots, q_s, r}$ \\
   \end{tabular}
   \\
   \begin{algorithmic}[1]
-    \Function{univariate\_division}{$g, f$}
-    \State $q \gets 0$
-    \State $r \gets f$
+    \Function{multivariate\_division}{$\s[s]{f}, f$}
+    \State $q_i \gets 0$
+    \State $r \gets 0$
+    \State $p \gets f$
 
     \State
-    \While{$r \neq 0$ \& LT($g$) divides LT($r$)}
-    \State $q \gets q~+$ LT($r$) / LT($g$)
-    \State $r \gets r~-$ (LT($r$) / LT(g)) $\cdot~g$
+    \While{$p \neq 0$}
+    \State $i \gets 1$
+    \State $\mathit{divisionoccured} \gets \mathit{False}$
+
+    \State
+    \While{$i \le s$ \& $\mathit{divisionoccured} = \mathit{False}$}
+    \If{LT($f_i$) $\mid$ LT($p$)}
+    \State $q_i \gets q_i + \mathrm{LT}(p) / \mathrm{LT}(f_i)$
+    \State $p \gets p - (\mathrm{LT}(p) / \mathrm{LT}(f_i)) f_i$
+    \State $\mathit{divisionoccured} \gets \mathit{True}$ 
+    \Else
+    \State $i \gets i + 1$
+    \EndIf
+    \EndWhile
+    \State
+    \If{$\mathit{divisionoccured} = \mathit{False}$}
+    \State $r \gets r + \mathrm{LT}(p)$
+    \State $p \gets p - \mathit{LT}(p)$
+    \EndIf
     \EndWhile
 
     \State
-    \State \Return $q, r$
+    \State \Return $\s[s]{q}, r$
     \EndFunction
   \end{algorithmic}
 \end{algorithm}

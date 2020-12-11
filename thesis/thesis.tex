@@ -64,9 +64,13 @@
 \numberwithin{equation}{section}
 \newcommand{\Fx}[2][n]{\mathbb{F} \! \left[ #2_1, \ldots, #2_#1 \right]}
 \newcommand{\F}{\mathbb{F}}
+\newcommand{\mb}[1]{\mathbf{#1}}
+\newcommand{\Fg}{\F[\mb{x}]}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\Mx}{\mathcal{M}(\mb{x})}
 \newcommand{\s}[2][n]{#2_1, \ldots, #2_{#1}}
-\newcommand{\n}[2][n]{\! \left( \s[#1]{#2}\right)}
-\newcommand{\sn}[2][n]{\left(#2_1, \ldots, #2_{#1} \right)}
+\newcommand{\sn}[2][n]{\left( \s[#1]{#2} \right)}
+\newcommand{\n}[2][n]{\! \sn[#1]{#2}}
 
 \newtheorem{thm}[subsection]{Theorem}
 \newtheorem{pr}[subsection]{Proposition}
