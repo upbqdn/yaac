@@ -48,10 +48,6 @@
 \usepackage[section]{algorithm}
 \usepackage[noend]{algpseudocode}
 
-% \makeatletter
-% \let\c@algorithm\c@equation
-% \makeatother
-
 \usepackage{graphicx}
 \graphicspath{{figures/}}
 \usepackage{chngcntr}
@@ -64,6 +60,10 @@
 \numberwithin{equation}{section}
 \newcommand{\Fx}[2][n]{\mathbb{F} \! \left[ #2_1, \ldots, #2_#1 \right]}
 \newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prime}{\mathbb{P}}
+\newcommand{\N}{\mathbb{N}}
 \newcommand{\mb}[1]{\mathbf{#1}}
 \newcommand{\Fg}{\F[\mb{x}]}
 \newcommand{\M}{\mathcal{M}}
@@ -72,7 +72,6 @@
 \newcommand{\sn}[2][n]{\left( \s[#1]{#2} \right)}
 \newcommand{\n}[2][n]{\! \sn[#1]{#2}}
 
-\newtheorem{thm}[subsection]{Theorem}
 \newtheorem{pr}[subsection]{Proposition}
 \newtheorem{lm}[subsection]{Lemma}
 
@@ -88,6 +87,7 @@
 
 \theoremstyle{dfstyle}
 \newtheorem{df}[subsection]{Definition}
+\newtheorem{thm}[subsection]{Theorem}
 
 \theoremstyle{definition}
 \newtheorem{e}[subsection]{Example}
@@ -191,7 +191,7 @@ realm of algebraic cryptanalysis and my parents for their generosity.}
 \printglossaries
 \begin{description}
 \item[$\mathbb{N}_0 = $] the set of natural numbers including zero
-\item[$\mathbb{N}_{>0} = $] the set of natural numbers excluding zero
+\item[$\mathbb{N}^+ = $] the set of natural numbers excluding zero
 \item[$\mathbb{Z} = $] the set of integers
 \item[$\mathbb{Q} = $] the set of rational numbers (fractions)
 \item[$\mathbb{R} = $] the set of real numbers

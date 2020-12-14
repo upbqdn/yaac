@@ -109,6 +109,28 @@ TBA
   Euclidean algorithm for univariate polynomials, see e.g. \cite[p. 81]{menezes}.
 \end{p}
 
+\begin{pr}
+  \label{pr:extension_field}
+  Let $f \in \Fg$ be irreducible over the field $\F$. Then there exists an
+  extension of $\F$ with a root of $f$.
+\end{pr}
+
+\begin{p}
+  Consider the finite field $\E = \Fg / \langle f \rangle$. The elements of $\E$
+  are the cosets $[r] = r + \langle f \rangle$ with $r \in \Fg$. For any $a \in
+  \F$, we can obtain a coset $[a]$ determined by the constant polynomial $a$.
+  The mapping $a \mapsto [a]$ gives an isomorphism from $\F$ onto a subfield
+  $\F'$ of $\E$, so that $\F'$ may be identified with $\F$. Particularly, $\E$
+  can be seen as an extension of $\F$. Now, for every $r(x) = a_0 + a_1 x + \cdots
+  + a_m x^m \in \Fg$ we have $[r] = [a_0 + a_1 x + \cdots + a_m x^m] = [a_0] + [a_1][x]
+  + \cdots + [a_m][x]^m = a_0 + a_1 [x] + \cdots + a_m [x]^m$ by the rules for
+  operating with cosets and the identification $[a_i] = a_i$. Hence, we can write
+  every element of $\E$ as a polynomial expression in $[x]$ with coefficients in
+  $\F$. We say that the extension field $\E$ is obtained by \textbf{adjoining}
+  $[x]$ and we denote this field by $\F([x])$. Note that if $f(x) = b_0 + b_1 x +
+  \cdots + b_n x^n$, then $f([x]) = b_0 + b_1[x] + \cdots + b_n[x]^n = [b_0 + b_1 x +
+  \cdots + b_n x^n] = [f] = [0]$, so that [x] is a root of $f$.
+\end{p}
 \subsection*{Multivariate Division}
 \label{subsec:muldiv}
 
