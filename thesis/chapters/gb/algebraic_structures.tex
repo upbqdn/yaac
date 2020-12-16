@@ -1,7 +1,8 @@
-\section{Rings, Ideals and Fields}
+\section{Fields, Polynomial Rings, Ideals and Varietes}
 
 Let us introduce the rudiments of abstract algebra that will allow us to
-progress towards the application of Gröbner bases in algebraic cryptanalysis.
+progress towards the application of Gröbner bases in algebraic cryptanalysis and
+towards the algebraic description of the AES.
 
 \begin{df} Let $A_1, \ldots, A_n$ be sets. Then the \textbf{Cartesian product} $A_1 \times
   \cdots \times A_n$ is the set of all ordered $n$-tuples $\left( a_a, \ldots, a_n
@@ -17,12 +18,12 @@ progress towards the application of Gröbner bases in algebraic cryptanalysis.
   to $A$.
 \end{df}
 
-Group theory is central to abstract algebra. We will use the definition of a
-group to define the structures we will operate with throughout the rest of our
-work --- rings, ideals, and fields. Such an approach should make the definitions
-of these structures shorter and emphasize their relations.
+Let us use the definition of a group in order to define the structures we are
+going to operate with throughout the rest of our work --- rings, ideals, and
+fields. Such an approach should make the definitions of these structures shorter
+and emphasize their relations.
 
-Let us first start with a definition of a simpler structure than a group:
+Let us first start with the definition of a simpler structure than a group:
 
 \begin{df} A \textbf{monoid} is a set $M$ with a binary operation $\left( a, b
   \right) \mapsto a \circ b$ such that the following two axioms hold:
@@ -101,7 +102,9 @@ of the additive inverse.
 Note that an ideal $I$ of a ring $R$ is closed under addition. It is also closed
 under multiplication by any $r \in R$.
 
-\begin{pr} Let $I$ be an ideal of a commutative ring $R$, then:
+\begin{pr}
+  \label{pr:ideal_properties}
+  Let $I$ be an ideal of a commutative ring $R$, then:
   \begin{enumerate}[label=\normalfont{(\roman*)}]
   \item $a \cdot 0 = 0 \cdot a = 0$ for all $a \in R$.
   \item $0 \in I$, and

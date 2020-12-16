@@ -39,6 +39,10 @@
 
 \LoadClass[a4paper,twoside]{memoir}[2016/05/16]
 
+% \RequirePackage{titling}
+% \RequirePackage{titlesec}
+% \RequirePackage{geometry}
+% \RequirePackage{changepage}
 
 \RequirePackage{babel}[2017/05/19]
 
@@ -475,32 +479,30 @@ sp\^ osobom, ktor\'y nezni\v zuje hodnotu Diela (vr\'atane komer\v cn\'eho vyu\v
 }
 
 \DeclareRobustCommand{\abstractpage}{
-	\chapter*{Abstrakt}
-	\if@abstractcsdefined
-		\theabstractcs
-	\else
-		\ClassError{FITthesis}{Abstract in Czech unspecified}{Specify abstract in Czech language using the \abstractCS command.}
-	\fi
+   \if@abstractendefined
+   \chapter*{Abstract}\theabstracten
+   \else
+   \ClassError{FITthesis}{Abstract in English unspecified}{Specify abstract in English using the \abstractEN command.}
+   \fi
 
-	\if@keywordscsdefined
-		\paragraph*{Kl{\' i}{\v c}ov{\' a} slova} \thekeywordscs{}
-	\else
-		\ClassError{FITthesis}{Czech keywords unspecified}{Specify the keywords in Czech of your thesis using \keywordsCS command.}
-	\fi
+   \if@keywordsendefined
+   \paragraph*{Keywords} \thekeywordsen{}
+   \else
+   \ClassError{FITthesis}{English keywords unspecified}{Specify the keywords in English of your thesis using \keywordsEN command.}
+   \fi
 
-	\vfil
+   \chapter*{Abstrakt}
+   \if@abstractcsdefined
+   \theabstractcs
+   \else
+   \ClassError{FITthesis}{Abstract in Czech unspecified}{Specify abstract in Czech language using the \abstractCS command.}
+   \fi
 
-	\if@abstractendefined
-		\chapterstyletitle{Abstract}\theabstracten
-	\else
-		\ClassError{FITthesis}{Abstract in English unspecified}{Specify abstract in English using the \abstractEN command.}
-	\fi
-
-	\if@keywordsendefined
-		\paragraph*{Keywords} \thekeywordsen{}
-	\else
-		\ClassError{FITthesis}{English keywords unspecified}{Specify the keywords in English of your thesis using \keywordsEN command.}
-	\fi
+   \if@keywordscsdefined
+   \paragraph*{Kl{\' i}{\v c}ov{\' a} slova} \thekeywordscs{}
+   \else
+   \ClassError{FITthesis}{Czech keywords unspecified}{Specify the keywords in Czech of your thesis using \keywordsCS command.}
+   \fi
 }
 
 \AfterEndPreamble{

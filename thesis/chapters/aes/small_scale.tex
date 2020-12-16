@@ -6,14 +6,14 @@ how long it would take to attack the full \mbox{AES-128} by brute force. The
 actual time complexity of guessing a key with 128 bits can be illustrated by a
 brief thought experiment.
 
-Suppose we are in possession of a computer cluster with ten billion of nodes,
-each of which runs at \SI{3.3}{\giga\hertz}. Also suppose that one use of the
+Suppose we are in possession of a computer cluster with ten billion nodes, each
+of which runs at \SI{3.3}{\giga\hertz}. Also suppose that one use of the
 \mbox{AES-128} takes only one clock cycle on each node. Say that one year has
 around $3 \cdot 10^7$ seconds. Our little cluster will then go through $3 \cdot
-10^7 \cdot 3.3 \cdot 10^9 \cdot 10^{10} \approx 10^{27} \approx 2^{90}$ keys in one
-year. This means that in the worst case, the total time required to guess the
-correct key will be around $2^{38}$ years, which is about 250 billion; while the
-age of the universe is currently estimated to be around 13.8 billion years.
+10^7 \cdot 3.3 \cdot 10^9 \cdot 10^{10} \approx 10^{27} \approx 2^{90}$ keys in
+one year. This means that in the worst case, the total time required to guess
+the correct key will be around $2^{38}$ years, which is about 250 billion; while
+the age of the universe is currently estimated to be around 13.8 billion years.
 
 Now suppose that the average consumption of each node is only \SI{1}{\watt} and
 that \SI{1}{\kWh} of energy costs only \SI{0.01}{\eur} (the average price of

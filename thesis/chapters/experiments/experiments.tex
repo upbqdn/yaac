@@ -22,8 +22,10 @@ only, so in order to keep the comparison even, we explicitly restricted
 CryptoMiniSat to one core only as well. 
 
 As stated in Definition \ref{df:basis}, we may regard a system of polynomials as
-a basis of an ideal $I$. We can then compute the Gröbner basis of $I$, from
-which we can easily obtain the solution. As discussed and shown in Section
+a basis of an ideal $I$. We can then compute the reduced Gröbner basis of $I$
+under the lexicographic order, and by applying the Elimination Theorem, we can
+easily obtain the solution. We have demonstrated the use of this theorem in
+examples \ref{e:gr1} and \ref{e:gr2}, and as we have discussed in Section
 \ref{sec:eqs}, the solution represents the secret key.
 
 Table \ref{tab:aux} shows the results of experiments with systems containing

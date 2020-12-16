@@ -130,7 +130,7 @@
 
 \department{Department of Theoretical Computer Science}
 
-\title{Gröbner Bases and their Applications to Cryptanalysis}
+\title{Algebraic Cryptanalysis of Small Scale Variants of the AES}
 
 \authorGN{Marek} %author's given name/names
 
@@ -147,23 +147,30 @@ realm of algebraic cryptanalysis and my parents for their generosity.}
 
 \abstractEN{This work proposes and demonstrates new advances in algebraic
   cryptanalysis of small scale derivatives of the Advanced Encryption Standard
-  (AES). We model the AES as a system of polynomial equations over GF(2) so that
-  it involves only the variables of the initial key, and we subsequently attempt
-  to solve such a system. We show, for example, that one of the attacks can
-  recover the secret key for one round of the AES-128 under one minute on a
-  current CPU. This attack requires only two known plaintexts and their
-  corresponding ciphertexts.}
+  (AES). We model the AES as a system of polynomial equations over GF(2), which
+  involves only the variables of the initial key, and we subsequently attempt to
+  solve such a system. We show, for example, that one of the attacks can recover
+  the secret key for one round of the AES-128 under one minute on a contemporary
+  CPU. This attack requires only two known plaintexts and their corresponding
+  ciphertexts.}
 
-\abstractCS{TBA}
+\abstractCS{Tato práce navrhuje a demonstruje nové postupy v algebraické
+  kryptanalýze zmenšených verzí šifry s~názvem Advanced Encryption Standard
+  (AES). Tuto šifru modelujeme jako systém polynomiálních rovnic nad GF(2),
+  který zahrnuje pouze proměnné počátečního klíče, a následně se pokoušíme
+  takový systém vyřešit. Ukážeme například, že jeden z útoků může na současném
+  CPU obnovit tajný klíč pro jedno kolo AES-128 za méně než jednu minutu. Tento
+  útok vyžaduje pouze dva známé otevřené texty a jejich odpovídající šifrové
+  texty.}
 
 \placeForDeclarationOfAuthenticity{Prague}
 
-\keywordsCS{AES a její zmenšené verze, algebraická kryptanalýza}
+\keywordsCS{AES a její zmenšené verze, algebraická kryptanalýza, Gröbnerovy báze}
 
-\keywordsEN{small scale AES, algebraic cryptanalysis}
+\keywordsEN{small scale variants of the AES, algebraic cryptanalysis, Gröbner bases}
 
 % select as appropriate, according to the desired license (integer 1-6)
-\declarationOfAuthenticityOption{1}
+\declarationOfAuthenticityOption{2}
 
 % \website{https://gitlab.com/marek.onl/masters-thesis} %optional thesis URL
 
@@ -199,6 +206,12 @@ realm of algebraic cryptanalysis and my parents for their generosity.}
 \item[$\mathbb{R} = $] the set of real numbers
 \item[$\mathbb{C} = $] the set of complex numbers
 \item[$\square$] indicates the end of a proof
+
+\item[AES] Advanced Encryption Standard
+\item[ANF] Algebraic Normal Form
+\item[CNF] Conjunctive Normal Form
+\item[SAT] SATISFIABILITY (Boolean satisfiability problem)
+
 \item[e.g.] (Latin \textit{exempli gratia}) for example
 \item[i.e.] (Latin \textit{id est}) that is
 \item[et al.] (Latin \textit{et alii}) and others
