@@ -82,18 +82,15 @@ a specific byte in the state can be denoted $s_{r,c}$.
     \State $\mathit{state} \gets \mathit{plaintext}$
     \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$, $\mathit{expKey}[0 : 3]$)
 
-    \State
     \For{$\mathit{round} \gets 1$ to 9}
     \State $\mathit{state} \gets$ MixColumns(ShiftRows(SubBytes($\mathit{state}$)))
     \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$,
     $\mathit{expKey}[4 \cdot \mathit{round} : 4 \cdot (\mathit{round} + 1) - 1]$)
     \EndFor
 
-    \State
     \State $\mathit{state} \gets$ ShiftRows(SubBytes($\mathit{state}$))
     \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$, $\mathit{expKey}[40 : 43]$)
 
-    \State
     \State \Return $state$
     \EndFunction
   \end{algorithmic}

@@ -1,4 +1,143 @@
 \section{Algorithms for Computing Gröbner Bases}
 \label{sec:algs}
 
-TBA
+This section introduces an educational version of the F4 algorithm for computing
+Gröbner bases. Such a version is described in \cite[Chapter 10, \S3]{iva} which
+we will follow. The algorithm was introduced in \cite{f4} by Jean-Charles
+Faugère in 1999. It was tailored for the degree reverse lexicographic order. The
+author recommends computing a Gröbner basis via F4 using this order and then
+convert it to the lexicographic order by another algorithm, for example the FGLM
+algorithm \cite{fglm}, in order to apply the elimination theorem afterwards. We
+will also state the Buchberger's~criterion which is one of the main claims about
+Gröbner bases.
+
+\begin{df}
+  Let $f, g \neq 0 \in \Fg$ be polynomials. If $\mathrm{multideg}(f) = \alpha$
+  and $\mathrm{multideg}(g) = \beta$, then let $\gamma = \sn{\gamma}$, where
+  $\gamma_i = \mathrm{max}(\alpha_i, \beta_i)$ for each $i$. We call $x^\gamma$ the
+  \textbf{least common multiple} of $\mathrm{LM}(f)$ and $\mathrm{LM}(g)$, and
+  we write $x^\gamma = \mathrm{lcm}(\mathrm{LM}(f), \mathrm{LM}(g))$. The
+  \textbf{S-polynomial} of $f$ and $g$ is the combination
+  \[
+    S(f, g) = \frac{x^\gamma}{\mathrm{LT}(f)} \cdot f -
+    \frac{x^\gamma}{\mathrm{LT}(g)} \cdot g.
+  \]
+\end{df}
+
+\begin{e}
+  Let $f = x^2y^3 + x$ and $g = 2xy^5 + y$ be polynomials in $\R[x,y]$ under
+  $\succeq_{grlex}$. The least common multiple is $x^2y^5$ and
+  \begin{align*}
+    S(f, g) &= \frac{x^2y^5}{x^2y^3} \left( x^2y^3 + x \right) - \frac{x^2y^5}{2xy^5}
+    \left( 2xy^5 + y \right) \\
+            &= x^2y^5 + xy^2 - x^2y^5 - \frac{1}{2} xy \\
+            &= xy^2 - \frac{1}{2} xy.
+  \end{align*}
+  Observe that the S-polynomial is designed so that the leading terms of $f$ and
+  $g$ cancel each other out. If both $f$ and $g$ consisted only of the leading
+  terms, $S(f, g)$ would be 0.
+\end{e}
+
+\begin{thm}[Buchberger's Criterion]
+  A basis $G = \set*{\s[m]{g}}$ of an ideal $I$ is a Gröbner basis if and only
+  if $\overline{S(g_i, g_j)}^G = 0$ for all $i \neq j$.
+\end{thm}
+
+\begin{p}
+  See \cite[p. 86]{iva}.
+\end{p}
+
+The theorem above, introduced by Bruno Buchberger in \cite{bb}, is one of the
+key results about Gröbner bases. It allows us to test whether a given basis is a
+Gröbner basis in polynomial time. It also naturally leads to an algorithm,
+called the Buchberger's~algorithm, which constructs a Gröbner basis for an ideal
+by adding nonzero remainders $\overline{S(g_i, g_j)}^G$ to $G$ until the
+Buchberger's~criterion eventually holds.
+
+\begin{df} \sloppy Let $\succeq$ be a monomial order on $\M(\mb{x})$ and let $G
+  = \set*{\s[m]{g}} \subseteq \Fg$ be a set of polynomials. For any $f \in \Fg$,
+  we say that $f$ \textbf{reduces to zero modulo} $G$, and write $f \to_G 0$, if
+  $f$ has a \textbf{standard representation}
+  \[
+    f = \sum_{i=1}^{m} h_ig_i, \  h_i \in \Fg,
+  \]
+  which means that whenever $h_ig_i \neq 0$, we have $\LM{f} \succeq \LM{h_ig_i}$.
+\end{df}
+
+We note that $\overline{f}^G = 0$ implies $f \to_G 0$, but the converse does not hold.
+
+\begin{pr}
+  \label{pr:gb_crit}
+  A basis $G = \set*{\s[m]{g}}$ of an ideal $I$ is a Gröbner basis if and only
+  if $S(g_i, g_j) \to_G 0$ for all $i \neq j$.
+\end{pr}
+
+\begin{p}
+  This is a more general version of the Buchberger's criterion. The proof can be
+  found in \cite[p. 105]{iva}.
+\end{p}
+
+\begin{algorithm}
+  \caption{F4 Algorithm}\label{alg:f4}
+
+  \begin{tabular}{l l}
+    \textbf{Input:}  & a tuple of polynomials $\bm{ F = \left( f_1, \ldots, f_m \right)}$, \\
+    \textbf{Output:} & a Gröbner basis \textbf{G} of $\bm{I = \langle f_1, \ldots, f_m \rangle}$ \\
+  \end{tabular}
+  \\
+  \begin{algorithmic}[1]
+    \Function{F4}{$F$}
+    \State $G \gets F$
+    \State $m \gets \abs{F}$
+    \State $B \gets \{\{i, j\} \mid 1 \le i < j \le m\}$
+
+    \While{$B \neq \emptyset$}
+    \State $d \gets \text{minimal degree of all pairs in } B$
+    \State $B' \gets \set*{\set*{i, j} \in B \sdel \dg{\set*{i, j}} = d}$
+    \State $B \gets B~\backslash~B'$
+    \State $L \gets \set*{\dfrac{\lcm{\LM{f_i},\;\LM{f_j}}}{\LT{f_i}} \sdel \set*{i, j} \in B' }$
+    \State $M \gets \textrm{SymbolicPreprocessing}(L, \, G)$
+    \State $N \gets \text{row reduced echelon form of } M$
+    \State $N^+ \gets \set*{n \in \mathrm{rows}(N) \sdel \LM{n} \notin \langle \LM{\mathrm{rows}(M)} \rangle}$
+
+    \For{$n \in N^+$}
+    \State $m \gets m + 1$
+    \State $f_m = \text{polynomial form of } n$
+    \State $G \gets G \cup \{f_m\}$
+    \State $B \gets B \cup \set*{\set*{i, m} \sdel 1 \le i < m}$
+    \EndFor
+    \EndWhile
+
+    \State \Return $G$
+    \EndFunction
+  \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}
+  \caption{Symbolic Preprocessing}\label{alg:sp}
+
+  \begin{tabular}{l l}
+    \textbf{Input:}  & a set of polynomials $\bm{L}$, \\
+               & a tuple of polynomials $\bm{G = \left( f_1, \ldots, f_k \right)}$, \\
+    \textbf{Output:} & a matrix $\textbf{M}$ \\
+  \end{tabular}
+  \\
+  \begin{algorithmic}[1]
+    \Function{SymbolicPreprocessing}{$L,\ G$}
+    \State $H \gets L$
+    \State $done \gets \LM{H}$
+
+    \While{$done \neq M(H)$}
+    \State $x^\beta \gets \text{the largest monomial in } \left( M(H) \ \backslash\  done \right)$
+    \State $done \gets done \cup \{x^\beta\}$
+    \If{there exists $f_l \in G$ such that $\LM{f_l} \mid x^\beta$}
+    \State select any one $f_l \in G$ such that $\LM{f_l} \mid x^\beta$
+    \State $H \gets H \cup \set*{\frac{x^\beta}{\LM{f_l} \cdot f_l}}$
+    \EndIf
+    \EndWhile
+
+    \State \Return matrix of coefficients of $H$ with respect to $M(H)$ with \\
+    \hspace{4.7em}       columns in decreasing order according to $\succeq$
+    \EndFunction
+  \end{algorithmic}
+\end{algorithm}
