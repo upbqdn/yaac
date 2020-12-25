@@ -52,10 +52,10 @@ and SR($10, 4, 4, 8$).
 Let us now go through the scaled-down versions of the actual encryption
 operations used in SR($n, r, c, e$). The cipher operates over the field
 GF($2^e$), defined by the quotient ring $\mathbb{F}_2\!\left[ x \right] / \langle
-f\!\left( x \right) \rangle$ where $f(x) = x^4 + x + 1$ when $e = 4$ and
-$f\!\left( x \right) = x^8 + x^4 + x^3 + x + 1$ when $e = 8$. Note that the
-polynomial $f(x)$ is irreducible in $\mathbb{F}_2[x]$ in both cases and when $e =
-8$, it is identical to the polynomial used in the original \mbox{AES-128}.
+f\!\left( x \right) \rangle$ where $f(x) = x^4 + x + 1$ when $e = 4$ and $f\!\left( x
+\right) = x^8 + x^4 + x^3 + x + 1$ when $e = 8$. Note that the polynomial $f(x)$
+is irreducible over $\mathbb{F}_2[x]$ in both cases and when $e = 8$, it is
+identical to the polynomial used in the original \mbox{AES-128}.
 
 The \verb=SubBytes= operation is also identical to the one used in the
 \mbox{AES-128} when $e = 8$. When $e = 4$, the operation is a composition of the

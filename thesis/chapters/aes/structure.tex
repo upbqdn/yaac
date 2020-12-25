@@ -23,17 +23,16 @@ one-dimensional array of 16 bytes. The cipher operates on a two-dimensional $4
 \begin{re}
   Bytes in the state can be considered as polynomials of the form
   \[
-    b_7 x^7 + \ldots + b_1 x + b_0 = \sum_{i=0}^{7} b_i x^i,
+    \sum_{i=0}^{7} b_i x^i,
   \]
   where $b_i \in \mathbb{F}_2$ are the individual bits, see remark \ref{re:ff}.
   These polynomials are the elements of the quotient ring $\mathbb{F}_2\!\left[
-    x \right] / \langle f\!\left( x \right) \rangle$, where $f\!\left( x \right)
-  = x^8 + x^4 + x^3 + x + 1 \in \mathbb{F}_2\!\left[ x \right]$ is an
-  irreducible polynomial in $\mathbb{F}_2\!\left[ x \right]$, so the quotient
-  ring $\mathbb{F}_2\!\left[ x \right] / \langle f\!\left( x \right) \rangle$ is
-  in fact a finite field --- as described in Example \ref{e:quotient} and
-  Proposition \ref{pr:quotient}. We will also denote this finite field by
-  GF($2^8$).
+    x \right] / \langle f\!\left( x \right) \rangle$, where $f\!\left( x \right) = x^8 + x^4
+  + x^3 + x + 1 \in \mathbb{F}_2\!\left[ x \right]$ is an irreducible polynomial
+  over $\mathbb{F}_2\!\left[ x \right]$, so the quotient ring
+  $\mathbb{F}_2\!\left[ x \right] / \langle f\!\left( x \right) \rangle$ is in fact a finite
+  field --- as described in Example \ref{e:quotient} and Proposition
+  \ref{pr:quotient}. We will also denote this finite field by GF($2^8$).
 \end{re}
 
 \begin{re} \label{re:hex}
