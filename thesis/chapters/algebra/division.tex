@@ -6,17 +6,20 @@ objects which we will use in our further discussion --- for example, in the
 definition of Gröbner bases.
 
 \begin{df}
-  Let $f = \sum c_\alpha x^\alpha \ne 0 \in \F\!\left[\textbf{x} \right]$ be a
-  non-zero polynomial and let $\succeq$ be a monomial order.
+  Let $h = \sum c_\alpha x^\alpha \in \F\!\left[\textbf{x} \right] \ \backslash \ \{0\}$ be a nonzero
+  polynomial, $F$ a subset of $\Fg \ \backslash \ \{0\}$ and let $\succeq$ be a monomial order
+  on $\Mx$.
   ~\begin{enumerate}[label=(\roman*)]
-  \item The \textbf{multidegree} of $f$ is multideg($f$) = max($\alpha \in
-    \mathbb{N}_0^n\ |\ a_\alpha \neq 0$). The maximum is taken with respect to
-    $\succeq$.
-  \item The \textbf{leading coefficient} of $f$ is LC($f$) =
-    $a_{\text{multideg}\left( f \right)} \in \F$.
-  \item The \textbf{leading monomial} of $f$ is LM($f$) =
-    $x^{\text{multideg}\left( f \right)}$.
-  \item The \textbf{leading term} of $f$ is LT($f$) = LC($f$) $\cdot$ LM($f$).
+  \item The \textbf{multidegree} of $h$ is multideg($h$) = max($\alpha \in
+    \mathbb{N}_0^n\ |\ a_\alpha \neq 0$). The maximum is taken with respect to $\succeq$.
+  \item The \textbf{leading coefficient} of $h$ is LC($h$) =
+    $c_{\text{multideg}\left( h \right)} \in \F$.
+  \item $\LC{F} = \set*{\LC{f} \mid f \in F}$.
+  \item The \textbf{leading monomial} of $h$ is LM($h$) =
+    $x^{\text{multideg}\left( h \right)}$.
+  \item $\LM{F} = \set*{\LM{f} \mid f \in F}$.
+  \item The \textbf{leading term} of $h$ is LT($h$) = LC($h$) $\cdot$ LM($h$).
+  \item $\LT{F} = \set*{\LT{f} \mid f \in F}$.
   \end{enumerate}
   Furthermore, $M(f)$ denotes the set of all monomials in $f$ and
   \[

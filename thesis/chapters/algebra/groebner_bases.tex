@@ -12,12 +12,10 @@ systems of equations.
 \end{df}
 
 \begin{df}
-  Let $I \subseteq \Fg$ be an ideal other than $\{0\}$ and fix a monomial order
-  on $\Fg$. A~finite subset $G = \{\s[m]{g}\} \subseteq I$ is a \textbf{Gröbner
-    basis} if
+  Fix a monomial order on $\Mx$. A~finite basis $G \subseteq I$ of a nonzero ideal $I \subseteq
+  \Fg$ is a \textbf{Gröbner basis} if
   \[
-    \langle\mathrm{LT}(g_1), \ldots, \mathrm{LT}(g_m) \rangle = \langle
-    \mathrm{LT}(I) \rangle.
+    \langle\LT{G} \rangle = \langle \LT{I} \rangle.
   \] 
 \end{df}
 
@@ -26,8 +24,7 @@ basis if and only if the leading term of any element of $I$ is divisible by some
 of the $\mathrm{LT}(g_i)$.
 
 \begin{pr}
-  Fix a monomial order. Then every ideal $I \subseteq \Fg$ has a Gröbner basis,
-  and any Gröbner basis for an ideal $I$ is a basis of $I$.
+  Fix a monomial order on $\Mx$. Then every ideal $I \subseteq \Fg$ has a Gröbner basis.
 \end{pr}
 
 \begin{p}
@@ -36,8 +33,8 @@ of the $\mathrm{LT}(g_i)$.
 \end{p}
 
 \begin{df}
-  Let $G \subseteq I$ be a Gröbner basis of $I$. We call $G$ a \textbf{reduced
-    Gröbner basis} if for all $g \in G$:
+  Let $G \subseteq I$ be a Gröbner basis of $I$. We call $G$ a \textbf{reduced Gröbner
+    basis} if for all $g \in G$:
   \begin{enumerate}[label=(\roman*)]
   \item $\mathrm{LC}(g) = 1$.
   \item No monomial of $g$ is in $\langle \mathrm{LT}(G \  \backslash \ \{g\}) \rangle$.
@@ -46,7 +43,8 @@ of the $\mathrm{LT}(g_i)$.
 
 Most computer algebra systems actually compute reduced Gröbner bases by default.
 It can be shown that any ideal has its reduced Gröbner basis and this basis is
-unique.
+unique. The reduced Gröbner basis can be obtained from a Gröbner basis $G$ by
+reducing each $g \in G$ by the set $G \ \backslash \ \set*{g}$. 
 
 \begin{df}
   Let $I = \langle \s[m]{f} \rangle \subseteq \Fx{x}$ be an ideal. The $l$-th
