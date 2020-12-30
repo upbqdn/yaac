@@ -77,7 +77,106 @@ We note that $\overline{f}^G = 0$ implies $f \to_G 0$, but the converse does not
   found in \cite[p. 105]{iva}.
 \end{p}
 
+Le us now describe Algorithm~\ref{alg:f4}. The value of $m$ records the
+cardinality of $G$ throughout the whole run of the algorithm. The set $B$
+represents an unordered list of pairs of polynomials for which the corresponding
+S-polynomials are not known to reduce to zero. Observe that we add further pairs
+into $B$ on line 17. The algorithm ends when all pairs in $B$ have been
+processed. In our case, the while loop starts by selecting all pairs with the
+minimal degree in the set $B$. The degree of a pair $\set*{i, j}$ is defined as
+\[
+  \deg{\set*{i, j}} = \dg{\lcm{\LM{f_i},  \LM{f_j}}} \in \Nat.
+\]
+This selection is called the \textit{normal selection strategy} and it is
+recommended by Faugère. Other strategies are possible too though. The value $d$
+is used only for selecting the pairs with the minimal degree on line 7 and
+nowhere else. We note that $d$ is the same as the total degree of the leading
+monomial of both halves
+\begin{equation}
+  \label{eq:halves}
+  \dfrac{\lcm{\LM{f_i},\;\LM{f_j}}}{\LT{f_i}} \cdot f_i \quad \text{and} \quad
+  \dfrac{\lcm{\LM{f_i},\;\LM{f_j}}}{\LT{f_j}} \cdot f_j
+\end{equation}
+of the S-polynomial $S(f_i, f_j)$. This value might not be the same as the total
+degree of the S--polynomial itself --- it can be smaller or greater or the same,
+depending on the other terms in $f_i$ and $f_j$ and on the monomial order. 
 
+The Buchberger's algorithm would now compute the remainders $\overline{S(f_i,
+  f_j)}^G$ for $\{i, j\} \in B'$ and add them to $G$ so that the Buchberger's
+criterion eventually holds. The F4 algorithm uses a generalized version of the
+Buchberger's criterion stated in Proposition~\ref{pr:gb_crit} and computes
+$\overline{S(f_i, f_j)}$ defined by the equation
+\begin{equation}
+  \label{eq:spoly}
+  \overline{S(f_i, f_j)} = S(f_i, f_j) - c_1x^{\alpha(1)}f_{k_1} - c_2x^{\alpha(2)}f_{k_2}
+  - \cdots.
+\end{equation}
+We will see that when $\overline{S(f_i, f_j)}$ is included in $G$, we get a
+standard representation of $S(f_i, f_j)$ so that Proposition~\ref{pr:gb_crit}
+holds.
+
+Let us now show how $\overline{S(f_i, f_j)}$ is obtained. We start by creating
+the set $L$ which contains the two polynomials from \eqref{eq:halves} for each
+pair $\set*{i, j} \in B'$. Since $\set*{i, j}$ is unordered, both are included.
+Recall that the difference of the two polynomials for the pair $\set*{i, j}$
+gives $S(f_i, f_j)$. The sets $L$ and $G$ are then passed to the
+$\textrm{SymbolicPreprocessing}$ function. This function returns the matrix $M$
+representing a set of polynomials as described in the following remark.
+
+\begin{re}
+  A~tuple $F$ of polynomials can be represented by a matrix $A$ and a vector $v$
+  in the following way. Consider the set $M_\succeq(F) = \set*{m_n, \ldots, m_0}$ of all
+  monomials in $F$ under the monomial order $\succeq$. Let $v = \left( m_n, \ldots, m_0
+  \right)^T$ be the vector containing all the monomials in $F$ ordered in
+  decreasing order, and let $A[i, j]$ contain the coefficient of the monomial
+  $m_j \in M_\succeq(F)$ in $f_i \in F$. The rows of the product $A v$ then represent the
+  original polynomials in $F$. We can think of $v$ as being implicit and
+  consider only the matrix $A$. The rows of $A$ then represent the polynomials
+  in $F$ as well.
+\end{re}
+
+Let us now discuss the function $\textrm{SymbolicPreprocessing}$ that creates
+the matrix $M$. The function is described in Algorithm~\ref{alg:sp}. We see that
+$M$ actually represents the set $H$. This set has the following two properties:
+\begin{enumerate}[label=(\roman*)]
+\item $L \subseteq H$, and
+\item whenever $x^\beta$ is a monomial in some $f \in H$ and there exists some $f_k \in
+  G$ with $\LM{f_k} \mid x^\beta$, then $H$ contains a product $x^\alpha f_k$ with $\LM{x^\alpha
+    f_k} = x^\beta$.
+\end{enumerate}
+
+The algorithm starts by including all polynomials from $L$ into $H$. This
+satisfies property (i). The algorithm then continues until all monomials in $H$
+are processed. The processed monomials are put into the set $\mathit{done}$. The
+monomials in both $\mathit{done}$ and $M_\succeq(H)$ are ordered in decreasing order
+according to $\succeq$. Note that when $x^\beta$ is equal to the leading monomial of one
+of the polynomials in $L$, property (ii) is satisfied, so we put all the leading
+monomials in $H$ into $\mathit{done}$ before we start the while loop. The
+algorithm then repeatedly selects the largest monomial $x^\beta \in M_\succeq(H)$. If there
+exists some $f_k \in G$ such that $\LM{f_k} \mid x^\beta$, then we include
+$\frac{x^\beta}{\LM{f_k}} \cdot f_k$ into $H$ so that property (ii) is satisfied for
+$x^\beta$. When there are no further monomials to consider, the algorithm returns
+the matrix $M$ corresponding to $H$.
+
+The next step in Algorithm~\ref{alg:f4} is to compute the row reduced echelon
+form of $M$. It can be shown that this computation gives the equations of the
+form \eqref{eq:spoly}. The reason for including the products $x^\alpha f_k$ into $M$
+was that the monomials $x^\beta$ cannot appear on the left-hand side
+of~\eqref{eq:spoly} and must be canceled by something on the right-hand side. On
+line 12, we pick those polynomials (rows) whose leading terms are not divisible
+by the leading terms of any of the polynomials in $M$. These new polynomials
+correspond to the $\overline{S(f_i, f_j)}$ in~\eqref{eq:spoly}. These
+polynomials are included in $G$ so that Proposition~\ref{pr:gb_crit} eventually
+holds.
+
+Consider again the matrix $M$ which represents the set $H$. Recall that $L \subseteq H$
+so $M$ contains both halves of $S(f_i, f_j)$ for any $\set*{i, j}$ that is
+currently in $B'$. The S-polynomial $S(f_i, f_j)$ is the difference of the two
+halves so it can be represented as a linear combination of the rows of $M$. The
+rows of $N$ form a basis for the vector space spanned by the rows of $M$. This
+means that $S(f_i, f_j)$ can be also represented by a linear combination of the
+rows of $N$. It can be shown that this gives $S(f_i, f_j) \to_G 0$ for the current
+$G$ which shows that Proposition~\ref{pr:gb_crit} holds.
 
 \begin{algorithm}
   \caption{F4 Algorithm}\label{alg:f4}
@@ -94,10 +193,10 @@ We note that $\overline{f}^G = 0$ implies $f \to_G 0$, but the converse does not
     \State $B \gets \{\{i, j\} \mid 1 \le i < j \le m\}$
 
     \While{$B \neq \emptyset$}
-    \State $d \gets \text{minimal degree of all pairs in } B$
+    \State $d \gets \Min{\dg{\set*{i, j}} \in \Nat \mid \set*{i, j} \in B}$
     \State $B' \gets \set*{\set*{i, j} \in B \sdel \dg{\set*{i, j}} = d}$
     \State $B \gets B~\backslash~B'$
-    \State $L \gets \set*{\dfrac{\lcm{\LM{f_i},\;\LM{f_j}}}{\LT{f_i}} \sdel \set*{i, j} \in B' }$
+    \State $L \gets \set*{\dfrac{\lcm{\LM{f_i},\;\LM{f_j}}}{\LT{f_i}} \cdot f_i \sdel \set*{i, j} \in B'}$
     \State $M \gets \textrm{SymbolicPreprocessing}(L, \, G)$
     \State $N \gets \text{row reduced echelon form of } M$
     \State $N^+ \gets \set*{n \in \mathrm{rows}(N) \sdel \LM{n} \notin \langle \LM{\mathrm{rows}(M)} \rangle}$
@@ -120,25 +219,25 @@ We note that $\overline{f}^G = 0$ implies $f \to_G 0$, but the converse does not
 
   \begin{tabular}{l l}
     \textbf{Input:}  & a set of polynomials $\bm{L}$, \\
-               & a tuple of polynomials $\bm{G = \left( f_1, \ldots, f_k \right)}$, \\
+                     & a set of polynomials $\bm{G}$, \\
     \textbf{Output:} & a matrix $\textbf{M}$ \\
   \end{tabular}
   \\
   \begin{algorithmic}[1]
     \Function{SymbolicPreprocessing}{$L,\ G$}
     \State $H \gets L$
-    \State $done \gets \LM{H}$
+    \State $\mathit{done} \gets \LM{H}$
 
-    \While{$done \neq M(H)$}
-    \State $x^\beta \gets \text{the largest monomial in } \left( M(H) \ \backslash\  done \right)$
-    \State $done \gets done \cup \{x^\beta\}$
-    \If{there exists $f_l \in G$ such that $\LM{f_l} \mid x^\beta$}
-    \State select any one $f_l \in G$ such that $\LM{f_l} \mid x^\beta$
-    \State $H \gets H \cup \set*{\frac{x^\beta}{\LM{f_l} \cdot f_l}}$
+    \While{$\mathit{done} \neq M_\succeq(H)$}
+    \State $x^\beta \gets \text{the largest monomial in } \left( M_\succeq(H) \ \backslash\  \mathit{done} \right)$
+    \State $\mathit{done} \gets \mathit{done} \cup \{x^\beta\}$
+    \If{there exists $f_k \in G$ such that $\LM{f_k} \mid x^\beta$}
+    \State select any one $f_k \in G$ such that $\LM{f_k} \mid x^\beta$
+    \State $H \gets H \cup \set*{\frac{x^\beta}{\LM{f_k} \cdot f_k}}$
     \EndIf
     \EndWhile
 
-    \State \Return matrix of coefficients of $H$ with respect to $M(H)$ with \\
+    \State \Return matrix of coefficients of $H$ with respect to $M_\succeq(H)$ with \\
     \hspace{4.7em}       columns in decreasing order according to $\succeq$
     \EndFunction
   \end{algorithmic}
