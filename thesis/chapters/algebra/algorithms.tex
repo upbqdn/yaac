@@ -1,7 +1,7 @@
 \section{Algorithms for Computing Gröbner Bases}
 \label{sec:algs}
 
-This section introduces an educational version of the F4 algorithm for computing
+This section discusses an educational version of the F4 algorithm for computing
 Gröbner bases. Such a version is described in \cite[Chapter 10, \S3]{iva} which
 we will follow. The algorithm was introduced in \cite{f4} by Jean-Charles
 Faugère in 1999. It was tailored for the degree reverse lexicographic order. The
@@ -111,9 +111,8 @@ $\overline{S(f_i, f_j)}$ defined by the equation
   \overline{S(f_i, f_j)} = S(f_i, f_j) - c_1x^{\alpha(1)}f_{k_1} - c_2x^{\alpha(2)}f_{k_2}
   - \cdots.
 \end{equation}
-We will see that when $\overline{S(f_i, f_j)}$ is included in $G$, we get a
-standard representation of $S(f_i, f_j)$ so that Proposition~\ref{pr:gb_crit}
-holds.
+When $\overline{S(f_i, f_j)}$ is included in $G$, we get a standard
+representation of $S(f_i, f_j)$ so that Proposition~\ref{pr:gb_crit} holds.
 
 Let us now show how $\overline{S(f_i, f_j)}$ is obtained. We start by creating
 the set $L$ which contains the two polynomials from \eqref{eq:halves} for each
@@ -154,7 +153,7 @@ of the polynomials in $L$, property (ii) is satisfied, so we put all the leading
 monomials in $H$ into $\mathit{done}$ before we start the while loop. The
 algorithm then repeatedly selects the largest monomial $x^\beta \in M_\succeq(H)$. If there
 exists some $f_k \in G$ such that $\LM{f_k} \mid x^\beta$, then we include
-$\frac{x^\beta}{\LM{f_k}} \cdot f_k$ into $H$ so that property (ii) is satisfied for
+$\frac{x^\beta}{\LM{f_k}} f_k$ into $H$ so that property (ii) is satisfied for
 $x^\beta$. When there are no further monomials to consider, the algorithm returns
 the matrix $M$ corresponding to $H$.
 
@@ -165,18 +164,18 @@ was that the monomials $x^\beta$ cannot appear on the left-hand side
 of~\eqref{eq:spoly} and must be canceled by something on the right-hand side. On
 line 12, we pick those polynomials (rows) whose leading terms are not divisible
 by the leading terms of any of the polynomials in $M$. These new polynomials
-correspond to the $\overline{S(f_i, f_j)}$ in~\eqref{eq:spoly}. These
-polynomials are included in $G$ so that Proposition~\ref{pr:gb_crit} eventually
-holds.
+correspond to the $\overline{S(f_i, f_j)}$ in~\eqref{eq:spoly} and are included
+in $G$ so that Proposition~\ref{pr:gb_crit} eventually holds.
 
-Consider again the matrix $M$ which represents the set $H$. Recall that $L \subseteq H$
-so $M$ contains both halves of $S(f_i, f_j)$ for any $\set*{i, j}$ that is
-currently in $B'$. The S-polynomial $S(f_i, f_j)$ is the difference of the two
-halves so it can be represented as a linear combination of the rows of $M$. The
-rows of $N$ form a basis for the vector space spanned by the rows of $M$. This
-means that $S(f_i, f_j)$ can be also represented by a linear combination of the
-rows of $N$. It can be shown that this gives $S(f_i, f_j) \to_G 0$ for the current
-$G$ which shows that Proposition~\ref{pr:gb_crit} holds.
+For a better intuitive insight, consider again the matrix $M$ which represents
+the set $H$. Recall that $L \subseteq H$ so $M$ contains both halves of $S(f_i, f_j)$
+for any $\set*{i, j}$ that is currently in $B'$. The S-polynomial $S(f_i, f_j)$
+is the difference of the two halves so it can be represented as a linear
+combination of the rows of $M$. The rows of $N$ form a basis for the vector
+space spanned by the rows of $M$. This means that $S(f_i, f_j)$ can be also
+represented by a linear combination of the rows of $N$. It can be shown that
+this gives $S(f_i, f_j) \to_G 0$ when we include the new polynomials from $N$ into
+$G$ as described at the end of the previous paragraph.
 
 \begin{algorithm}
   \caption{F4 Algorithm}\label{alg:f4}
@@ -233,7 +232,7 @@ $G$ which shows that Proposition~\ref{pr:gb_crit} holds.
     \State $\mathit{done} \gets \mathit{done} \cup \{x^\beta\}$
     \If{there exists $f_k \in G$ such that $\LM{f_k} \mid x^\beta$}
     \State select any one $f_k \in G$ such that $\LM{f_k} \mid x^\beta$
-    \State $H \gets H \cup \set*{\frac{x^\beta}{\LM{f_k} \cdot f_k}}$
+    \State $H \gets H \cup \set*{\frac{x^\beta}{\LM{f_k}}f_k}$
     \EndIf
     \EndWhile
 

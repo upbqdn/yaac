@@ -62,13 +62,13 @@ $\succ$ and $\prec$.
 
 We will denote by $\mathcal{M}\!\left( x_1, \ldots, x_n \right)$,
 $\mathcal{M}(\mathbf{x})$ or simply $\mathcal{M}$, the set of all monomials in
-the indeterminates $x_1, \ldots, x_n$. It turns out that $\mathcal{M}$ forms an
-Abelian monoid under natural multiplication where we add corresponding exponents
-of the indeterminates. The multiplicative identity is the monomial 1. Note that
-we can associate any monomial $x^\alpha \in \mathcal{M}\!\left( x_1, \ldots, x_n
-\right)$ with its $n$-tuple of exponents $\alpha = \left(\alpha_1, \ldots,
-  \alpha_n\right) \in \mathbb{N}_0^n$ in a one-to-one fashion. Thus, we can use
-the sets $\mathcal{M}$ and $\mathbb{N}_0^n$ interchangeably.
+the variables $x_1, \ldots, x_n$. It turns out that $\mathcal{M}$ forms an Abelian
+monoid under natural multiplication where we add corresponding exponents of the
+variables. The multiplicative identity is the monomial 1. Note that we can
+associate any monomial $x^\alpha \in \mathcal{M}\!\left( x_1, \ldots, x_n \right)$ with its
+$n$-tuple of exponents $\alpha = \left(\alpha_1, \ldots, \alpha_n\right) \in \mathbb{N}_0^n$ in a
+one-to-one fashion. Thus, we can use the sets $\mathcal{M}$ and $\mathbb{N}_0^n$
+interchangeably.
 
 \begin{lm}
   \label{order_lm}
@@ -118,8 +118,8 @@ $\alpha - \beta \in \mathbb{N}_0^n$ is positive.
 \begin{re}
   \label{lex_re}
   Also note that the lexicographic order depends on how the underlying
-  indeterminates $x_1, x_2, \ldots, x_n$ are ordered. In general, there are $n!$ ways
-  to order $n$ indeterminates and each of these orders has its respective
+  variables $x_1, x_2, \ldots, x_n$ are ordered. In general, there are $n!$ ways
+  to order $n$ variables and each of these orders has its respective
   lexicographic order. We will only assume the standard order where $x_1 > x_2 >
   \cdots > x_n$, or the alphabetical order where $x > y > z$.
 \end{re}
@@ -136,16 +136,16 @@ $\alpha - \beta \in \mathbb{N}_0^n$ is positive.
     Then considering remark \ref{lex_re} and example (i), we get $x \succ_{lex} y
     \succ_{lex} z$.
   \item In the lexicographic order, note that a monomial that contains the most
-    significant indeterminate (as regards the underlying order) is greater than
-    any other monomial that does not contain such an indeterminate. For example,
+    significant variable (as regards the underlying order) is greater than
+    any other monomial that does not contain such a variable. For example,
     if $x$ and $y^3z^2$ are monomials in $\mathcal{M}\!\left( x, y, z \right)$,
     then $x \succ_{lex} y^3z^2$. The reasoning is the same as in (i) and (ii).
   \end{enumerate}
 \end{e}
 
 The intuitive outlook on the lexicographic order is that it looks for the most
-significant indeterminate that appears in one of the monomials and then gives
-preference to the monomial in which this indeterminate has greater power.
+significant variable that appears in one of the monomials and then gives
+preference to the monomial in which this variable has greater power.
 
 \begin{pr}
   \label{lex_pr}
@@ -211,7 +211,7 @@ applies.
     where $\alpha = (1, 3, 0)$ and $\beta = (1, 2, 3)$. Also, the right-most non-zero
     component of the difference $\beta - \alpha = \left( 0, 1, -3 \right)$ is negative.
   \item The lexicographic order coincides with the reverse colexicographic order
-    for monomials in one and two indeterminates. These orders may differ for
+    for monomials in one and two variables. These orders may differ for
     monomials in three and more variables, as shown by the following example:
     let $xz$ and $y^2$ be monomials in $\mathcal{M}\!\left( x, y, z \right)$.
     Then $xz \succ_{lex} y^2$, as explained in example \ref{lex_e} (i), but $y^2
@@ -220,10 +220,10 @@ applies.
 \end{e}
 
 The intuitive outlook on the reverse colexicographic order is that it looks for
-the least significant indeterminate that appears in one of the monomials and
-then gives preference to the monomial in which this indeterminate has lesser
+the least significant variable that appears in one of the monomials and
+then gives preference to the monomial in which this variable has lesser
 power. It can be thought of as a double reversal of the lexicographic order ---
-we first reverse the underlying order of the indeterminates and then their
+we first reverse the underlying order of the variables and then their
 powers.
 
 Equivalently to the lexicographic order, it is straightforward to show that the
