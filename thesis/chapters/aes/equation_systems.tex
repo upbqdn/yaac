@@ -52,10 +52,10 @@ would not know which one it would have to be since we do not know the key
 anymore. For this reason, we will assume that no 0-inversions have occurred for
 the given plaintext/key combination when we start generating the equations.
 
-We may regard both $b = \sum_{i = 0}^{3} b_i x^i$ and $c = \sum_{i = 0}^{3} c_i x^i$ as
-polynomials over GF(2). Considering Remark \ref{re:mul}, the product $bc$
-modulo the polynomial $m(x) = x^4 + x + 1$ is $r(x) = r_3 x^3 + r_2 x^2 + r_1 x + r_0$
-where
+We may regard both $b = \sum_{i = 0}^{3} b_i x^i$ and $c = \sum_{i = 0}^{3} c_i x^i$
+as polynomials in GF(2)[$x$]. Considering Remark \ref{re:mul}, the product $bc$
+modulo the polynomial $m(x) = x^4 + x + 1$ is $r(x) = r_3 x^3 + r_2 x^2 + r_1 x
++ r_0$ where
 \begin{equation}
   \label{eq:r}
   \begin{aligned}
@@ -390,14 +390,13 @@ gradual substitution of the initial key variables since we know that the cipher
 starts by adding the initial key to the known plaintext. It is straightforward
 to perform this substitution for the linear equations. For the non-linear
 equations, which model the s-box, we can leverage Gröbner bases. Consider the
-four polynomials $r_0, \ldots, r_3$ from \ref{eq:r} as polynomials over $\F \!
-\left[ c_0, \ldots, c_3, b_0, \ldots, b_3 \right]$. We see that it is not
-straightforward to express the output bits $c_i$ in terms of the input bits
-$b_i$ by ordinary manipulation techniques. If we impose, for example, a block
-order $\succeq_{grlex, grlex}$ on $\F \! \left[ c_0, \ldots, c_3, b_0, \ldots,
-  b_3 \right]$ with $\succeq_{grlex}$ on both $\F \! \left[ c_0, \ldots, c_3
-\right]$ and $\F \! \left[ b_0, \ldots, b_3 \right]$, and compute the reduced
-Gröbner basis, we get the following polynomial system.
+four polynomials $r_0, \ldots, r_3$ from \ref{eq:r} as polynomials in $\F \! \left[
+  c_0, \ldots, c_3, b_0, \ldots, b_3 \right]$. We see that it is not straightforward to
+express the output bits $c_i$ in terms of the input bits $b_i$ by ordinary
+manipulation techniques. If we impose, for example, a block order $\succeq_{grlex,
+  grlex}$ on $\F \! \left[ c_0, \ldots, c_3, b_0, \ldots, b_3 \right]$ with $\succeq_{grlex}$ on
+both $\F \! \left[ c_0, \ldots, c_3 \right]$ and $\F \! \left[ b_0, \ldots, b_3 \right]$,
+and compute the reduced Gröbner basis, we get the following polynomial system.
 
 \begin{align*}
   f_1 &= c0 \oplus b_2 b_1 b_0 \oplus b_3 b_2 b_1 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3, \\

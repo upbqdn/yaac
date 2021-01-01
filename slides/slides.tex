@@ -1,0 +1,862 @@
+\documentclass[a4paper]{beamer}
+%
+% Josef Hlavac & Tomas Zahradnicky (21.10.2010)
+%
+%\usepackage{pgfpages}
+%\pgfpagesuselayout{4 on 1}[a4paper,border shrink=5mm,landscape]
+%\pgfpagesuselayout{resize}[a4paper,border shrink=5mm,landscape]
+%\usepackage[czech]{babel}
+% \usepackage[latin2]{inputenc}
+\usepackage{color}
+\usetheme{Frankfurt}
+\useinnertheme{circles}
+\usepackage{subfigure}
+\graphicspath{{fig/}}
+% \usepackage[czech,slovak,english]{babel}%\useinnertheme{rounded}
+%\useinnertheme{rectangles}
+%\useinnertheme{balls}
+\usefonttheme{professionalfonts}
+
+\usepackage[utf8]{inputenc}
+% \usepackage{sagetex}
+\usepackage{dirtree}
+\usepackage{enumitem}
+\usepackage{relsize}
+\usepackage{pdfpages}
+\usepackage{bm}
+\usepackage{varwidth}
+\usepackage{tasks}
+\usepackage{cprotect}
+\usepackage[section]{placeins}
+% \usepackage{booktabs}
+\usepackage{ctable}
+
+\usepackage{epigraph}
+\renewcommand{\epigraphflush}{center}
+
+\usepackage{tablefootnote}
+\newcommand{\tf}[1]{\tablefootnote{#1}}
+
+\usepackage{makecell}
+\newcommand{\mc}[1]{\makecell{#1}}
+
+\usepackage[binary-units=true]{siunitx}
+\usepackage{eurosym}
+\DeclareSIUnit{\eur}{\text{\euro}}
+\newcommand{\h}{\hour}
+\newcommand{\MA}{\mega}
+\newcommand{\GA}{\giga}
+\newcommand{\B}{\byte}
+
+\hypersetup{
+  colorlinks   = true, %Colours links instead of ugly boxes
+  urlcolor     = blue, %Colour for external hyperlinks
+  linkcolor    = blue, %Colour of internal links
+  citecolor   = red %Colour of citations
+}
+
+\usepackage[section]{algorithm}
+\usepackage[noend]{algpseudocode}
+
+\usepackage{graphicx}
+\usepackage{chngcntr}
+
+\usepackage{mathtools}
+\DeclarePairedDelimiter\abs{\lvert}{\rvert}
+
+\usepackage{amsthm}
+\usepackage{amssymb}
+\numberwithin{equation}{section}
+\newcommand{\Fx}[2][n]{\mathbb{F} \! \left[ #2_1, \ldots, #2_#1 \right]}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Nat}{\mathbb{N}}
+\newcommand{\Prime}{\mathbb{P}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\mb}[1]{\mathbf{#1}}
+\newcommand{\Fg}{\F[\mb{x}]}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\Mx}{\mathcal{M}(\mb{x})}
+\newcommand{\s}[2][n]{#2_1, \ldots, #2_{#1}}
+\newcommand{\sn}[2][n]{\left( \s[#1]{#2} \right)}
+\newcommand{\n}[2][n]{\! \sn[#1]{#2}}
+\newcommand{\LT}[1]{\mathrm{LT}(#1)}
+\newcommand{\LC}[1]{\mathrm{LC}(#1)}
+\newcommand{\LM}[1]{\mathrm{LM}(#1)}
+\newcommand{\lcm}[1]{\mathrm{lcm}(#1)}
+\newcommand{\Min}[1]{\mathrm{min}(#1)}
+\newcommand{\dg}[1]{\mathrm{deg}(#1)}
+\newcommand{\sdel}{\ \middle | \ }
+\newcommand{\lex}{\succeq_{lex}}
+
+\newtheorem{thm}[subsection]{Theorem}
+\newtheorem{pr}[subsection]{Proposition}
+\newtheorem{lm}[subsection]{Lemma}
+
+\newtheoremstyle{dfstyle}% % Name
+  {}%                      % Space above
+  {}%                      % Space below
+  {}%                      % Body font
+  {}%                      % Indent amount
+  {\bfseries}%             % Theorem head font
+  {.}%                     % Punctuation after theorem head
+  { }%                     % Space after theorem head, ' ', or \newline
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+
+\theoremstyle{dfstyle}
+\newtheorem{df}[subsection]{Definition}
+
+\theoremstyle{definition}
+\newtheorem{e}[subsection]{Example}
+\newtheorem{re}[subsection]{Remark}
+
+\newtheoremstyle{break}% name
+  {}% Space above, empty = `usual value'
+  {}% Space below
+  {}% Body font
+  {}% Indent amount (empty = no indent, \parindent = para indent)
+  {\bfseries}% Thm head font
+  {.}% Punctuation after thm head
+  {\newline}% Space after thm head: \newline = linebreak
+  {}%  Thm head spec
+
+\theoremstyle{break}
+% \newtheorem{examples}[subsection]{Example}
+
+\newenvironment{es}[1][]{% 
+\begin{examples}[#1]\leavevmode\vspace{-\baselineskip}%
+}{\end{examples}}
+
+\newenvironment{p}[1][\proofname]{%
+  \proof[\normalfont{\bfseries #1}]%
+}{\endproof}
+
+\newenvironment{ps}[1][\proofname]{%
+  \proof[\normalfont{\bfseries #1}]\leavevmode\vspace{-\topskip}%
+}{\endproof}
+
+\DeclarePairedDelimiter\set\{\}
+
+\usepackage[shortcuts]{extdash}
+
+\def\uv#1{\char92\relax #1\char34\relax}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand\FirstName{Marek}
+\newcommand\FirstNameAbbreviated{F}
+\newcommand\LastName{Bielik}
+\newcommand\Email{mail@marek.onl}
+\newcommand\DissertationTitle{THESIS TITLE}
+\newcommand\Department{Department of Theoretical Computer Science}
+%\newcommand\Department{Department of Digital Design}
+%\newcommand\Department{Department of Software Engineering}
+% \newcommand\Department{Department of Computer Systems}
+\newcommand\Faculty{Faculty of Information Technology}
+\newcommand\University{Czech Technical University in Prague}
+\newcommand\FacultyAndUniversityAbbr{FIT CTU}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \subtitle{BBB}
+\subject{SUBJECT}
+\author[\FirstNameAbbreviated. \LastName]{\FirstName{} \LastName}
+\title{Algebraic Cryptanalysis of Small Scale Variants of the AES}
+\titlegraphic{\includegraphics[width=1.5cm]{fig/LogoCVUT.pdf}}
+\institute[\FacultyAndUniversityAbbr]{\Department\\ \Faculty\\ \University}
+\date{\today}
+%
+
+\begin{document}
+\begin{frame}
+%\begin{center}
+%\includegraphics[width=1.5cm]{pic/LogoCVUT.pdf}
+%\end{center}
+\titlepage
+\end{frame}
+
+% \section{Outline}
+% \subsection*{Outline}
+\begin{frame}[allowframebreaks]
+\frametitle{Outline}
+\tableofcontents
+\end{frame}
+
+\section{Gröbner Bases}
+% \subsection*{Gröbner bases examples}
+\begin{frame}
+  \frametitle{Gröbner Bases Examples}
+  Consider a system of equations where $f_1 = f_2 = f_3 = 0$ are polynomials in $\R
+  \! \left[ x, y, z \right]$ with
+  \begin{align*}
+    f_1 &= -16 x^2 - 4 x y^2 + 4 x z, \\
+    f_2 &= 4 x^2 z + 2 x y^2 z + z, \\
+    f_3 &= x y^2 + 2 y^2 z + 1. \\
+  \end{align*}
+  If we compute the reduced Gröbner basis with $z \succeq_{lex} y \succeq_{lex}
+  x$, we get the following polynomials:
+  \begin{align*}
+    g_1 &= x + \frac{1}{4} y^2 - \frac{1}{4} z, \\
+    g_2 &= y^4 - z^2 - 4, \\
+    g_3 &= y^2 z - \frac{1}{9} z^2, \\
+    g_4 &= z^3 + \frac{81}{20} z.
+  \end{align*}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Gröbner Bases Examples}
+  Consider a system of equations where $f_1 = f_2 = f_3 = 0$ are polynomials in
+  GF(2) with
+  \begin{align*}
+    f_1 &= x + y + z, \\
+    f_2 &= x y + x z + y z, \\
+    f_3 &= x y z + 1. \\
+  \end{align*}
+  If we compute the reduced Gröbner basis with $z \succeq_{lex} y \succeq_{lex}
+  x$, we get the following polynomials:
+  \begin{align*}
+    g_1 &= x + y + z, \\
+    g_2 &= y^2 + y z + z^2, \\
+    g_3 &= z^3 + 1. \\
+  \end{align*}
+\end{frame}
+
+\section{The AES as a System of Polynomial Equations}
+\subsection*{The AES as a system of polynomial equations}
+\begin{frame}
+  \begin{algorithm}[H]
+    \caption{High Level Overview of the AES}\label{alg:aes}
+
+    \begin{tabular}{ l l }
+      \textbf{Input:}  & $\bm{\mathit{plaintext}}$ --- array of 16 bytes, \\
+                       & $\bm{\mathit{key}}$ --- array of 16 bytes \\
+      \textbf{Output:} & ciphertext $\bm{\mathit{state}}$ --- array of 16 bytes \\
+    \end{tabular}
+    \\
+    \begin{algorithmic}[1]
+      \Function{AES}{$\mathit{plaintext}$, $\mathit{key}$}
+      \State $\mathit{expKey} \gets$ ExpandKey($\mathit{key}$)
+      \State $\mathit{state} \gets \mathit{plaintext}$
+      \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$, $\mathit{expKey}[0 : 3]$)
+
+      \For{$\mathit{round} \gets 1$ to 9}
+      \State $\mathit{state} \gets$ MixColumns(ShiftRows(SubBytes($\mathit{state}$)))
+      \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$,
+      $\mathit{expKey}[4 \cdot \mathit{round} : 4 \cdot (\mathit{round} + 1) - 1]$)
+      \EndFor
+
+      \State $\mathit{state} \gets$ ShiftRows(SubBytes($\mathit{state}$))
+      \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$, $\mathit{expKey}[40 : 43]$)
+
+      \State \Return $state$
+      \EndFunction
+    \end{algorithmic}
+  \end{algorithm}
+\end{frame}
+
+\begin{frame}
+  \frametitle{S-box in the AES}
+  \begin{enumerate}[label=(\roman*)]
+  \item Take the multiplicative inverse in GF($2^4$), the element $0_{16}$ is
+    mapped to itself.
+  \item Apply the following affine transformation over GF($2^4$):
+    \begin{equation}
+      \begin{pmatrix}
+        b_0' \\
+        b_1' \\
+        b_2' \\
+        b_3'
+      \end{pmatrix}
+      =
+      \begin{pmatrix}
+        1 & 0 & 1 & 1 \\
+        1 & 1 & 0 & 1 \\
+        1 & 1 & 1 & 0 \\
+        0 & 1 & 1 & 1
+      \end{pmatrix}
+      \begin{pmatrix}
+        b_0 \\
+        b_1 \\
+        b_2 \\
+        b_3
+      \end{pmatrix}
+      +
+      \begin{pmatrix}
+        0 \\
+        1 \\
+        1 \\
+        0
+      \end{pmatrix}
+      .
+    \end{equation}
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}
+  \frametitle{S-box as a System of Polynomial Equations} Let $b = \sum_{i = 0}^{3}
+  b_i x^i$ and $c = \sum_{i = 0}^{3} c_i x^i$ be polynomials in GF(2)[$x$]. The
+  product $bc$ modulo the polynomial $m(x) = x^4 + x + 1$ is $r(x) = r_3 x^3 +
+  r_2 x^2 + r_1 x + r_0$ where
+  \begin{equation}
+    \label{eq:r}
+    \begin{aligned}
+      r_0 &= b_0 c_0 \oplus b_3 c_1 \oplus b_2 c_2 \oplus b_1 c_3, \\
+      r_1 &= b_1 c_0 \oplus b_0 c_1 \oplus b_3 c_2 \oplus b_2 c_3 \oplus b_3 c_1 \oplus b_2 c_2 \oplus b_1 c_3, \\
+      r_2 &= b_2 c_0 \oplus b_1 c_1 \oplus b_0 c_2 \oplus b_3 c_3 \oplus b_3 c_2 \oplus b_2 c_3, \\
+      r_3 &= b_3 c_0 \oplus b_2 c_1 \oplus b_1 c_2 \oplus b_0 c_3 \oplus b_3 c_3.
+    \end{aligned}
+  \end{equation}
+\end{frame}
+
+\begin{frame}
+  \frametitle{S-box as a system of polynomial equations} Let $L_s$ denote the
+  matrix for the linear transformation in an S-box. In order to describe the
+  whole \emph{SubBytes} operation, we can extend the matrix $L_s$ to the whole
+  state array of the cipher, so we have the matrix
+  \begin{equation*}
+    L =
+    \begin{pmatrix}
+      L_s & 0 & 0 & 0 \\
+      0 & L_s & 0 & 0 \\
+      0 & 0 & L_s & 0 \\
+      0 & 0 & 0 & L_s
+    \end{pmatrix}.
+  \end{equation*}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Shift Rows}
+  \begin{equation*}
+    R =
+    \begin{pmatrix}
+      I_4 & 0 & 0 & 0 \\
+      0 & 0 & 0 & I_4 \\
+      0 & 0 & I_4 & 0 \\
+      0 & I_4 & 0 & 0
+    \end{pmatrix}
+  \end{equation*}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Mix Columns}
+  \begin{equation*}
+    \label{eq:small_mixcol}
+    \begin{pmatrix}
+      s_{0,j}' \\
+      s_{1,j}'
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+      x + 1 &   x   \\
+      x   & x + 1
+    \end{pmatrix}
+    \begin{pmatrix}
+      s_{0,j} \\
+      s_{1,j}
+    \end{pmatrix}
+  \end{equation*}
+
+  \[
+    M_{x+1} = 
+    \begin{pmatrix}
+      1 & 0 & 0 & 1 \\
+      1 & 1 & 0 & 1 \\
+      0 & 1 & 1 & 0 \\
+      0 & 0 & 1 & 1
+    \end{pmatrix}
+    \qquad  \qquad
+    M_x = 
+    \begin{pmatrix}
+      0 & 0 & 0 & 1 \\
+      1 & 0 & 0 & 1 \\
+      0 & 1 & 0 & 0 \\
+      0 & 0 & 1 & 0
+    \end{pmatrix}
+  \]
+  \begin{equation*}
+    M =
+    \begin{pmatrix}
+      M_{x+1} &   M_x  &   0   &   0   \\
+      M_x  & M_{x+1} &   0   &   0   \\
+      0   &   0   & M_{x+1} &  M_x   \\
+      0   &   0   &  M_x   & M_{x+1}
+    \end{pmatrix}
+  \end{equation*}
+\end{frame}
+
+\begin{frame}
+  \frametitle{One Round of the AES}
+  \[
+    \mathbf{b_i} = MR(L \mathbf{b_{i-1}^{-1}} + \mathbf{6}) + \mathbf{k_i} \quad
+    \text{for} \quad i < 0 \le n
+  \]
+
+  \[
+    \mathbf{b_i} = MRL \mathbf{b_{i-1}^{-1}} + \mathbf{k_i} + \mathbf{6} \quad
+    \text{for} \quad i < 0 \le n
+  \]
+
+  Let $\mathbf{k}_{\mathbf{i}} = \left( k_{i,0}, k_{i,1}, k_{i,2}, k_{i,3},
+  \right)^T \in GF(2^4)^4$ be the round key of round $i$. The round key can be
+  then defined by
+  \[
+    \begin{pmatrix}
+      k_{i,2q} \\
+      k_{i,2q+1}
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+      L k_{i-1,3}^{-1} \\
+      L k_{i-1,2}^{-1}
+    \end{pmatrix}
+    +
+    \begin{pmatrix}
+      6_{16} \\
+      6_{16}
+    \end{pmatrix}
+    +
+    \begin{pmatrix}
+      x^{i-1} \\
+      0
+    \end{pmatrix}
+    +
+    \sum_{t=0}^{q}
+    \begin{pmatrix}
+      k_{i-1,2t} \\
+      k_{i-1,2t+1}
+    \end{pmatrix}
+  \]
+  for $0 \le q < 2$ where $x^{i-1}$ is an element of GF($2^4$).
+\end{frame}
+
+\begin{frame}
+  \frametitle{Eliminating Auxiliary Variables}
+  \begin{footnotesize}
+  \begin{align*}
+    f_1 &= c0 \oplus b_2 b_1 b_0 \oplus b_3 b_2 b_1 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3, \\
+    f_2 &= c1 \oplus b_3 b_1 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_1 \oplus b_3, \\
+    f_3 &= c2 \oplus b_3 b_2 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_3 b_0 \oplus b_2 \oplus b_3, \\
+    f_4 &= c3 \oplus b_3 b_2 b_1 \oplus b_3 b_0 \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_1 \oplus b_2 \oplus b_3, \\
+    f_5 &= b_3 b_2 b_1 b_0 \oplus b_2 b_1 b_0 \oplus b_3 b_1 b_0 \oplus b_3 b_2 b_0 \oplus b_3 b_2 b_1 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_0 \\
+        & \quad \quad \quad \quad \quad\! \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3 \oplus 1
+  \end{align*}
+\end{footnotesize}
+\end{frame}
+
+\section{Results of Experiments}
+
+\begin{frame}
+  \frametitle{Results of Experiments}
+  \setlength{\epigraphwidth}{0.8\textwidth}
+
+  \epigraph{``Computers are useless.
+    They can only give you answers.''}{Pablo Picasso\\
+    The Paris Review 32}
+\end{frame}
+
+\begin{frame}
+  \begin{scriptsize}
+    \begin{table}[h]
+      \catcode`\-=12
+      \centering
+      \caption{Initial experiments with systems containing auxiliary variables.}
+      \begin{tabular}{c c c c c c c }
+        \toprule
+        Cipher & \mc{Key \\ bits} & Vars & Polys & \multicolumn{2}{c}{F4} & SAT  \\
+        \cmidrule(rl){5-6} \cmidrule(rl){7-7}
+               &                 &      &       & Time & Mem.   & Time \\
+        \midrule
+        SR(1, 2, 2, 4)  & 16  & 72  & 120  & \SI{1}{\s}  & \SI{33}{\MA\B}  & \SI{2}{\s}    \\
+        SR(2, 2, 2, 4)  & 16  & 128 & 224  & \SI{19}{\s} & \SI{848}{\MA\B} & \SI{12}{\s}   \\
+        SR(3, 2, 2, 4)  & 16  & 184 & 328  & \SI{4}{\h}  & \SI{76}{\GA\B}  & \SI{17}{\s}   \\
+        SR(4, 2, 2, 4)  & 16  & 240 & 432  &     ---     &       ---       & \SI{27}{\s}   \\
+        SR(10, 2, 2, 4) & 16  & 576 & 1056 &     ---     &       ---       & \SI{50}{\s}   \\
+
+        SR(1, 4, 2, 4)  & 32  & 144 & 240  & \SI{48}{\s} & \SI{981}{\MA\B} & \SI{9}{\s}    \\
+        SR(2, 4, 2, 4)  & 32  & 256 & 448  &     ---     &       ---       & \SI{1.5}{\m}  \\
+        SR(3, 4, 2, 4)  & 32  & 368 & 656  &     ---     &       ---       & \SI{63}{\h}  \\
+
+        SR(1, 2, 4, 4)  & 32  & 136 & 216  & \SI{3}{\s}  & \SI{67}{\MA\B}  & \SI{11}{\s}   \\
+        SR(2, 2, 4, 4)  & 32  & 240 & 400  &     ---     &       ---       & \SI{33}{\s}   \\
+        SR(3, 2, 4, 4)  & 32  & 344 & 584  &     ---     &       ---       & \SI{15.5}{\m} \\
+        SR(4, 2, 4, 4)  & 32  & 448 & 768  &     ---     &       ---       & \SI{34}{\h}   \\
+
+        SR(1, 4, 4, 4)  & 64  & 272 & 432  &     ---     &       ---       & \SI{2.5}{\m}  \\
+
+        SR(1, 2, 2, 8)  & 32  & 144 & 240  & \SI{1}{\m}  & \SI{2.2}{\GA\B} & \SI{22}{\s}   \\
+        SR(2, 2, 2, 8)  & 32  & 256 & 448  &     ---     &       ---       & \SI{11.5}{\m} \\
+
+        SR(1, 4, 2, 8)  & 64  & 288 & 480  &     ---     &       ---       & \SI{41.5}{\m} \\
+
+        SR(1, 2, 4, 8)  & 64  & 272 & 432  &     ---     &       ---       & \SI{4}{\m}    \\
+
+        SR(1, 4, 4, 8)  & 128 & 544 & 864  &     ---     &       ---       & ---           \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+  \end{scriptsize}
+\end{frame}
+
+\begin{frame}
+  \begin{small}
+  \ctable[
+  caption = Experiments with systems with no auxiliary variables.,
+  label = tab:key,
+  pos = h,
+  ]{c c c c c c c}{
+    \tnote[a]{Preprocessing Time --- the time required to obtain the system}
+    \tnote[b]{Average number of Monomials per Polynomial}
+  }{
+    \FL
+    Cipher & \mc{Key \\ bits} & PT \tmark[a] & AMP \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
+    \cmidrule(rl){5-6} \cmidrule(rl){7-7}
+           &                 &              &                & Time & Mem.   & Time
+    \ML
+    SR(1, 2, 2, 4)  & 16 & \SI{1}{\s}   & 20    & \SI{1}{\s}   & \SI{33}{\MA\B}   & \SI{1}{\s}   \NN
+    SR(2, 2, 2, 4)  & 16 & \SI{1}{\s}   & 2475  & \SI{2.5}{\m} & \SI{4.8}{\GA\B}  & \SI{1}{\m}   \NN
+    SR(3, 2, 2, 4)  & 16 & \SI{8}{\s}   & 32784 & \SI{8.5}{\m} & \SI{18.5}{\GA\B} & \SI{13}{\m}  \NN
+    SR(10, 2, 2, 4) & 16 & \SI{2.5}{\m} & 32814 & \SI{9}{\m}   & \SI{19.5}{\GA\B} & \SI{14}{\m}  \NN
+
+    SR(1, 4, 2, 4)  & 32 & \SI{1}{\s}   & 37    & \SI{55}{\s}  & \SI{1.2}{\GA\B}  & \SI{1}{\s}   \NN
+                            
+    SR(1, 2, 4, 4)  & 32 & \SI{1}{\s}   & 23    & \SI{13}{\s}  & \SI{671}{\MA\B } & \SI{1}{\s}   \NN
+                            
+    SR(1, 4, 4, 4)  & 64 & \SI{4}{\s}   & 40    & ---          & ---              & \SI{2}{\m}   \NN
+                            
+    SR(1, 2, 2, 8)  & 32 & \SI{8}{\s}   & 314   & ---          & ---              & \SI{1.5}{\m} \NN
+                            
+    SR(1, 4, 2, 8)  & 64 & \SI{18}{\s}  & 567   & ---          & ---              & \SI{33}{\m}  \NN
+                            
+    SR(1, 2, 4, 8)  & 64 & \SI{14}{\s}  & 348   & ---          & ---              & \SI{1.5}{\h}
+    \LL
+  }
+\end{small}
+\end{frame}
+
+\begin{frame}
+  \begin{table}[h]
+  \catcode`\-=12
+  \caption{Distribution of monomials of a given degree in SR(3, 2, 2, 4).}
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{c c c c c c c c c c c c c c c c c c c}  
+    \toprule
+    Poly & \multicolumn{17}{c}{Number of monomials of the given degree}  \\
+           \cmidrule(rl){2-19}
+         & 0   & 1  & 2  & 3   & 4   & 5    & 6    & 7    & 8    & 9    & 10   & 11   & 12  & 13  & 14 & 15 & 16  & all   \\
+    \midrule
+    1    & 0   & 6  & 62 & 277 & 939 & 2177 & 3965 & 5820 & 6500 & 5769 & 4001 & 2201 & 893 & 262 & 55 & 9  & 1   & 32937 \\
+    2    & 1   & 9  & 55 & 295 & 906 & 2154 & 3931 & 5780 & 6519 & 5790 & 3990 & 2212 & 902 & 279 & 51 & 4  & 0   & 32878 \\
+    3    & 1   & 7  & 57 & 277 & 908 & 2199 & 4010 & 5653 & 6510 & 5685 & 3978 & 2232 & 912 & 277 & 60 & 7  & 0   & 32773 \\
+    4    & 0   & 7  & 66 & 276 & 940 & 2159 & 3997 & 5759 & 6514 & 5737 & 3979 & 2260 & 939 & 268 & 59 & 13 & 0   & 32973 \\
+    5    & 1   & 11 & 69 & 268 & 940 & 2244 & 4023 & 5701 & 6440 & 5738 & 4009 & 2142 & 892 & 262 & 69 & 6  & 1   & 32816 \\
+    6    & 1   & 5  & 59 & 286 & 940 & 2169 & 4067 & 5692 & 6399 & 5830 & 4074 & 2152 & 917 & 269 & 59 & 8  & 1   & 32928 \\
+    7    & 0   & 8  & 67 & 276 & 904 & 2236 & 3990 & 5634 & 6407 & 5764 & 4034 & 2164 & 914 & 259 & 58 & 2  & 1   & 32718 \\
+    8    & 1   & 11 & 61 & 281 & 908 & 2201 & 4045 & 5637 & 6305 & 5775 & 3974 & 2208 & 919 & 285 & 53 & 7  & 1   & 32672 \\
+    9    & 1   & 6  & 57 & 277 & 869 & 2202 & 4064 & 5775 & 6359 & 5676 & 4053 & 2182 & 925 & 302 & 58 & 8  & 1   & 32815 \\
+    10   & 1   & 9  & 47 & 277 & 937 & 2185 & 4012 & 5718 & 6359 & 5713 & 4027 & 2191 & 907 & 260 & 56 & 10 & 1   & 32710 \\
+    11   & 1   & 8  & 68 & 293 & 907 & 2226 & 3985 & 5698 & 6490 & 5747 & 4023 & 2139 & 903 & 287 & 57 & 6  & 0   & 32838 \\
+    12   & 0   & 8  & 54 & 293 & 926 & 2167 & 3948 & 5693 & 6330 & 5665 & 4038 & 2172 & 935 & 294 & 62 & 10 & 0   & 32595 \\
+    13   & 1   & 7  & 59 & 287 & 918 & 2230 & 4067 & 5804 & 6505 & 5700 & 4035 & 2208 & 879 & 267 & 58 & 11 & 1   & 33037 \\
+    14   & 1   & 10 & 46 & 260 & 902 & 2173 & 3957 & 5789 & 6446 & 5739 & 4080 & 2237 & 885 & 270 & 65 & 10 & 1   & 32871 \\
+    15   & 1   & 7  & 57 & 275 & 922 & 2189 & 4037 & 5793 & 6358 & 5721 & 3989 & 2224 & 880 & 294 & 61 & 3  & 0   & 32811 \\
+    16   & 0   & 10 & 57 & 260 & 905 & 2174 & 4057 & 5741 & 6533 & 5824 & 3942 & 2180 & 939 & 264 & 76 & 7  & 1   & 32970 \\
+    \cmidrule(rl){1-19}
+    Avg. & 0.7 & 8  & 59 & 279 & 917 & 2193 & 4010 & 5730 & 6436 & 5742 & 4014 & 2194 & 909 & 275 & 60 & 8  & 0.6 & 32834 \\
+    Exp. & 0.5 & 8  & 60 & 280 & 910 & 2184 & 4004 & 5720 & 6435 & 5720 & 4004 & 2184 & 910 & 280 & 60 & 8  & 0.5 & 32768 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+\end{frame}
+
+\begin{frame}
+  \begin{footnotesize}
+  \ctable[
+  caption = Experiments with two combined systems.,
+  label = tab:combo,
+  pos = h,
+  ]{c c c c c c c}{
+    \tnote[a]{Preprocessing Time --- the time required to obtain the system}
+    \tnote[b]{Average number of Monomials per Polynomial}
+  }{
+    \FL
+    Cipher & \mc{Key \\ bits} & PT \tmark[a] & AMP \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
+    \cmidrule(rl){5-6} \cmidrule(rl){7-7}
+           &                 &              &               & Time & Mem.   & Time
+    \ML
+    SR(1, 2, 2, 4)  & 16  & \SI{1}{\s}  & 21    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
+    SR(2, 2, 2, 4)  & 16  & \SI{2}{\s}  & 2469  & \SI{5}{\s}  & \SI{100}{\MA\B}  & \SI{1}{\m}    \NN
+    SR(3, 2, 2, 4)  & 16  & \SI{9}{\s}  & 32798 & \SI{13}{\m} & \SI{19.8}{\GA\B} & \SI{45.5}{\m} \NN
+    SR(10, 2, 2, 4) & 16  & \SI{3}{\m}  & 32774 & \SI{11}{\m} & \SI{25.5}{\GA\B} & \SI{31.5}{\m} \NN
+
+    SR(1, 4, 2, 4)  & 32  & \SI{2}{\s}  & 37    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
+    SR(2, 4, 2, 4)  & 32  & \SI{6}{\s}  & 33360 & ---         & ---              & ---           \NN
+                             
+    SR(1, 2, 4, 4)  & 32  & \SI{2}{\s}  & 23    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
+    SR(2, 2, 4, 4)  & 32  & \SI{3}{\s}  & 6701  & ---         & ---              & ---           \NN
+                             
+    SR(1, 4, 4, 4)  & 64  & \SI{4}{\s}  & 39    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{2}{\s}    \NN
+                             
+    SR(1, 2, 2, 8)  & 32  & \SI{10}{\s} & 316   & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{8}{\s}    \NN
+                             
+    SR(1, 4, 2, 8)  & 64  & \SI{18}{\s} & 568   & \SI{2}{\s}  & \SI{33}{\MA\B}   & \SI{17}{\s}   \NN
+                             
+    SR(1, 2, 4, 8)  & 64  & \SI{15}{\s} & 348   & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{17}{\s}   \NN
+
+    SR(1, 4, 4, 8)  & 128 & \SI{34}{\s} & 599   & \SI{4}{\s}  & \SI{33}{\MA\B}   & \SI{35}{\s}   
+    \LL
+}
+\end{footnotesize}
+\end{frame}
+
+\begin{frame}
+  \begin{footnotesize}
+  \ctable[
+  caption = Experiments with reduced polynomial systems.,
+  label = tab:red,
+  pos = h,
+  ]{c c c c c c c c}{
+    \tnote[a]{Preprocessing Time --- the time required to obtain the system}
+    \tnote[b]{Average number of Monomials per Polynomial after Reduction}
+    \tnote[c]{Number of polynomial systems for reduction}
+  }{
+    \FL
+    Cipher & \mc{Key \\ bits} & PT \tmark[a] & AMPR \tmark[b]  & $l$ \tmark[c] & \multicolumn{2}{c}{F4} & SAT \NN
+    \cmidrule(rl){6-7} \cmidrule(rl){8-8}
+           &                  &              &                 &               & Time & Mem.            & Time
+    \ML
+    SR(2, 2, 2, 4) & 16 & \SI{5}{\s}  & 601   & 1 & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{29}{\s}   \NN
+    SR(2, 2, 2, 4) & 16 & \SI{5}{\s}  & 519   & 5 & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{24}{\s}   \NN
+    SR(3, 2, 2, 4) & 16 & \SI{25}{\s} & 32592 & 1 & \SI{16}{\m} & \SI{17.9}{\GA\B} & \SI{37.5}{\m} \NN
+    SR(3, 2, 2, 4) & 16 & \SI{40}{\s} & 32555 & 5 & \SI{18}{\m} & \SI{23.1}{\GA\B} & \SI{41}{\m}   \NN
+
+    SR(2, 4, 2, 4) & 32 & \SI{26}{\s} & 4938  & 1 & ---           & ---                & ---           \NN
+    SR(2, 4, 2, 4) & 32 & \SI{1}{\m}  & 4563  & 5 & ---           & ---                & ---           \NN
+    
+    SR(2, 2, 4, 4) & 32 & \SI{14}{\s} & 3410  & 1 & ---           & ---                & \SI{83}{\m}   \NN
+    SR(2, 2, 4, 4) & 32 & \SI{18}{\s} & 1192  & 5 & \SI{60}{\m} & \SI{34.5}{\GA\B} & \SI{50}{\m}  
+    \LL
+  }
+\end{footnotesize}
+\end{frame}
+
+
+\begin{frame}
+  \begin{figure}[h]
+    \centering
+    \includegraphics[width=.9\textwidth]{2244}
+    \caption{Frequencies of the key variables for five instances of SR(2, 2, 4,
+      4). The variables are ordered according to their frequency.}
+  \end{figure}
+\end{frame}
+
+\begin{frame}
+  \begin{footnotesize}
+      \ctable[
+      caption = Experiments with reduced polynomial systems and guessed variables.,
+      label = tab:guess,
+      pos = h,
+      ]{c c c c c c}{
+        \tnote[a]{Preprocessing Time --- the time required to obtain the system}
+      }{
+        \FL
+        Cipher & \mc{Key \\ bits} & PT \tmark[a] &  \multicolumn{2}{c}{F4} & SAT \NN
+        \cmidrule(rl){4-5} \cmidrule(rl){6-6}
+        &                 &              &  Time & Mem.   & Time
+        \ML
+        SR(3, 2, 2, 4) & 16 & \SI{8}{\m}   & \SI{6}{\s}  & \SI{33}{\MA\B}  & \SI{35}{\s} \NN
+
+        SR(2, 4, 2, 4) & 32 & \SI{2.5}{\m} & \SI{43}{\s} & \SI{620}{\MA\B} & \SI{9}{\m}  \NN
+        
+        SR(2, 2, 4, 4) & 32 & \SI{31}{\s}  & \SI{14}{\s} & \SI{72}{\MA\B}  & \SI{5.5}{\m}  
+        \LL
+      }
+  \end{footnotesize}
+\end{frame}
+
+% \Subsection{Results of Experiments}
+
+% \begin{frame}
+% \frametitle{Contributions of the Thesis}
+% \begin{enumerate}
+% \item Contribution 1
+% \begin{itemize}
+% \item ...
+% \item ...
+% \item ...
+% \end{itemize}
+% \vspace*{.5cm}
+% \item Contribution 2
+% \begin{itemize}
+% \item ...
+% \item ...
+% \item ...
+% \end{itemize}
+% \vspace*{.5cm}
+% \item Contribution 3
+% \begin{itemize}
+% \item ...
+% \item ...
+% \item ...
+% \end{itemize}
+% \end{enumerate}
+% \end{frame}
+
+% \section{Main Contents}
+% \subsection*{Contribution 1}
+% \begin{frame}
+% \frametitle{Contribution 1}
+% \framesubtitle{Colored Block Demonstration}
+% Find below a demonstration of {\tt alertblock} environment that makes a red emphasized box. Use {\tt block} environment to get a blue one, or {\tt exampleblock} for a green one.
+% \begin{alertblock}{Amdahl's law}
+% \begin{equation}
+% s=\frac{1}{1-F_E+\displaystyle\frac{F_E}{S_E}}\quad {\rm for}\quad 0\leq F_E\leq 1,\;S_E>0.
+% \end{equation}
+% \end{alertblock}
+% \end{frame}
+
+% \begin{frame}
+% \frametitle{Contribution 2}
+% \framesubtitle{Columns Demonstration}
+% \begin{columns}
+% \begin{column}[t]{4cm}
+% \begin{enumerate}
+% \item first column content
+% \item first column content
+% \item first column content
+% \item first column content
+% \item first column content
+% \item first column content
+% \end{enumerate}
+% \end{column}
+% \begin{column}[t]{6cm}
+% \begin{figure}[htb]
+% \begin{center}
+% \includegraphics[width=2cm]{fig/LogoCVUT.pdf}
+% \end{center}
+% \caption{Logo \v{C}VUT.}
+% \end{figure}
+% \end{column}
+% \end{columns}
+% \end{frame}
+
+% \begin{frame}[allowframebreaks]
+% \frametitle{Contribution 3}
+% \framesubtitle{Other Demonstrations}
+% \begin{enumerate}
+% \item Use {\tt \char92 alert\char123emphasized\char125} to get \alert{emphasized} text.
+% \item Use {\tt \char92 begin\char123frame\char125\char91allowframebreaks\char93} to get a slide where {\tt\char92pagebreak} starts a new slide with the same name, such as this one. Note that the enumeration continues on the second page.
+% \pagebreak
+% \item This item continues from the previous slide.
+% \end{enumerate}
+% \end{frame}
+
+% \section{Summary}
+% \subsection*{Summary}
+% \begin{frame}
+% \frametitle{Summary}
+% \begin{enumerate}
+% \item Briefly summarize your results here.
+% \end{enumerate}
+% \end{frame}
+
+% \subsection*{Contributions}
+% \begin{frame}
+% \frametitle{Contributions of the Thesis}
+% Brifly remind your contributions AGAIN!
+% \bigskip
+% \begin{enumerate}
+% \item Contribution 1
+% \begin{itemize}
+% \item ...
+% \item ...
+% \end{itemize}
+% \vspace*{.5cm}
+% \item Contribution 2
+% \begin{itemize}
+% \item ...
+% \item ...
+% \end{itemize}
+% \vspace*{.5cm}
+% \item Contribution 3
+% \begin{itemize}
+% \item ...
+% \item ...
+% \end{itemize}
+% \end{enumerate}
+% \end{frame}
+
+
+% \section*{Discussion}
+% \subsection*{Discussion}
+% \begin{frame}
+% \begin{center}
+% \vspace*{1cm}
+% {\bf Thank you for your attention!}\\
+% \vspace*{2cm}
+% {\bf\Large \FirstName{} \LastName{}}\\
+% {\tt \Email}
+% \vspace*{1cm}
+% \end{center}
+% \vfill
+% {\tiny {\bf Acknowledgement:} This research has been partially supported by the Ministry of Education, Youth, and Sport of the Czech Republic under research program MSM 6840770014. \fcolorbox{black}{green}{IF \the\day.\the\month.\the\year{} $\geq$ 31.12.2011 UPDATE MSM 6840770014}.}
+% \end{frame}
+%
+% \appendix
+% \section{Opponent 1}
+% \subsection{Remark 1}
+% \begin{frame}
+% \begin{block}{Remark 1}
+% % \begin{otherlanguage}{slovak}
+% % Za určitý nedostatok \uv{rozhľadu} dizertanta považujem, že ... Čo vie o tejto oblasti dizertant?
+% % \end{otherlanguage}
+% \end{block}
+% \begin{exampleblock}{Comment}
+% % \begin{otherlanguage}{czech}
+% % V práci není rozebírána ... S panem prof. souhlasím, že oblast ... může být inspirující pro další práci a děkuji za tuto připomínku.
+% % \end{otherlanguage}
+% \end{exampleblock}
+% \end{frame}
+% %%%%%%%%%%%%%%%%%%
+% \subsection{Remark 2}
+% \begin{frame}
+% \begin{block}{Remark 2}
+% % \begin{otherlanguage}{slovak}
+% % Predpokladal som, že ..., ich prehľad a posúdenie vhodnosťi chýbalo v práci.
+% % \end{otherlanguage}
+% \end{block}
+% \begin{exampleblock}{Comment}
+% % \begin{otherlanguage}{czech}
+% % Takový přehled metod opravdu v práci není... Toto je jedna z věcí, kterou mám na seznamu věcí pro další výzkum.
+% % \end{otherlanguage}
+% \end{exampleblock}
+% \end{frame}
+
+
+% \section{Opponent 2}
+% \subsection{Remark 1}
+% \begin{frame}
+% \begin{block}{Remark 1}
+% % \begin{otherlanguage}{czech}
+% % Citovaný standard IEEE 754 z roku 1985 je zastaralý, v roce 2008 byl nahrazen novým, který používá mj. i poněkud jinou terminologii.
+% % \end{otherlanguage}
+% \end{block}
+% \begin{exampleblock}{Comment}
+% % \begin{otherlanguage}{czech}
+% % Děkuji mnohokrát za upozornění. Uniklo mi, že již vyšel nový standard IEEE 754-2008.
+% % \end{otherlanguage}
+% \end{exampleblock}
+% \end{frame}
+
+% \section{Opponent 3}
+% \subsection{Remark 1}
+% \begin{frame}
+% \begin{block}{Remark 1}
+% ...
+% \end{block}
+% % \begin{exampleblock}{Odpověď}
+% % \begin{otherlanguage}{czech}
+% % ...
+% % \end{otherlanguage}
+% % \end{exampleblock}
+% \end{frame}
+
+
+\end{document}
