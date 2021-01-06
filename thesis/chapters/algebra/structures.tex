@@ -123,8 +123,8 @@ under multiplication by any $r \in R$.
       \end{eqnarray*}
       Adding the additive inverse of $a$ on both sides gives $a \cdot 0 = 0$. Since
       $R$ is commutative, $0 \cdot a = 0$ also holds.
-    \item Considering the previous proof, by (i) of definition \ref{ring_df}, we
-      know that $0 \in R$ and by (ii) of definition \ref{ideal_df}, we get $0 \cdot a =
+    \item Considering the previous proof, by (i) of Definition \ref{ring_df}, we
+      know that $0 \in R$ and by (ii) of Definition \ref{ideal_df}, we get $0 \cdot a =
       0 \in I$ for any $a \in I$.
     \item Since $1$ is the multiplicative identity, we have $1 \cdot r = r \in I$ for
       all $r \in R$ and thus $I = R$. \qedhere
@@ -140,7 +140,7 @@ under multiplication by any $r \in R$.
   a given integer $n \in \mathbb{Z}$. The exact set of integers that we identify
   with $0$ in $\mathbb{Z}_n$ is the set $n \mathbb{Z} = \set*{nm\ |\ m \in
     \mathbb{Z}}$. This set meets the criteria for being an ideal ((i) and (ii)
-  of definition \ref{ideal_df}) of $\mathbb{Z}$ and its elements ``behave'' like
+  of Definition \ref{ideal_df}) of $\mathbb{Z}$ and its elements ``behave'' like
   $0$ in $\mathbb{Z}$: adding two elements of $n \mathbb{Z}$ yields another
   element of $n \mathbb{Z}$ and multiplying any element of $n \mathbb{Z}$ again
   yields an element of $n \mathbb{Z}$.
@@ -234,9 +234,10 @@ Proposition \ref{pr:extension_field}.
 % \end{df}
 
 % \begin{e}
-%   Let $F$ be a field and $1 \le n \in \mathbb{N}$. Define an addition on $F^n$ by
-%   setting \[\left( v_1, \ldots, v_n \right) + \left( w_1, \ldots, w_n \right) = \left(
-%       v_1 + w_1, \ldots, v_n + w_n\right)\] where $v_i, w_i \in F$ for $1 \le i \le n$.
+%   Let $F$ be a field and $1 \le n \in \mathbb{N}_{>0}$. Define an addition on
+%   $F^n$ by setting \[\left( v_1, \ldots, v_n \right) + \left( w_1, \ldots, w_n \right) =
+%     \left( v_1 + w_1, \ldots, v_n + w_n\right)\] where $v_i, w_i \in F$ for $1 \le i \le
+%   n$.
 % \end{e}
 
 
@@ -306,14 +307,6 @@ following way.
 
 Note that addition consists of adding the coefficients of like powers of $x$.
 
-\begin{df}
-  Let $f = \sum c_\alpha x^\alpha \ne 0 \in \F\!\left[\textbf{x} \right]$ be a
-  non-zero polynomial. The \textbf{total degree} or \textbf{degree} of $f$,
-  denoted deg$\left( f \right)$, is the maximum $\lvert x^\alpha \rvert$ such
-  that the corresponding coefficient $c_\alpha$ is nonzero. The degree of $0$ is
-  undefined.
-\end{df}
-
 The set of all polynomials in $x_1, \ldots, x_n$ with coefficients in a field $\F$
 will be denoted $\F\!\left[ x_1, \ldots, x_n \right]$. When the particular variables
 are of no relevance, we will denote the set by $\F\!\left[\mathbf{x} \right]$
@@ -321,6 +314,14 @@ for short. We will also employ the standard letters $x, y$ and $z$ instead of
 $x_1, x_2$ and $ x_3$ when we discuss illustrative polynomials. Polynomials of
 one variable, called univariate polynomials, will be denoted by $f\!\left( x
 \right) \in \F\!\left[ x \right]$.
+
+\begin{df}
+  Let $f = \sum c_\alpha x^\alpha \ne 0 \in \F\!\left[\textbf{x} \right]$ be a
+  non-zero polynomial. The \textbf{total degree} or \textbf{degree} of $f$,
+  denoted deg$\left( f \right)$, is the maximum $\lvert x^\alpha \rvert$ such
+  that the corresponding coefficient $c_\alpha$ is nonzero. The degree of $0$ is
+  undefined.
+\end{df}
 
 Let $f,g \in \F\!\left[ \mathbf{x} \right]$ be polynomials. We say that $f$
 \emph{divides} $g$ and write $f \mid g$ if $g = fh$ for some polynomial $h \in
@@ -417,17 +418,17 @@ well.
 Solving an equation that can be expressed as a polynomial in multiple variables
 can be seen as finding the zero points of the corresponding polynomial. Affine
 varieties generalize this notion to systems of polynomial equations. Considering
-remark \ref{poly_re}, we may also see varieties as geometric objects, which is
+Remark \ref{poly_re}, we may also see varieties as geometric objects, which is
 briefly illustrated by the following example:
 
 \begin{e}
-  Consider the real coordinate space $\mathbb{R}^2$ and the polynomial $f =
-  f\!\left( x^2 + y^2 - 1 \right)$. The variety $V\!\left( f \right)$ is the
+  Consider the real coordinate space $\mathbb{R}^2$ and the polynomial $f(x, y)
+  = f\!\left( x^2 + y^2 - 1 \right)$. The variety $V\!\left( f \right)$ is the
   unit circle centered at the origin.
 \end{e}
 
 We will use the following lemma to show that a given ideal is contained in
-another one. This is useful for proving the equality of two ideals in example
+another one. This is useful for proving the equality of two ideals in Example
 \ref{ideal_e}.
 
 \begin{lm}
@@ -460,11 +461,11 @@ another one. This is useful for proving the equality of two ideals in example
   {x + y, x - y} \rangle$.
 
   We see that $x + y \in \langle {x, y} \rangle$ and $x - y \in \langle {x, y}
-  \rangle$, so by lemma \ref{ideal_lm}, $\langle {x + y, x - y} \rangle
+  \rangle$, so by Lemma \ref{ideal_lm}, $\langle {x + y, x - y} \rangle
   \subseteq \langle {x, y} \rangle$. Similarly, both $x = \frac{1}{2}\!\left( x
     + y \right) + \frac{1}{2}\!\left( x - y \right)$ and $y =
   \frac{1}{2}\!\left( x + y \right) - \frac{1}{2}\!\left( x - y \right)$ are in
-  $\langle {x + y, x - y} \rangle$ so that by lemma \ref{ideal_lm}, $\langle {x,
+  $\langle {x + y, x - y} \rangle$ so that by Lemma \ref{ideal_lm}, $\langle {x,
     y} \rangle \subseteq \langle {x + y, x - y} \rangle$ and the equality
   follows.
 \end{e}
@@ -538,9 +539,9 @@ A system of multivariate equations can be seen as an ideal basis. Propositions
 the original system to another one while keeping the exact same solution set. We
 will model our cipher as system of polynomial equations and then we will
 transform this system into a new one which will be solvable in linear time. We
-will show that a Gröbner basis is the new system and that the transformation
-will be the most demanding part of the computation as regards both time and
-memory.
+will show that a specific Gröbner basis can be the new system and that the
+transformation will be the most demanding part of the computation as regards
+both time and memory.
 
 \begin{df}
   Let $V \subseteq \F^n$ be an affine variety. We define

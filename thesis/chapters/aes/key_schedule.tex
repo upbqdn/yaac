@@ -44,27 +44,22 @@ $x^{j - 1} \in \text{GF}(2^8)$) being the powers of $02_{16} \in \text{GF}(2^8)$
     \Function{ExpandKey}{$\mathit{key}$}
     \State word $\mathit{expKey}[44]$
 
-    \State
     \For{$i \gets 0$ to 3}
     \State $\mathit{expKey}[i] \gets$
     word($\mathit{key}[4 \cdot i]$, $\mathit{key}[4 \cdot i + 1]$, $\mathit{key}[4 \cdot i + 2]$,
     $\mathit{key}[4 \cdot i + 3]$)
     \EndFor
 
-    \State
     \For{$i \gets 4$ to 43}
     \State $\mathit{tmp} \gets \mathit{expKey}[i - 1]$
 
-    \State
     \If{$i \equiv 0 \pmod{4}$}
     \State $\mathit{tmp} \gets$ SubWord(RotWord($\mathit{tmp}$)) $\oplus\ \mathit{Rcon}[i / 4]$
     \EndIf
 
-    \State
     \State $\mathit{expKey} \gets \mathit{expKey}[i - 4] \oplus \textit{tmp} $
     \EndFor
 
-    \State
     \State \Return $\mathit{expKey}$
     \EndFunction
   \end{algorithmic}

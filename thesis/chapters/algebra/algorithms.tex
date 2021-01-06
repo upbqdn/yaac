@@ -85,7 +85,7 @@ into $B$ on line 17. The algorithm ends when all pairs in $B$ have been
 processed. In our case, the while loop starts by selecting all pairs with the
 minimal degree in the set $B$. The degree of a pair $\set*{i, j}$ is defined as
 \[
-  \deg{\set*{i, j}} = \dg{\lcm{\LM{f_i},  \LM{f_j}}} \in \Nat.
+  \deg{\set*{i, j}} = \dg{\lcm{\LM{f_i},  \LM{f_j}}} \in \N.
 \]
 This selection is called the \textit{normal selection strategy} and it is
 recommended by Faugère. Other strategies are possible too though. The value $d$
@@ -192,7 +192,7 @@ $G$ as described at the end of the previous paragraph.
     \State $B \gets \{\{i, j\} \mid 1 \le i < j \le m\}$
 
     \While{$B \neq \emptyset$}
-    \State $d \gets \Min{\dg{\set*{i, j}} \in \Nat \mid \set*{i, j} \in B}$
+    \State $d \gets \Min{\dg{\set*{i, j}} \in \N \mid \set*{i, j} \in B}$
     \State $B' \gets \set*{\set*{i, j} \in B \sdel \dg{\set*{i, j}} = d}$
     \State $B \gets B~\backslash~B'$
     \State $L \gets \set*{\dfrac{\lcm{\LM{f_i},\;\LM{f_j}}}{\LT{f_i}} \cdot f_i \sdel \set*{i, j} \in B'}$

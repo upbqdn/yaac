@@ -11,7 +11,7 @@ definition of Gröbner bases.
   on $\Mx$.
   ~\begin{enumerate}[label=(\roman*)]
   \item The \textbf{multidegree} of $h$ is multideg($h$) = max($\alpha \in
-    \mathbb{N}_0^n\ |\ a_\alpha \neq 0$). The maximum is taken with respect to $\succeq$.
+    \mathbb{N}_0^n\ |\ c_\alpha \neq 0$). The maximum is taken with respect to $\succeq$.
   \item The \textbf{leading coefficient} of $h$ is LC($h$) =
     $c_{\text{multideg}\left( h \right)} \in \F$.
   \item $\LC{F} = \set*{\LC{f} \mid f \in F}$.
@@ -25,7 +25,7 @@ definition of Gröbner bases.
   \[
     M(F) = \bigcup\limits_{f \in F} M(f)
   \]
-  denotes the set of all monomials contained in some $f \in F$.
+  denotes the set of all monomials contained in all $f \in F$.
 \end{df}
 
 \begin{e}
@@ -57,7 +57,7 @@ in univariate polynomial rings for construction of finite fields.
 \end{thm}
 
 \begin{p}
-  We can use algorithm \ref{alg:unidiv} for finding the polynomials $q$ and $r$.
+  We can use Algorithm \ref{alg:unidiv} for finding the polynomials $q$ and $r$.
   The proof of correctness and termination can be found in \cite[p. 39]{iva}.
 \end{p}
 
@@ -91,8 +91,8 @@ in univariate polynomial rings for construction of finite fields.
   quotient ring $\F\!\left[ x \right] / \langle f\!\left( x \right) \rangle$ can
   be written as univariate polynomials \[c_{d-1} x^{d-1} + \ldots + c_1 x + c_0 \]
   in $\F\!\left[ x \right]$ of degree less than $d$. In this quotient ring, we
-  can use addition from definition \ref{df:poly_op} (i). However, we define
-  multiplication by applying theorem \ref{thm:unidiv} in the following way. Let
+  can use addition from Definition \ref{df:poly_op} (i). However, we define
+  multiplication by applying Theorem \ref{thm:unidiv} in the following way. Let
   us have two univariate polynomials $g\!\left( x \right), h\!\left( x \right)
   \in \F\!\left( x \right)$. There must exist another two univariate polynomials
   $q\!\left( x \right), r\!\left( x \right) \in \F\!\left( x \right)$ such that
@@ -106,7 +106,7 @@ in univariate polynomial rings for construction of finite fields.
   \label{pr:quotient}
   Let $\F$ be a finite field of order $q = p^n$ and $f\!\left( x \right) \in
   \F\!\left[x \right]$ a univariate polynomial of degree $d$. The quotient ring
-  $\F\!\left[ x \right] / \langle f\!\left( x \right) \rangle$, as constructed in example
+  $\F\!\left[ x \right] / \langle f\!\left( x \right) \rangle$, as constructed in Example
   \ref{e:quotient}, is a finite field of order $q^d = p^{nd}$ if and only if
   $f\!\left( x \right)$ is irreducible over $\F\!\left[ x \right]$.
 \end{pr}
@@ -114,7 +114,7 @@ in univariate polynomial rings for construction of finite fields.
 \begin{p}
   The proof requires introducing further concepts and can be found in
   \cite[Chapter 1.3]{lidl}. Let us provide an intuitive insight though. We can
-  think of irreducible polynomials as a generalization of primes. Recall example
+  think of irreducible polynomials as a generalization of primes. Recall Example
   \ref{e:ff} (iii), where the primality of the modulus ensured that each
   non-zero element had its multiplicative inverse. The situation is similar in
   this case as well and we can find the inverses by leveraging the extended
@@ -160,7 +160,7 @@ Gröbner bases.
 \end{thm}
 
 \begin{p}
-  We can use algorithm \ref{alg:muldiv} for finding the polynomials $q_i$ and
+  We can use Algorithm \ref{alg:muldiv} for finding the polynomials $q_i$ and
   $r$. The proof of correctness and termination can be found in \cite[p.
   64]{iva}.
 \end{p}

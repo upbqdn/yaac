@@ -9,7 +9,7 @@ depicted in Figure \ref{fig:sbox}. We will refer to this operation by the term
   mapped to itself.
 \item Apply the following affine transformation over GF($2^8$):
   \[
-    b_i' = b_i \oplus b_{(i + 4) \text{mod} 8} \oplus b_{(i + 5)~\text{mod}~8}
+    b_i' = b_i \oplus b_{(i + 4)\text{ mod }8} \oplus b_{(i + 5)~\text{mod}~8}
     \oplus b_{(i + 6)~\text{mod}~8} \oplus b_{(i + 7)~\text{mod}~8} \oplus c_i,
   \]
   for $0 \le i < 8$, where $c = 63_{16}$ and $b_i \in \text{GF}(2)$.

@@ -9,17 +9,17 @@ brief thought experiment.
 Suppose we are in possession of a computer cluster with ten billion nodes, each
 of which runs at \SI{3.3}{\giga\hertz}. Also suppose that one use of the
 \mbox{AES-128} takes only one clock cycle on each node. Say that one year has
-around $3 \cdot 10^7$ seconds. Our little cluster will then go through $3 \cdot
-10^7 \cdot 3.3 \cdot 10^9 \cdot 10^{10} \approx 10^{27} \approx 2^{90}$ keys in
-one year. This means that in the worst case, the total time required to guess
-the correct key will be around $2^{38}$ years, which is about 250 billion; while
-the age of the universe is currently estimated to be around 13.8 billion years.
+around $3 \cdot 10^7$ seconds. Our cluster will then go through $3 \cdot 10^7 \cdot 3.3 \cdot
+10^9 \cdot 10^{10} \approx 10^{27} \approx 2^{90}$ keys in one year. This means that in the
+worst case, the total time required to guess the correct key will be around
+$2^{38}$ years, which is about 250 billion; while the age of the universe is
+currently estimated to be around 13.8 billion years.
 
 Now suppose that the average consumption of each node is only \SI{1}{\watt} and
 that \SI{1}{\kWh} of energy costs only \SI{0.01}{\eur} (the average price of
 \SI{1}{\kWh} for European household consumers is around \SI{0.2}{\eur} in 2020).
 This means that the energy cost required for our attack is around $10^{10} \cdot
-0.01 \cdot 24 \cdot 365 \cdot 2^{38} \approx$ \SI{e23}{\eur}.
+0.001 \cdot 0.01 \cdot 24 \cdot 365 \cdot 2^{38} \approx$ \SI{e20}{\eur}.
 
 A~quick estimate like this immediately leads to the conclusion that the
 feasibility of the classic brute-force approach is beyond reality. This striking
@@ -41,13 +41,13 @@ difference described in the following paragraph:
 
 As shown in Algorithm \ref{alg:aes}, the last round differs from the previous
 ones inasmuch as the \verb=MixColumns= operation is omitted in it. This omission
-is due to the design of the inverse AES. The new SR($n, r, c, e$) cipher keeps
-the \verb=MixColumns= operation in the last round. In section \ref{sec:aes},
-we saw that this operation is a linear transformation, so the overall complexity
-of the cryptanalysis of both ciphers remains the same, since a solution of a
-system of polynomial equations for one cipher would provide a solution for the
-other cipher. This omission is the only difference between the \mbox{AES-128}
-and SR($10, 4, 4, 8$).
+is due to the design of the inverse of the AES. The new SR($n, r, c, e$) cipher
+keeps the \verb=MixColumns= operation in the last round. In section
+\ref{sec:aes}, we saw that this operation is a linear transformation, so the
+overall complexity of the cryptanalysis of both ciphers remains the same, since
+a solution of a system of polynomial equations for one cipher would provide a
+solution for the other cipher. This omission is the only difference between the
+\mbox{AES-128} and SR($10, 4, 4, 8$).
 
 Let us now go through the scaled-down versions of the actual encryption
 operations used in SR($n, r, c, e$). The cipher operates over the field
@@ -63,7 +63,7 @@ following two transformations:
 \begin{enumerate}[label=(\roman*)]
 \item Take the multiplicative inverse in GF($2^4$), the element $0_{16}$ is mapped
   to itself.
-\item Similarly to expression \ref{eq:sbox}, apply the following affine
+\item Similarly to expression \eqref{eq:sbox}, apply the following affine
   transformation over GF($2^4$):
   \begin{equation}
     \label{eq:small_sbox}
@@ -100,7 +100,7 @@ following two transformations:
 The \verb=ShiftRows= operation cyclically rotates the row $i$ of the state by
 $i$ positions, $0 \le i < r - 1$. Notice that we index the rows from zero so
 that the first row is always left intact. When $r = 4$, we can use the matrix
-$R_4$ from \ref{eq:R_4}. When $r = 2$, the matrix to rotate a row becomes
+$R_4$ from \eqref{eq:R_4}. When $r = 2$, the matrix to rotate a row becomes
 \begin{equation*}
   \label{eq:R_2}
   R_2 =
@@ -109,7 +109,7 @@ $R_4$ from \ref{eq:R_4}. When $r = 2$, the matrix to rotate a row becomes
     1 & 0
   \end{pmatrix}.
 \end{equation*}
-When $c = 4$, we can use the matrix from expression \ref{eq:shiftrows} and
+When $c = 4$, we can use the matrix from expression \eqref{eq:shiftrows} and
 alternatively use $R_2$ instead of $R_4$ when $r = 2$. When $c = 2$, the
 expression simply becomes
 \begin{equation}
@@ -152,7 +152,7 @@ transformation:
   \end{pmatrix}
 \end{equation}
 for $0 \le j < 2$, which indexes the columns, similarly to expression
-\ref{eq:mixcol}. When $r = 1$, the matrix defining the \verb=MixColumns=
+\eqref{eq:mixcol}. When $r = 1$, the matrix defining the \verb=MixColumns=
 operation simply becomes $(1)$, so the operation has no effect.
 
 When $c = 4$, the new cipher uses the same key schedule as in the
@@ -161,7 +161,7 @@ depicted in Figure \ref{fig:1_2_keyschedule} left and right respectively.
 Similarly to the \mbox{AES-128}, the \verb=AddRoundKey= operation takes in $c$
 words of length $r$. Each word contains the elements of GF($2^e$). These
 elements are added to the state --- each word is added to a column of the state,
-as shown in formula \ref{eq:addRoundKey}. The \verb=RotWord= and \verb=SubWord=
+as shown in formula \eqref{eq:addRoundKey}. The \verb=RotWord= and \verb=SubWord=
 operations take in $r$-tuples containing the elements of GF($2^e$). The round
 constant array also contains $r$-tuples, in which the only non-zero element is
 the first one, namely $x^{j - 1} \in \text{GF}(2^e)$ being the powers of $x \in

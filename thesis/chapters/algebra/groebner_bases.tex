@@ -61,19 +61,18 @@ reducing each $g \in G$ by the set $G \ \backslash \ \set*{g}$.
 \end{thm}
 
 \begin{p}
-  We know that $G_l \subseteq I_l$ by construction, so we only need to show that
-  $\langle \LT{I_l} \rangle = \langle \LT{G_l} \rangle$ for a fixed $l$ between
-  0 and $n$. The inclusion $\langle \LT{I_l} \rangle \supseteq \langle \LT{G_l}
-  \rangle$ is evident and to prove $\langle \LT{I_l} \rangle \subseteq \langle
-  \LT{G_l} \rangle$, we need to show that for all $f \in I_l$ and some $g \in
-  G_l$, $\LT{f}$ is divisible by $\LT{g}$.
+  We know that $G_l \subseteq I_l$ by construction, so we only need to show that $\langle
+  \LT{I_l} \rangle = \langle \LT{G_l} \rangle$ for a fixed $l$ between 0 and $n$. The inclusion $\langle
+  \LT{I_l} \rangle \supseteq \langle \LT{G_l} \rangle$ is evident and to prove $\langle \LT{I_l} \rangle \subseteq \langle \LT{G_l}
+  \rangle$, we need to show that $\LT{g} \mid \LT{f}$ for an arbitrary $f \in I_l$ and some
+  $g \in G_l$,.
 
-  We know that $f \in I$, so $\LT{g} \mid \LT{f}$ for some $g \in G$ since $G$
-  is a Gröbner basis of $I$. Since $f \in I_l$, $\LT{g}$ must consist only of
-  $x_{l+1}, \ldots, x_n$. Now comes the crucial observation: since $x_1 \lex \cdots
-  \lex x_n$, any monomial involving any $\s[l]{x}$ is greater than all monomials
-  in $\F \! \left[ x_{l+1}, \ldots, x_n \right]$. We see that $g \in G_l$, which
-  proves the theorem.
+  We know that $f$ is also in $I$, so $\LT{g} \mid \LT{f}$ for some $g \in G$ since
+  $G$ is a Gröbner basis of $I$. Since $f \in I_l$, $\LT{g}$ must consist only of
+  $x_{l+1}, \ldots, x_n$. Now comes the crucial observation: since $x_1 \lex \cdots \lex
+  x_n$, any monomial involving any $\s[l]{x}$ is greater than all monomials in
+  $\F \! \left[ x_{l+1}, \ldots, x_n \right]$. We see that $g \in G_l$, which proves
+  the theorem.
 \end{p}
 
 Let us present the power of the Elimination Theorem on the following example.
@@ -104,7 +103,7 @@ Let us present the power of the Elimination Theorem on the following example.
 
 \begin{df}
   Let $\F_q \! \left[ \s{x} \right]$ be a polynomial ring over the finite field
-  $\F_q$ with order $q = p^m$ where $p \in \Prime$ and $m \in N^+$. The
+  $\F_q$ with order $q = p^m$ where $p \in \Prime$ and $m \in \mathbb{N}_{>0}$. The
   \textbf{field equations} of $\F_q$ are the polynomials $x_i^q - x_i$ for every
   $x_i \in \{\s{x}\}$.
 \end{df}

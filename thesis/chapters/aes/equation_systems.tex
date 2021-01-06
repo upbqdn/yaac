@@ -5,15 +5,15 @@ block is represented by the state, which is further divided into sub-blocks. The
 AES is also an example of an iterated substitution-permutation network where one
 iteration is split into three stages \cite{shannon}. The first stage is a local
 nonlinear transformation (substitution) of the sub-blocks of the state. This
-transformation is performed by the \verb=SubBytes= operation --- the s-box is
+transformation is performed by the \verb=SubBytes= operation --- the S-box is
 locally applied to each sub-block in order to substitute its value, while the
 mutual positions of the sub-blocks are left intact. This stage provides
 so-called confusion. The next stage is a global linear transformation of the
 state. This is performed by the \verb=ShiftRows= and \verb=MixColumns=
 operations, which are linear transformations over GF($2^e$), and which also
 change the mutual positions of the sub-blocks. This stage provides so-called
-diffusion and it tries to distribute the output bits of the s-boxes in the
-current iteration to as many s-box inputs as possible in the next iteration. The
+diffusion and it tries to distribute the output bits of the S-boxes in the
+current iteration to as many S-box inputs as possible in the next iteration. The
 last stage is the addition of the key.
 
 Let us now model the AES and its scaled-down variants as a system of
@@ -27,18 +27,18 @@ method therefore comes under the known-plaintext type of cryptanalysis.
 \subsection*{Non-linear Equations}
 \label{subsec:non-lin}
 
-Let us start by considering the inversion part of the s-box. We know that $bc =
+Let us start by considering the inversion part of the S-box. We know that $bc =
 1$, where $b~\in \text{GF}(2^e)$ is the input and $c~\in \text{GF}(2^e)$ is the
-output of the s-box. This equation holds unless $b~= 0$, in which case we have
+output of the S-box. This equation holds unless $b~= 0$, in which case we have
 $b~= c = 0$ and we will say that a 0-inversion has taken place. The probability
 of a 0\=/inversion occurring is quite low, namely $\frac{1}{16}$ when $e = 4$
 and $\frac{1}{256}$ when $e = 8$, so the probability of no 0-inversion occurring
 is $1 - \frac{1}{16} = \frac{15}{16}$ and $1 - \frac{1}{256} = \frac{255}{256}$.
 Notice however that these probabilities hold for a single application of the
-s-box. In SR($n, 2, 2, 4$), there are four applications of the s-box during the
+S-box. In SR($n, 2, 2, 4$), there are four applications of the S-box during the
 encryption in one round, so the probability of no 0-inversions occurring during
 the encryption is $(\frac{15}{16})^{4n}$. There are also two applications of the
-s-box during the key schedule in one round, so the probability of no
+S-box during the key schedule in one round, so the probability of no
 0-inversions occurring during the key schedule is $(\frac{15}{16})^{2n}$. We
 presume statistical independence of the 0-inversions.
 
@@ -47,7 +47,7 @@ schedule is deterministically given by the choice of the plaintext and initial
 key. If we happen to hit a 0-inversion during the generation of the ciphertext,
 we can simply disregard the current combination of the plaintext and key, and
 pick another combination. The issue, as we will see later on, is that one of the
-equations that model the s-box would have to change, and we as the cryptanalyst,
+equations that model the S-box would have to change, and we as the cryptanalyst,
 would not know which one it would have to be since we do not know the key
 anymore. For this reason, we will assume that no 0-inversions have occurred for
 the given plaintext/key combination when we start generating the equations.
@@ -89,7 +89,7 @@ which we would have to cross out before obtaining the final coefficients. We can
 instead compute the square of $c$ and pre-multiply it by $b$. We are working
 over a commutative structure, so the order in which we perform the
 multiplication is of no relevance. In order to work out the square of $c$, we
-can use the expression \ref{eq:r} and substitute $c$ for $b$. We get the
+can use the expression \eqref{eq:r} and substitute $c$ for $b$. We get the
 polynomial $d = c^2$ where $d(x) = d_3 x^3 + d_2 x^2 + d_1 x + d_0$ with
 \begin{align*}
   d_0 &= c_0 \oplus c_2 \\
@@ -145,7 +145,8 @@ We know that $u = 0$, so we have another four equations $u_i = 0$ for $0 \le i <
 equations from $b^4c = b^3$.
 
 % We can obtain the same equations by following a different path presented in
-% \cite[p. 76]{cid06}. Let us rewrite the expression \ref{eq:r} into matrix form:
+% \cite[p. 76]{cid06}. Let us rewrite the expression \eqref{eq:r} into matrix
+% form:
 % \begin{equation}
 %   \label{eq:mul}
 %   \begin{pmatrix}
@@ -202,16 +203,16 @@ multivariate quadratic equations in the variables $b_i$ and $c_i$ instead of 20.
 \subsection*{Linear Equations}
 \label{subsec:lin}
 
-The equations we have derived for the inversion part of the s-box account for
+The equations we have derived for the inversion part of the S-box account for
 the only non-linear equations in the whole system that models the \mbox{SR($n$,
   2, 2, 4)} cipher. Let us now derive the remaining linear equations.
 
-The affine transformation of the s-box can be expressed directly by expression
-\ref{eq:small_sbox} where the input is the polynomial $c(x)$ from the previous
+The affine transformation of the S-box can be expressed directly by expression
+\eqref{eq:small_sbox} where the input is the polynomial $c(x)$ from the previous
 subsection. This gives us four linear equations in the $c_i$ variables. These
 equations together with the non-linear equations from the previous subsection
-fully describe a single s-box. Let $L_s$ denote the matrix from expression
-\ref{eq:small_sbox}. In order to describe the whole \verb=SubBytes= operation,
+fully describe a single S-box. Let $L_s$ denote the matrix from expression
+\eqref{eq:small_sbox}. In order to describe the whole \verb=SubBytes= operation,
 we can extend the matrix $L_s$ to the whole state array of SR($n$, 2, 2, 4), so
 we have the matrix
 \begin{equation*}
@@ -223,7 +224,7 @@ we have the matrix
     0 & 0 & 0 & L_s
   \end{pmatrix}.
 \end{equation*}
-We can also extend the s-box constant vector $(0, 1, 1, 0)^T = 6_{16}$ to the
+We can also extend the S-box constant vector $(0, 1, 1, 0)^T = 6_{16}$ to the
 vector $\mathbf{6} = (6_{16}, 6_{16}, 6_{16}, 6_{16})$, so that we cover the
 whole state array. We will use $\mathbf{b}$ to denote the input vector of the
 \verb=SubBytes= operation, and $\mathbf{b^{-1}}$ to denote its output --- the
@@ -250,7 +251,7 @@ can be then described by the matrix
   \end{pmatrix}
 \end{equation*}
 where $I_4$ is the identity matrix of size four. Before we describe the
-\verb=MixColumns= operation, let us rewrite the expression \ref{eq:r} into
+\verb=MixColumns= operation, let us rewrite the expression \eqref{eq:r} into
 matrix form:
 \begin{equation*}
   \label{eq:mul}
@@ -295,7 +296,7 @@ If we substitute the binary values of the coefficients of the polynomials $x +
 \]
 These matrices represent the multiplication by the polynomials $x + 1$ and $x$
 modulo the polynomial $x^4 + x + 1$. The \verb=MixColumns= operation, defined by
-the expression \ref{eq:small_mixcol}, can then be expressed by the matrix
+the expression \eqref{eq:small_mixcol}, can then be expressed by the matrix
 \begin{equation*}
   M =
   \begin{pmatrix}
@@ -389,14 +390,14 @@ In order to obtain such a system, we can eliminate the auxiliary variables by a
 gradual substitution of the initial key variables since we know that the cipher
 starts by adding the initial key to the known plaintext. It is straightforward
 to perform this substitution for the linear equations. For the non-linear
-equations, which model the s-box, we can leverage Gröbner bases. Consider the
-four polynomials $r_0, \ldots, r_3$ from \ref{eq:r} as polynomials in $\F \! \left[
+equations, which model the S-box, we can leverage Gröbner bases. Consider the
+four polynomials $r_0, \ldots, r_3$ from \eqref{eq:r} as polynomials in $\F \! \left[
   c_0, \ldots, c_3, b_0, \ldots, b_3 \right]$. We see that it is not straightforward to
 express the output bits $c_i$ in terms of the input bits $b_i$ by ordinary
 manipulation techniques. If we impose, for example, a block order $\succeq_{grlex,
   grlex}$ on $\F \! \left[ c_0, \ldots, c_3, b_0, \ldots, b_3 \right]$ with $\succeq_{grlex}$ on
 both $\F \! \left[ c_0, \ldots, c_3 \right]$ and $\F \! \left[ b_0, \ldots, b_3 \right]$,
-and compute the reduced Gröbner basis, we get the following polynomial system.
+and compute the reduced Gröbner basis, we get the following polynomial system:
 
 \begin{align*}
   f_1 &= c0 \oplus b_2 b_1 b_0 \oplus b_3 b_2 b_1 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3, \\
