@@ -53,17 +53,16 @@ of $G$ until all of them are fully reduced, we end up with the reduced Gröbner
 basis.
 
 \begin{df}
-  Let $I = \langle \s[m]{f} \rangle \subseteq \Fx{x}$ be an ideal. The $l$-th
-  \textbf{elimination ideal} $I_l$ is the ideal of $\F \! \left[ x_{l+1},
-    \ldots, x_n \right]$ given by $I_l = I \cap \F \! \left[ x_{l+1}, \ldots,
-    x_n \right]$.
+  Let $I = \langle \s[m]{f} \rangle \subseteq \Fx{x}$ be an ideal. The $l$-th \textbf{elimination
+    ideal} $I_l$ is the ideal of $\F \! \left[ x_{l+1}, \ldots, x_n \right]$ given by
+  $I_l = I \cap \F \! \left[ x_{l+1}, \ldots, x_n \right]$.
 \end{df}
 
 \begin{thm}[The Elimination Theorem]
-  Let $G \subseteq I \subseteq \Fx{x}$ be a Gröbner basis of $I$ so that $x_1
-  \succeq_{lex} x_2 \succeq_{lex} \cdots \succeq_{lex} x_n$. Then, for every $0 \le l
-  \le n$, the set $G_l = G \cap \F \! \left[ x_{l+1}, \ldots, x_n \right]$ is a
-  Gröbner basis of the $l$-th elimination ideal $I_l$.
+  Let $G \subseteq I \subseteq \Fx{x}$ be a Gröbner basis of $I$ so that $x_1 \succeq_{lex} x_2
+  \succeq_{lex} \cdots \succeq_{lex} x_n$. Then, for every $0 \le l < n$, the set $G_l = G \cap \F \!
+  \left[ x_{l+1}, \ldots, x_n \right]$ is a Gröbner basis of the $l$-th elimination
+  ideal $I_l$.
 \end{thm}
 
 \begin{p}
