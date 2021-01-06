@@ -33,6 +33,7 @@ of the $\mathrm{LT}(g_i)$.
 \end{p}
 
 \begin{df}
+  \label{df:red_gb}
   Let $G \subseteq I$ be a Gröbner basis of $I$. We call $G$ a \textbf{reduced Gröbner
     basis} if for all $g \in G$:
   \begin{enumerate}[label=(\roman*)]
@@ -43,8 +44,13 @@ of the $\mathrm{LT}(g_i)$.
 
 Most computer algebra systems actually compute reduced Gröbner bases by default.
 It can be shown that any ideal has its reduced Gröbner basis and this basis is
-unique. The reduced Gröbner basis can be obtained from a Gröbner basis $G$ by
-reducing each $g \in G$ by the set $G \ \backslash \ \set*{g}$. 
+unique. When the second condition of Definition~\ref{df:red_gb} holds for a
+polynomial $g \in G$, we say that $g$ is fully reduced for $G$. We can obtain the
+reduced Gröbner basis as follows. Given $g \in G$, let $g' = \overline{g}^{G \backslash
+  \set*{g}}$ and let $G' = \left( G \backslash \{ g \} \right) \cup \set*{g'}$. Observe that
+$g'$ is fully reduced for $G'$. If we keep applying this process to all elements
+of $G$ until all of them are fully reduced, we end up with the reduced Gröbner
+basis.
 
 \begin{df}
   Let $I = \langle \s[m]{f} \rangle \subseteq \Fx{x}$ be an ideal. The $l$-th
