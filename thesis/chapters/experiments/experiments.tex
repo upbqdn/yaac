@@ -266,16 +266,17 @@ solution. We will call one pair of plaintext and its corresponding ciphertext a
 the same key.
 
 Table \ref{tab:combo} summarizes the experimental results. We can see that the
-results are much better than in the previous table and that the F4 algorithm
-often performs better than the SAT solver. We can also see that we are able to
-solve more polynomial systems and even the system for SR(1, 4, 4, 8) is solved
-in a few seconds. Recall that we were unable to obtain this solution for systems
-with auxiliary variables. This practically means that one round of the \mbox{AES-128}
-provides no security against this attack. We were not able to obtain any
-solution for SR($n, 4, 4, e$) with $n > 1$ though. Observe that we used two PC
-pairs in this scenario. Further experiments with more than two pairs were
-carried out as well, but did not provide any better results. After adding more
-than five systems, the time required to obtain to solution started increasing.
+results are much better compared to Table \ref{tab:key} and that the F4
+algorithm often performs better than the SAT solver. We can also see that we are
+able to solve more polynomial systems and even the system for SR(1, 4, 4, 8) is
+solved in a few seconds. Recall that we were unable to obtain this solution for
+systems with auxiliary variables. This practically means that one round of the
+\mbox{AES-128} provides no security against this attack. We were not able to
+obtain any solution for SR($n, 4, 4, e$) with $n > 1$ though. Observe that we
+used two PC pairs in this scenario. Further experiments with more than two pairs
+were carried out as well, but did not provide any better results. After adding
+more than five systems, the time required to obtain to solution started
+increasing.
 
 We note that it would be not possible to combine the systems if we did not
 eliminate the auxiliary variables. The reason is that the auxiliary variables do
@@ -371,9 +372,7 @@ only by one bit from the plaintext for $F$. It emerged that this approach did
 not bring any significant improvement. 
 
 We suspect that the reduction technique proposed above might not be the only
-one and that other techniques might provide better results. For example,
-a~method based on locality-sensitive hashing (LSH) might be a reasonable
-choice.
+one and that other techniques might provide better results.
 
 {
   \catcode`\-=12

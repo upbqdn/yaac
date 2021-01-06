@@ -252,7 +252,7 @@ Proposition \ref{pr:extension_field}.
 % hand, we will model the cipher as a system of multivariate polynomials.
 
 \begin{df}
-  Let $\alpha = \left( \alpha_1, \ldots, \alpha_n \right)$ be an $n$-tuple of
+  Let $\alpha = \left( \alpha_1, \ldots, \alpha_n \right) \in \N^n$ be an $n$-tuple of
   non-negative integers. A \textbf{monomial} in $x_1, \ldots, x_n$ is a product
   of the form \[\prod_{i=1}^n x_i^{\alpha_i} = x_1^{\alpha_1} \cdot
     x_2^{\alpha_2} \cdots x_n^{\alpha_n}.\]
@@ -286,20 +286,17 @@ following way.
 \begin{df}\label{df:poly_op}
   Let
   \[
-    f = \sum_{\alpha = 0}^m c_\alpha x^\alpha \quad \text{and} \quad g = \sum_{\alpha =
-      0}^n d_\alpha x^\alpha
+    f = \sum_{\alpha \in \N^n} c_\alpha x^\alpha \quad \text{and} \quad g = \sum_{\alpha \in \N^n} d_\alpha x^\alpha
   \]
   be two polynomials. 
   ~\begin{enumerate}[label=(\roman*)]
   \item Their \textbf{sum} is defined as
     \[
-      f + g = \sum_{\alpha = 0}^{\text{max}\{m,n\}} (c_\alpha + d_\alpha) x^\alpha,
+      f + g = \sum_{\alpha \in \N^n} (c_\alpha + d_\alpha) x^\alpha,
     \]
   \item and their \textbf{product} as
     \[
-      f \cdot g = \sum_{\alpha = 0}^{m+n} \gamma_\alpha x^\alpha, \quad \text{where}
-      \quad \gamma_\alpha = \sum_{\substack{i + j = k \\ 0 \le i \le m \\ 0 \le j
-          \le n}} c_i d_j.
+      f \cdot g = \sum_{\gamma \in \N^n} \left( \sum_{\alpha + \beta = \gamma} c_\alpha d_\beta \right) x^\gamma.
     \]
   \end{enumerate}
   
