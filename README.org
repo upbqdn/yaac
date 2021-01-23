@@ -1,0 +1,18 @@
+#+TITLE: Algebraic Cryptanalysis of Small Scale Variants of the AES
+
+Gaius Julius Caesar, the Roman dictator and one of the very first
+cryptographers, was assassinated by his peers and stabbed to death. Alan
+Mathison Turing, a~successful cryptanalyst of the Enigma cipher, died of
+cyanide poisoning caused by his own hand. The study of cryptography and
+cryptanalysis is up to us now.
+
+** Abstract 
+This work proposes and demonstrates new advances in algebraic cryptanalysis of
+  small scale derivatives of the Advanced Encryption Standard (AES). We model
+  the AES as a system of polynomial equations over GF(2), which involves only
+  the variables of the initial key, and we subsequently attempt to solve such a
+  system. We show, for example, that one of the attacks can recover the secret
+  key for one round of the AES-128 under one minute on a contemporary CPU. This
+  attack requires only two known plaintexts and their corresponding ciphertexts.
+  
+The thesis can be found [[https://gitlab.com/marek.onl/masters-thesis/-/blob/main/thesis/thesis.pdf][here]].
