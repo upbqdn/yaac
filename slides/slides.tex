@@ -1,21 +1,32 @@
-\documentclass[a4paper]{beamer}
-%
-% Josef Hlavac & Tomas Zahradnicky (21.10.2010)
-%
-%\usepackage{pgfpages}
-%\pgfpagesuselayout{4 on 1}[a4paper,border shrink=5mm,landscape]
-%\pgfpagesuselayout{resize}[a4paper,border shrink=5mm,landscape]
-%\usepackage[czech]{babel}
-% \usepackage[latin2]{inputenc}
-\usepackage{color}
-\usetheme{Frankfurt}
-\useinnertheme{circles}
+\documentclass[aspectratio=169]{beamer}
+
 \usepackage{subfigure}
 \graphicspath{{fig/}}
-% \usepackage[czech,slovak,english]{babel}%\useinnertheme{rounded}
-%\useinnertheme{rectangles}
-%\useinnertheme{balls}
-\usefonttheme{professionalfonts}
+
+\usefonttheme{serif}
+
+\setbeamertemplate{footline}{%
+  \raisebox{5pt}{\makebox[\paperwidth]{\hfill\makebox[15pt]{\scriptsize\insertframenumber}}}}
+% \setbeamertemplate{footline}[frame number]{}
+\setbeamertemplate{navigation symbols}{}
+
+\usecolortheme{lily}
+\setbeamercolor{block title}{bg=black!20,fg=black}
+\setbeamercolor{block body}{bg = black!10, fg = black}
+\setbeamertemplate{itemize item}[square]
+\setbeamercolor{itemize item}{fg = black}
+% \setbeamercolor{enumerate item}{fg = black}
+
+\usetheme{default}
+\useinnertheme{circles}
+\beamertemplatenavigationsymbolsempty
+\setbeamercolor{titlelike}{fg=black}
+\setbeamercolor{section number projected}{bg=white,fg=black}
+
+\def\labelenumi{\theenumi.}
+
+\usepackage{caption}
+\usepackage[labelfont={color=black}]{caption}
 
 \usepackage[utf8]{inputenc}
 % \usepackage{sagetex}
@@ -41,8 +52,6 @@
 \newcommand{\mc}[1]{\makecell{#1}}
 
 \usepackage[binary-units=true]{siunitx}
-\usepackage{eurosym}
-\DeclareSIUnit{\eur}{\text{\euro}}
 \newcommand{\h}{\hour}
 \newcommand{\MA}{\mega}
 \newcommand{\GA}{\giga}
@@ -50,9 +59,9 @@
 
 \hypersetup{
   colorlinks   = true, %Colours links instead of ugly boxes
-  urlcolor     = blue, %Colour for external hyperlinks
-  linkcolor    = blue, %Colour of internal links
-  citecolor   = red %Colour of citations
+  urlcolor     = black, %Colour for external hyperlinks
+  linkcolor    = black, %Colour of internal links
+  citecolor   = black %Colour of citations
 }
 
 \usepackage[section]{algorithm}
@@ -144,13 +153,10 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand\FirstName{Marek}
 \newcommand\FirstNameAbbreviated{F}
-\newcommand\LastName{Bielik}
+% \newcommand\LastName{Bielik}
 \newcommand\Email{mail@marek.onl}
 \newcommand\DissertationTitle{THESIS TITLE}
 \newcommand\Department{Department of Theoretical Computer Science}
-%\newcommand\Department{Department of Digital Design}
-%\newcommand\Department{Department of Software Engineering}
-% \newcommand\Department{Department of Computer Systems}
 \newcommand\Faculty{Faculty of Information Technology}
 \newcommand\University{Czech Technical University in Prague}
 \newcommand\FacultyAndUniversityAbbr{FIT CTU}
@@ -158,30 +164,29 @@
 
 % \subtitle{BBB}
 \subject{SUBJECT}
-\author[\FirstNameAbbreviated. \LastName]{\FirstName{} \LastName}
+% \author[\FirstNameAbbreviated. \LastName]{\FirstName{} \LastName}
+% \author{Marek Bielik\newline\href{mailto:mail@marek.onl}{mail@marek.onl}}
+\author{\texorpdfstring{Marek Bielik\newline\href{mailto:mail@marek.onl}{\texttt{ mail@marek.onl }}}{Author}}
 \title{Algebraic Cryptanalysis of Small Scale Variants of the AES}
-\titlegraphic{\includegraphics[width=1.5cm]{fig/LogoCVUT.pdf}}
+% \titlegraphic{\includegraphics[width=1.5cm]{fig/LogoCVUT.pdf}}
 \institute[\FacultyAndUniversityAbbr]{\Department\\ \Faculty\\ \University}
 \date{\today}
 %
-
+ 
 \begin{document}
-\begin{frame}
-%\begin{center}
-%\includegraphics[width=1.5cm]{pic/LogoCVUT.pdf}
-%\end{center}
+
+\begin{frame}[plain]
 \titlepage
 \end{frame}
 
-% \section{Outline}
-% \subsection*{Outline}
-\begin{frame}[allowframebreaks]
+\begin{frame} 
 \frametitle{Outline}
 \tableofcontents
 \end{frame}
 
 \section{Gröbner Bases}
-% \subsection*{Gröbner bases examples}
+\subsection*{Gröbner bases examples}
+
 \begin{frame}
   \frametitle{Gröbner Bases Examples}
   Consider a system of equations where $f_1 = f_2 = f_3 = 0$ are polynomials in $\R
@@ -204,7 +209,7 @@
 \begin{frame}
   \frametitle{Gröbner Bases Examples}
   Consider a system of equations where $f_1 = f_2 = f_3 = 0$ are polynomials in
-  GF(2) with
+  GF(2)$\left[ x, y, z \right]$ with
   \begin{align*}
     f_1 &= x + y + z, \\
     f_2 &= x y + x z + y z, \\
@@ -221,166 +226,213 @@
 
 \section{The AES as a System of Polynomial Equations}
 \subsection*{The AES as a system of polynomial equations}
-\begin{frame}
-  \begin{algorithm}[H]
-    \caption{High Level Overview of the AES}\label{alg:aes}
 
-    \begin{tabular}{ l l }
-      \textbf{Input:}  & $\bm{\mathit{plaintext}}$ --- array of 16 bytes, \\
-                       & $\bm{\mathit{key}}$ --- array of 16 bytes \\
-      \textbf{Output:} & ciphertext $\bm{\mathit{state}}$ --- array of 16 bytes \\
-    \end{tabular}
-    \\
-    \begin{algorithmic}[1]
-      \Function{AES}{$\mathit{plaintext}$, $\mathit{key}$}
-      \State $\mathit{expKey} \gets$ ExpandKey($\mathit{key}$)
-      \State $\mathit{state} \gets \mathit{plaintext}$
-      \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$, $\mathit{expKey}[0 : 3]$)
+% \begin{frame}
+%   \frametitle{High Level Overview of the AES}
+%   \begin{algorithm}[H]
+%     \caption{AES}\label{alg:aes}
 
-      \For{$\mathit{round} \gets 1$ to 9}
-      \State $\mathit{state} \gets$ MixColumns(ShiftRows(SubBytes($\mathit{state}$)))
-      \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$,
-      $\mathit{expKey}[4 \cdot \mathit{round} : 4 \cdot (\mathit{round} + 1) - 1]$)
-      \EndFor
+%     \begin{tabular}{ l l }
+%       \textbf{Input:}  & $\bm{\mathit{plaintext}}$ --- array of 16 bytes, \\
+%                        & $\bm{\mathit{key}}$ --- array of 16 bytes \\
+%       \textbf{Output:} & ciphertext $\bm{\mathit{state}}$ --- array of 16 bytes \\
+%     \end{tabular}
+%     \\
+%     \begin{algorithmic}[1]
+%       \Function{AES}{$\mathit{plaintext}$, $\mathit{key}$}
+%       \State $\mathit{expKey} \gets$ ExpandKey($\mathit{key}$)
+%       \State $\mathit{state} \gets \mathit{plaintext}$
+%       \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$, $\mathit{expKey}[0 : 3]$)
 
-      \State $\mathit{state} \gets$ ShiftRows(SubBytes($\mathit{state}$))
-      \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$, $\mathit{expKey}[40 : 43]$)
+%       \For{$\mathit{round} \gets 1$ to 9}
+%       \State $\mathit{state} \gets$ MixColumns(ShiftRows(SubBytes($\mathit{state}$)))
+%       \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$,
+%       $\mathit{expKey}[4 \cdot \mathit{round} : 4 \cdot (\mathit{round} + 1) - 1]$)
+%       \EndFor
 
-      \State \Return $state$
-      \EndFunction
-    \end{algorithmic}
-  \end{algorithm}
-\end{frame}
+%       \State $\mathit{state} \gets$ ShiftRows(SubBytes($\mathit{state}$))
+%       \State $\mathit{state} \gets$ AddRoundKey($\mathit{state}$, $\mathit{expKey}[40 : 43]$)
+
+%       \State \Return $state$
+%       \EndFunction
+%     \end{algorithmic}
+%   \end{algorithm}
+% \end{frame}
 
 \begin{frame}
   \frametitle{S-box in the AES}
-  \begin{enumerate}[label=(\roman*)]
-  \item Take the multiplicative inverse in GF($2^4$), the element $0_{16}$ is
-    mapped to itself.
-  \item Apply the following affine transformation over GF($2^4$):
+  \begin{figure}[h]
+    \centering
+    \includegraphics[width=.8\textwidth]{sbox}
+  \end{figure}
+\end{frame}
+
+% \begin{frame}
+%   \frametitle{Shift Rows in the AES}
+%   \begin{figure}[h]
+%     \centering
+%     \includegraphics[width=.8\textwidth]{shiftrows}
+%   \end{figure}
+% \end{frame}
+
+% \begin{frame}
+%   \frametitle{Mix Columns operation in the AES}
+%   \begin{figure}[h]
+%     \centering
+%     \includegraphics[width=.8\textwidth]{mixcolumns}
+%   \end{figure}
+% \end{frame}
+
+% \begin{frame}
+%   \frametitle{S-box in the AES}
+%   \begin{enumerate}[label=(\roman*)]
+%   \item Take the multiplicative inverse in GF($2^4$), the element $0_{16}$ is
+%     mapped to itself.
+%   \item Apply the following affine transformation over GF($2^4$):
+%     \begin{equation}
+%       \begin{pmatrix}
+%         b_0' \\
+%         b_1' \\
+%         b_2' \\
+%         b_3'
+%       \end{pmatrix}
+%       =
+%       \begin{pmatrix}
+%         1 & 0 & 1 & 1 \\
+%         1 & 1 & 0 & 1 \\
+%         1 & 1 & 1 & 0 \\
+%         0 & 1 & 1 & 1
+%       \end{pmatrix}
+%       \begin{pmatrix}
+%         b_0 \\
+%         b_1 \\
+%         b_2 \\
+%         b_3
+%       \end{pmatrix}
+%       +
+%       \begin{pmatrix}
+%         0 \\
+%         1 \\
+%         1 \\
+%         0
+%       \end{pmatrix}
+%       .
+%     \end{equation}
+%   \end{enumerate}
+% \end{frame}
+
+\begin{frame}
+  \frametitle{S-box as a System of Polynomial Equations}
+  \begin{block}{Operation}
+    Take the multiplicative inverse in GF($2^4$), the element $0_{16}$ is mapped
+    to itself.
+  \end{block}
+
+  \begin{block}{Equations}
+    Let $b = \sum_{i = 0}^{3} b_i x^i$ and $c = \sum_{i = 0}^{3} c_i x^i$ be polynomials
+    in GF(2)[$x$]. The product $bc$ modulo the polynomial $m(x) = x^4 + x + 1$ is
+    $r(x) = r_3 x^3 + r_2 x^2 + r_1 x + r_0$ where
     \begin{equation}
-      \begin{pmatrix}
-        b_0' \\
-        b_1' \\
-        b_2' \\
-        b_3'
-      \end{pmatrix}
-      =
-      \begin{pmatrix}
-        1 & 0 & 1 & 1 \\
-        1 & 1 & 0 & 1 \\
-        1 & 1 & 1 & 0 \\
-        0 & 1 & 1 & 1
-      \end{pmatrix}
-      \begin{pmatrix}
-        b_0 \\
-        b_1 \\
-        b_2 \\
-        b_3
-      \end{pmatrix}
-      +
-      \begin{pmatrix}
-        0 \\
-        1 \\
-        1 \\
-        0
-      \end{pmatrix}
-      .
+      \begin{aligned}
+        r_0 &= b_0 c_0 \oplus b_3 c_1 \oplus b_2 c_2 \oplus b_1 c_3, \\
+        r_1 &= b_1 c_0 \oplus b_0 c_1 \oplus b_3 c_2 \oplus b_2 c_3 \oplus b_3 c_1 \oplus b_2 c_2 \oplus b_1 c_3, \\
+        r_2 &= b_2 c_0 \oplus b_1 c_1 \oplus b_0 c_2 \oplus b_3 c_3 \oplus b_3 c_2 \oplus b_2 c_3, \\
+        r_3 &= b_3 c_0 \oplus b_2 c_1 \oplus b_1 c_2 \oplus b_0 c_3 \oplus b_3 c_3.
+      \end{aligned}
     \end{equation}
-  \end{enumerate}
+    We have $bc = r = 1$ so that $r_0 = 1$ and $r_i = 0$ for $i = 1, 2, 3$.
+  \end{block}
 \end{frame}
 
 \begin{frame}
-  \frametitle{S-box as a System of Polynomial Equations} Let $b = \sum_{i = 0}^{3}
-  b_i x^i$ and $c = \sum_{i = 0}^{3} c_i x^i$ be polynomials in GF(2)[$x$]. The
-  product $bc$ modulo the polynomial $m(x) = x^4 + x + 1$ is $r(x) = r_3 x^3 +
-  r_2 x^2 + r_1 x + r_0$ where
-  \begin{equation}
-    \label{eq:r}
-    \begin{aligned}
-      r_0 &= b_0 c_0 \oplus b_3 c_1 \oplus b_2 c_2 \oplus b_1 c_3, \\
-      r_1 &= b_1 c_0 \oplus b_0 c_1 \oplus b_3 c_2 \oplus b_2 c_3 \oplus b_3 c_1 \oplus b_2 c_2 \oplus b_1 c_3, \\
-      r_2 &= b_2 c_0 \oplus b_1 c_1 \oplus b_0 c_2 \oplus b_3 c_3 \oplus b_3 c_2 \oplus b_2 c_3, \\
-      r_3 &= b_3 c_0 \oplus b_2 c_1 \oplus b_1 c_2 \oplus b_0 c_3 \oplus b_3 c_3.
-    \end{aligned}
-  \end{equation}
+  \frametitle{Eliminating Auxiliary Variables}
+  \begin{footnotesize}
+    \begin{align*}
+      f_1 &= c0 \oplus b_2 b_1 b_0 \oplus b_3 b_2 b_1 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3, \\
+      f_2 &= c1 \oplus b_3 b_1 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_1 \oplus b_3, \\
+      f_3 &= c2 \oplus b_3 b_2 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_3 b_0 \oplus b_2 \oplus b_3, \\
+      f_4 &= c3 \oplus b_3 b_2 b_1 \oplus b_3 b_0 \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_1 \oplus b_2 \oplus b_3, \\
+      f_5 &= b_3 b_2 b_1 b_0 \oplus b_2 b_1 b_0 \oplus b_3 b_1 b_0 \oplus b_3 b_2 b_0 \oplus b_3 b_2 b_1 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_0 \\
+          & \quad \quad \quad \quad \quad\! \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3 \oplus 1
+    \end{align*}
+  \end{footnotesize}
 \end{frame}
 
-\begin{frame}
-  \frametitle{S-box as a system of polynomial equations} Let $L_s$ denote the
-  matrix for the linear transformation in an S-box. In order to describe the
-  whole \emph{SubBytes} operation, we can extend the matrix $L_s$ to the whole
-  state array of the cipher, so we have the matrix
-  \begin{equation*}
-    L =
-    \begin{pmatrix}
-      L_s & 0 & 0 & 0 \\
-      0 & L_s & 0 & 0 \\
-      0 & 0 & L_s & 0 \\
-      0 & 0 & 0 & L_s
-    \end{pmatrix}.
-  \end{equation*}
-\end{frame}
+% \begin{frame}
+%   \frametitle{S-box as a system of polynomial equations} Let $L_s$ denote the
+%   matrix for the linear transformation in an S-box. In order to describe the
+%   whole \emph{SubBytes} operation, we can extend the matrix $L_s$ to the whole
+%   state array of the cipher, so we have the matrix
+%   \begin{equation*}
+%     L =
+%     \begin{pmatrix}
+%       L_s & 0 & 0 & 0 \\
+%       0 & L_s & 0 & 0 \\
+%       0 & 0 & L_s & 0 \\
+%       0 & 0 & 0 & L_s
+%     \end{pmatrix}.
+%   \end{equation*}
+% \end{frame}
 
-\begin{frame}
-  \frametitle{Shift Rows}
-  \begin{equation*}
-    R =
-    \begin{pmatrix}
-      I_4 & 0 & 0 & 0 \\
-      0 & 0 & 0 & I_4 \\
-      0 & 0 & I_4 & 0 \\
-      0 & I_4 & 0 & 0
-    \end{pmatrix}
-  \end{equation*}
-\end{frame}
+% \begin{frame}
+%   \frametitle{Shift Rows}
+%   \begin{equation*}
+%     R =
+%     \begin{pmatrix}
+%       I_4 & 0 & 0 & 0 \\
+%       0 & 0 & 0 & I_4 \\
+%       0 & 0 & I_4 & 0 \\
+%       0 & I_4 & 0 & 0
+%     \end{pmatrix}
+%   \end{equation*}
+% \end{frame}
 
-\begin{frame}
-  \frametitle{Mix Columns}
-  \begin{equation*}
-    \label{eq:small_mixcol}
-    \begin{pmatrix}
-      s_{0,j}' \\
-      s_{1,j}'
-    \end{pmatrix}
-    =
-    \begin{pmatrix}
-      x + 1 &   x   \\
-      x   & x + 1
-    \end{pmatrix}
-    \begin{pmatrix}
-      s_{0,j} \\
-      s_{1,j}
-    \end{pmatrix}
-  \end{equation*}
+% \begin{frame}
+%   \frametitle{Mix Columns}
+%   \begin{equation*}
+%     \label{eq:small_mixcol}
+%     \begin{pmatrix}
+%       s_{0,j}' \\
+%       s_{1,j}'
+%     \end{pmatrix}
+%     =
+%     \begin{pmatrix}
+%       x + 1 &   x   \\
+%       x   & x + 1
+%     \end{pmatrix}
+%     \begin{pmatrix}
+%       s_{0,j} \\
+%       s_{1,j}
+%     \end{pmatrix}
+%   \end{equation*}
 
-  \[
-    M_{x+1} = 
-    \begin{pmatrix}
-      1 & 0 & 0 & 1 \\
-      1 & 1 & 0 & 1 \\
-      0 & 1 & 1 & 0 \\
-      0 & 0 & 1 & 1
-    \end{pmatrix}
-    \qquad  \qquad
-    M_x = 
-    \begin{pmatrix}
-      0 & 0 & 0 & 1 \\
-      1 & 0 & 0 & 1 \\
-      0 & 1 & 0 & 0 \\
-      0 & 0 & 1 & 0
-    \end{pmatrix}
-  \]
-  \begin{equation*}
-    M =
-    \begin{pmatrix}
-      M_{x+1} &   M_x  &   0   &   0   \\
-      M_x  & M_{x+1} &   0   &   0   \\
-      0   &   0   & M_{x+1} &  M_x   \\
-      0   &   0   &  M_x   & M_{x+1}
-    \end{pmatrix}
-  \end{equation*}
-\end{frame}
+%   \[
+%     M_{x+1} = 
+%     \begin{pmatrix}
+%       1 & 0 & 0 & 1 \\
+%       1 & 1 & 0 & 1 \\
+%       0 & 1 & 1 & 0 \\
+%       0 & 0 & 1 & 1
+%     \end{pmatrix}
+%     \qquad  \qquad
+%     M_x = 
+%     \begin{pmatrix}
+%       0 & 0 & 0 & 1 \\
+%       1 & 0 & 0 & 1 \\
+%       0 & 1 & 0 & 0 \\
+%       0 & 0 & 1 & 0
+%     \end{pmatrix}
+%   \]
+%   \begin{equation*}
+%     M =
+%     \begin{pmatrix}
+%       M_{x+1} &   M_x  &   0   &   0   \\
+%       M_x  & M_{x+1} &   0   &   0   \\
+%       0   &   0   & M_{x+1} &  M_x   \\
+%       0   &   0   &  M_x   & M_{x+1}
+%     \end{pmatrix}
+%   \end{equation*}
+% \end{frame}
 
 \begin{frame}
   \frametitle{One Round of the AES}
@@ -427,37 +479,24 @@
   for $0 \le q < 2$ where $x^{i-1}$ is an element of GF($2^4$).
 \end{frame}
 
-\begin{frame}
-  \frametitle{Eliminating Auxiliary Variables}
-  \begin{footnotesize}
-  \begin{align*}
-    f_1 &= c0 \oplus b_2 b_1 b_0 \oplus b_3 b_2 b_1 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3, \\
-    f_2 &= c1 \oplus b_3 b_1 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_1 \oplus b_3, \\
-    f_3 &= c2 \oplus b_3 b_2 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_3 b_0 \oplus b_2 \oplus b_3, \\
-    f_4 &= c3 \oplus b_3 b_2 b_1 \oplus b_3 b_0 \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_1 \oplus b_2 \oplus b_3, \\
-    f_5 &= b_3 b_2 b_1 b_0 \oplus b_2 b_1 b_0 \oplus b_3 b_1 b_0 \oplus b_3 b_2 b_0 \oplus b_3 b_2 b_1 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_0 \\
-        & \quad \quad \quad \quad \quad\! \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3 \oplus 1
-  \end{align*}
-\end{footnotesize}
-\end{frame}
 
-\section{Results of Experiments}
+\section{Results}
 
-\begin{frame}
-  \frametitle{Results of Experiments}
-  \setlength{\epigraphwidth}{0.8\textwidth}
+% \begin{frame}
+%   \frametitle{Results of Experiments}
+%   \setlength{\epigraphwidth}{0.8\textwidth}
 
-  \epigraph{``Computers are useless.
-    They can only give you answers.''}{Pablo Picasso\\
-    The Paris Review 32}
-\end{frame}
+%   \epigraph{``Computers are useless.
+%     They can only give you answers.''}{Pablo Picasso\\
+%     The Paris Review 32}
+% \end{frame}
 
 \begin{frame}
   \begin{scriptsize}
     \begin{table}[h]
       \catcode`\-=12
       \centering
-      \caption{Initial experiments with systems containing auxiliary variables.}
+      \caption*{Initial experiments with systems containing auxiliary variables.}
       \begin{tabular}{c c c c c c c }
         \toprule
         Cipher & \mc{Key \\ bits} & Vars & Polys & \multicolumn{2}{c}{F4} & SAT  \\
@@ -534,7 +573,7 @@
 \begin{frame}
   \begin{table}[h]
   \catcode`\-=12
-  \caption{Distribution of monomials of a given degree in SR(3, 2, 2, 4).}
+  \caption*{Distribution of monomials of a given degree in SR(3, 2, 2, 4).}
   \resizebox{\textwidth}{!}{
   \begin{tabular}{c c c c c c c c c c c c c c c c c c c}  
     \toprule
@@ -564,6 +603,21 @@
     \bottomrule
   \end{tabular}}
 \end{table}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Combining Multiple Systems}
+  Let $\{\s[k]{f}\}$ and $\{\s[k]{g}\}$ be two polynomial systems generated from
+  two different pairs of plaintext and ciphertext under the same key
+  $\mathbf{k}$. Since each $f_i \! \left( \mathbf{k} \right) = 0$ and $g_j \!
+  \left( \mathbf{k} \right) = 0$, we have $I = \langle \s[k]{f}, \s[k]{g}
+  \rangle \subseteq I(\mathbf{k})$. In general, in order to obtain the ideal
+  $I$, we may combine any number of polynomial systems instead of two. We can
+  now compute the Gröbner basis for $I$ and we still get the initial key
+  $\mathbf{k}$. The ideal $I$ represents an overdefined system for which it
+  could be easier to obtain the solution. We will call one pair of plaintext and
+  its corresponding ciphertext a \textbf{PC pair}. In our further experiments,
+  we assume that all PC pairs use the same key.
 \end{frame}
 
 \begin{frame}
@@ -641,8 +695,8 @@
 \begin{frame}
   \begin{figure}[h]
     \centering
-    \includegraphics[width=.9\textwidth]{2244}
-    \caption{Frequencies of the key variables for five instances of SR(2, 2, 4,
+    \includegraphics[width=.7\textwidth]{2244}
+    \caption*{Frequencies of the key variables for five instances of SR(2, 2, 4,
       4). The variables are ordered according to their frequency.}
   \end{figure}
 \end{frame}
@@ -671,33 +725,33 @@
   \end{footnotesize}
 \end{frame}
 
-% \Subsection{Results of Experiments}
+\section{Author's Contribution}
 
-% \begin{frame}
-% \frametitle{Contributions of the Thesis}
-% \begin{enumerate}
-% \item Contribution 1
-% \begin{itemize}
-% \item ...
-% \item ...
-% \item ...
-% \end{itemize}
-% \vspace*{.5cm}
-% \item Contribution 2
-% \begin{itemize}
-% \item ...
-% \item ...
-% \item ...
-% \end{itemize}
-% \vspace*{.5cm}
-% \item Contribution 3
-% \begin{itemize}
-% \item ...
-% \item ...
-% \item ...
-% \end{itemize}
-% \end{enumerate}
-% \end{frame}
+\begin{frame}
+  \frametitle{Author's Contribution}
+  \begin{enumerate}
+  \item Description of how Gröbner bases can be utilized in the cryptanalysis of
+    the AES. \itemsep=1em
+  \item Derivation and implementation of algebraic models of the AES based only
+    on the variables of the initial key.
+  \item Proposal, implementation and demonstration of various approaches to
+    preprocess the polynomial systems before solving them.
+  \item Analysis of the diffusion in small scale variants of the AES.
+  \item Effectively breaking one round of the AES-128.
+  \item Comparison between solving polynomial systems by Gröbner bases and a SAT
+    solver (F4 in Magma and CryptoMiniSAT).
+  \end{enumerate}
+\end{frame}
+
+\section{Future}
+
+\begin{frame}
+  \frametitle{Future}
+  \begin{enumerate}
+  \item Contribution to SageMath. \itemsep=1em
+  \item Paper at a cryptographic conference.
+  \end{enumerate}
+\end{frame}
 
 % \section{Main Contents}
 % \subsection*{Contribution 1}
