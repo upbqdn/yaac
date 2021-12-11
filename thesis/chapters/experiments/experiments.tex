@@ -18,11 +18,11 @@ implementation of the small scale variants of the AES in SageMath 9.1
 \cite{sagemath} which also uses Python 3.7.3 and PolyBoRi \cite{polybori}. The
 systems were solved in Magma V2.25-5 \cite{magma} and CryptoMiniSat
 \cite{cryptominisat}. The source code for the experiments can be found at
-\url{https://gitlab.com/marek.onl/masters-thesis}. The generation and
-preprocessing of the polynomial systems was implemented in parallel utilizing
-all 24 available cores. Magma, however, was able to solve one system on one core
-only, so in order to keep the comparison even, we explicitly restricted
-CryptoMiniSat to one core only as well.
+\url{https://gitlab.com/upbqdn/yaac}. The generation and preprocessing of the
+polynomial systems was implemented in parallel utilizing all 24 available cores.
+Magma, however, was able to solve one system on one core only, so in order to
+keep the comparison even, we explicitly restricted CryptoMiniSat to one core
+only as well.
 
 As stated in Definition \ref{df:basis}, we may regard a system of polynomials as
 a basis of an ideal $I$. We can then compute the reduced Gröbner basis of $I$
@@ -146,7 +146,7 @@ generate systems with $e = 8$ and $n > 1$ (recall that we do not consider the
 cases when $r < 2$ or $c < 2$). We can see in the table that the overall
 performance is worse compared to the previous table and that the SAT solver
 still outperforms the F4 algorithm. Moreover, we were able to solve less systems
-than in the previous experiments. 
+than in the previous experiments.
 
 {
   \catcode`\-=12
@@ -169,15 +169,15 @@ than in the previous experiments.
     SR(10, 2, 2, 4) & 16 & \SI{2.5}{\m} & 32814 & \SI{9}{\m}   & \SI{19.5}{\GA\B} & \SI{14}{\m}  \NN
 
     SR(1, 4, 2, 4)  & 32 & \SI{1}{\s}   & 37    & \SI{55}{\s}  & \SI{1.2}{\GA\B}  & \SI{1}{\s}   \NN
-                            
+
     SR(1, 2, 4, 4)  & 32 & \SI{1}{\s}   & 23    & \SI{13}{\s}  & \SI{671}{\MA\B } & \SI{1}{\s}   \NN
-                            
+
     SR(1, 4, 4, 4)  & 64 & \SI{4}{\s}   & 40    & ---          & ---              & \SI{2}{\m}   \NN
-                            
+
     SR(1, 2, 2, 8)  & 32 & \SI{8}{\s}   & 314   & ---          & ---              & \SI{1.5}{\m} \NN
-                            
+
     SR(1, 4, 2, 8)  & 64 & \SI{18}{\s}  & 567   & ---          & ---              & \SI{33}{\m}  \NN
-                            
+
     SR(1, 2, 4, 8)  & 64 & \SI{14}{\s}  & 348   & ---          & ---              & \SI{1.5}{\h}
     \LL
   }
@@ -222,7 +222,7 @@ frequent variable had 16446 occurrences and the least frequent variable had
   \catcode`\-=12
   \caption{Distribution of monomials of a given degree in SR(3, 2, 2, 4).}
   \resizebox{\textwidth}{!}{
-  \begin{tabular}{c c c c c c c c c c c c c c c c c c c}  
+  \begin{tabular}{c c c c c c c c c c c c c c c c c c c}
     \toprule
     Poly & \multicolumn{17}{c}{Number of monomials of the given degree}  \\
            \cmidrule(rl){2-19}
@@ -311,19 +311,19 @@ initial key, we get a different system for each PC pair.
 
     SR(1, 4, 2, 4)  & 32  & \SI{2}{\s}  & 37    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
     SR(2, 4, 2, 4)  & 32  & \SI{6}{\s}  & 33360 & ---         & ---              & ---           \NN
-                             
+
     SR(1, 2, 4, 4)  & 32  & \SI{2}{\s}  & 23    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
     SR(2, 2, 4, 4)  & 32  & \SI{3}{\s}  & 6701  & ---         & ---              & ---           \NN
-                             
+
     SR(1, 4, 4, 4)  & 64  & \SI{4}{\s}  & 39    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{2}{\s}    \NN
-                             
+
     SR(1, 2, 2, 8)  & 32  & \SI{10}{\s} & 316   & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{8}{\s}    \NN
-                             
+
     SR(1, 4, 2, 8)  & 64  & \SI{18}{\s} & 568   & \SI{2}{\s}  & \SI{33}{\MA\B}   & \SI{17}{\s}   \NN
-                             
+
     SR(1, 2, 4, 8)  & 64  & \SI{15}{\s} & 348   & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{17}{\s}   \NN
 
-    SR(1, 4, 4, 8)  & 128 & \SI{34}{\s} & 599   & \SI{4}{\s}  & \SI{33}{\MA\B}   & \SI{35}{\s}   
+    SR(1, 4, 4, 8)  & 128 & \SI{34}{\s} & 599   & \SI{4}{\s}  & \SI{33}{\MA\B}   & \SI{35}{\s}
     \LL
   }
 }
@@ -331,7 +331,7 @@ initial key, we get a different system for each PC pair.
 \FloatBarrier
 
 The table above shows that the hardest systems to solve were the ones with high
-AMP. Let us see if we can reduce this value. 
+AMP. Let us see if we can reduce this value.
 \begin{df}
   Let $f, g \in \Fx{x}$ be two polynomials. We define their similarity $\sigma(f,
   g)$ as $\sigma(f, g) = \left| M(f) \cap M(g) \right|$, where $M(h)$ is the set
@@ -374,7 +374,7 @@ The column labeled PT now includes the time required for the reduction.
 In order to increase the reduction, we have tried generating the plaintexts in
 the PC pairs for the polynomial systems in $G$ so that each of them would differ
 only by one bit from the plaintext for $F$. It emerged that this approach did
-not bring any significant improvement. 
+not bring any significant improvement.
 
 We suspect that the reduction technique proposed above might not be the only
 one and that other techniques might provide better results.
@@ -402,9 +402,9 @@ one and that other techniques might provide better results.
 
     SR(2, 4, 2, 4) & 32 & \SI{26}{\s} & 4938  & 1 & ---           & ---                & ---           \NN
     SR(2, 4, 2, 4) & 32 & \SI{1}{\m}  & 4563  & 5 & ---           & ---                & ---           \NN
-    
+
     SR(2, 2, 4, 4) & 32 & \SI{14}{\s} & 3410  & 1 & ---           & ---                & \SI{83}{\m}   \NN
-    SR(2, 2, 4, 4) & 32 & \SI{18}{\s} & 1192  & 5 & \SI{60}{\m} & \SI{34.5}{\GA\B} & \SI{50}{\m}  
+    SR(2, 2, 4, 4) & 32 & \SI{18}{\s} & 1192  & 5 & \SI{60}{\m} & \SI{34.5}{\GA\B} & \SI{50}{\m}
     \LL
   }
 }
@@ -489,8 +489,8 @@ guessed less than six variables.
     SR(3, 2, 2, 4) & 16 & \SI{8}{\m}   & \SI{6}{\s}  & \SI{33}{\MA\B}  & \SI{35}{\s} \NN
 
     SR(2, 4, 2, 4) & 32 & \SI{2.5}{\m} & \SI{43}{\s} & \SI{620}{\MA\B} & \SI{9}{\m}  \NN
-    
-    SR(2, 2, 4, 4) & 32 & \SI{31}{\s}  & \SI{14}{\s} & \SI{72}{\MA\B}  & \SI{5.5}{\m}  
+
+    SR(2, 2, 4, 4) & 32 & \SI{31}{\s}  & \SI{14}{\s} & \SI{72}{\MA\B}  & \SI{5.5}{\m}
     \LL
   }
 }
