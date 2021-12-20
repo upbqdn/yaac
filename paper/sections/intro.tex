@@ -1,0 +1,24 @@
+\section{\uppercase{Introduction}}\label{sec:introduction}
+
+History often gives us valuable lessons of how things might end up. For example,
+one of the very first cryptographers, Gaius Julius Caesar, was attacked by his
+peers and stabbed to death. Alan Mathison Turing, a~successful cryptanalyst of
+the Enigma cipher, died of cyanide poisoning caused by his own hand. The study
+of cryptology is up to us now.
+
+We begin our work by a brief discussion of Gröbner bases, and we show how these
+can be used to solve systems of multivariate non-linear polynomial equations.
+
+In the third section, we derive multivariate non-linear polynomial systems over
+GF(2) for small scale variants of AES. We will eliminate all auxiliary variables
+by a gradual substitution so that the polynomial systems will contain only the
+variables describing the secret key. The elimination will make the polynomial
+systems fully dependent on the provided pairs of plaintext and ciphertext, which
+will allow us to apply some reduction techniques for decreasing the
+computational complexity of solving the polynomial systems.
+
+The fourth section discusses the results of our experiments. We demonstrate the
+current capabilities of Gröbner bases in solving the polynomial systems
+described in the third section, and we compare their performance to a SAT
+solver. We also discuss the progress of diffusion within the reduced versions of
+the AES.
