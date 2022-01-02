@@ -3,7 +3,7 @@
 The original name of the Advanced Encryption Standard (AES) is Rijndael,
 based on the names of two cryptographers---Joan Daemen and Vincent Rijmen---who
 originally designed the cipher. In 1997, the U.S. National Institute of
-Standards and Technology (NIST) announced the development of the AES and
+Standards and Technology (NIST) announced the development of AES and
 subsequently organized an open competition, which the Rijndael cipher won. NIST
 published the cipher as the Federal Information Processing Standard (FIPS) 197
 \cite{fips} in 2001.
@@ -11,19 +11,19 @@ published the cipher as the Federal Information Processing Standard (FIPS) 197
 \subsection{Small Scale AES}
 \label{subsec:aes}
 
-Before we discuss the scaled-down derivatives of the AES, let us try to estimate
+Before we discuss the scaled-down derivatives of AES, let us try to estimate
 how long it would take to attack the full \mbox{AES-128} by brute force. The
 actual time complexity of guessing a key with 128 bits can be illustrated by a
 brief thought experiment.
 
 Suppose we are in possession of a computer cluster with ten billion nodes, each
-of which runs at \SI{3.3}{\giga\hertz}. Also suppose that one use of the
+of which runs at \SI{3.3}{\giga\hertz}. Also suppose that one use of
 \mbox{AES-128} takes only one clock cycle on each node. Say that one year has
-around $3 \cdot 10^7$ seconds. Our cluster will then go through $3 \cdot 10^7 \cdot 3.3 \cdot
-10^9 \cdot 10^{10} \approx 10^{27} \approx 2^{90}$ keys in one year. This means that in the
-worst case, the total time required to guess the correct key will be around
-$2^{38}$ years, which is about 250 billion; while the age of the universe is
-currently estimated to be around 13.8 billion years.
+around $3 \cdot 10^7$ seconds. Our cluster will then go through $3 \cdot 10^7
+\cdot 3.3 \cdot 10^9 \cdot 10^{10} \approx 10^{27} \approx 2^{90}$ keys in one year.
+This means that in the worst case, the total time required to guess the correct
+key will be around $2^{38}$ years, which is about 250 billion; while the age of
+the universe is currently estimated to be around 13.8 billion years.
 
 Now suppose that the average consumption of each node is only \SI{1}{\watt} and
 that \SI{1}{\kWh} of energy costs only \SI{0.01}{\eur} (the average price of
@@ -44,19 +44,19 @@ cipher can be described by the following parameters:
 \item the number of columns $c$ of the state, $c = 1, 2, 4$;
 \item the number of bits $e$ of the elements of the state, $e = 4, 8$.
 \end{enumerate}
-We will denote the scaled-down version of the AES by SR($n, r, c, e$). This
+We will denote the scaled-down version of AES by SR($n, r, c, e$). This
 notation is consistent with \cite{cid05} and \cite{cid06}. The standard
 \mbox{AES-128} can be then defined by SR($10, 4, 4, 8$) with one subtle
 difference described in the following paragraph:
 
 The last round of AES differs from the previous ones inasmuch as the
 \verb=MixColumns= operation is omitted in it. This omission is due to the design
-of the inverse of the AES. The new SR($n, r, c, e$) cipher keeps the
+of the inverse of AES. The new SR($n, r, c, e$) cipher keeps the
 \verb=MixColumns= operation in the last round. This operation is a linear
 transformation, so the overall complexity of the cryptanalysis of both ciphers
 remains the same, since a solution of a system of polynomial equations for one
 cipher would provide a solution for the other cipher. This omission is the only
-difference between the \mbox{AES-128} and SR($10, 4, 4, 8$).
+difference between \mbox{AES-128} and SR($10, 4, 4, 8$).
 
 Let us now go through the scaled-down versions of the actual encryption
 operations used in SR($n, r, c, e$). The cipher operates over the field
@@ -66,7 +66,7 @@ f\!\left( x \right) \rangle$ where $f(x) = x^4 + x + 1$ when $e = 4$ and $f\!\le
 is irreducible over $\mathbb{F}_2[x]$ in both cases and when $e = 8$, it is
 identical to the polynomial used in the original \mbox{AES-128}.
 
-The \verb=SubBytes= operation is also identical to the one used in the
+The \verb=SubBytes= operation is also identical to the one used in
 \mbox{AES-128} when $e = 8$. When $e = 4$, the operation is a composition of the
 following two transformations:
 \begin{enumerate}[label=(\roman*)]
@@ -228,10 +228,10 @@ for $0 \le j < 2$, which indexes the columns, similarly to expression
 \eqref{eq:mixcol}. When $r = 1$, the matrix defining the \verb=MixColumns=
 operation simply becomes $(1)$, so the operation has no effect.
 
-When $c = 4$, the new cipher uses the same key schedule as in the
+When $c = 4$, the new cipher uses the same key schedule as in
 \mbox{AES-128}. For $c = 2$ and $c = 1$, the structure is naturally reduced and
 depicted in Figure \ref{fig:1_2_keyschedule} left and right respectively.
-Similarly to the \mbox{AES-128}, the \verb=AddRoundKey= operation takes in $c$
+Similarly to \mbox{AES-128}, the \verb=AddRoundKey= operation takes in $c$
 words of length $r$. Each word contains the elements of GF($2^e$). These
 elements are added to the state---each word is added to a column of the state.
 The \verb=RotWord= and \verb=SubWord= operations take in $r$-tuples containing
@@ -240,7 +240,7 @@ which the only non-zero element is the first one, namely $x^{j - 1} \in
 \text{GF}(2^e)$ being the powers of $x \in \text{GF}(2^e)$ where $j$ is the
 round number. Notice that the initial key has $rce$ bits. Also recall that this
 initial key is added to the plaintext before starting the encryption and
-generating the subsequent sub-keys, just as in the \mbox{AES-128}.
+generating the subsequent sub-keys, just as in \mbox{AES-128}.
 
 \begin{figure}[h]
   \centering
@@ -267,11 +267,11 @@ generating the subsequent sub-keys, just as in the \mbox{AES-128}.
 \subsection{Equations Systems}
 \label{subsec:equations}
 
-Let us now model the AES and its scaled-down variants as a system of
+Let us now model AES and its scaled-down variants as a system of
 multivariate polynomial equations over GF(2). We will focus our attention mainly
 to SR($n$, 2, 2, 4) and derive a system of equations for this cipher. A~solution
 to this system will provide us with the encryption key. Other scaled-down
-derivatives can be modeled in the same way, including the AES itself. Note that
+derivatives can be modeled in the same way, including AES itself. Note that
 we will use one ciphertext with its corresponding plaintext for our model. Our
 method therefore comes under the known-plaintext type of cryptanalysis.
 

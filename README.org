@@ -1,4 +1,4 @@
-#+TITLE: Yet Another Algebraic Cryptanalysis of Small Scale Variants of the AES
+#+TITLE: Yet Another Algebraic Cryptanalysis of Small Scale Variants of AES
 
 ** Abstract
 This work presents new advances in algebraic cryptanalysis of small scale
@@ -6,5 +6,5 @@ This work presents new advances in algebraic cryptanalysis of small scale
   a system of polynomial equations over GF(2) which involves only the variables
   of the initial key, and we subsequently attempt to solve the system. We
   show, for example, that one of the attacks can recover the secret key for one
-  round of the AES-128 under one minute on a contemporary CPU. This attack
+  round of AES-128 under one minute on a contemporary CPU. This attack
   requires only two known plaintexts and their corresponding ciphertexts.

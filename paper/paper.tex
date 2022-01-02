@@ -49,6 +49,7 @@
 \numberwithin{equation}{section}
 
 \numberwithin{equation}{section}
+\newcommand{\F}{\mathbb{F}}
 \newcommand{\Fx}[2][n]{\mathbb{F} \! \left[ #2_1, \ldots, #2_#1 \right]}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Prime}{\mathbb{P}}
@@ -139,11 +140,11 @@
 
 % The abstract should contain at least 70 and at most 200 words.
 \abstract{This work presents new advances in algebraic cryptanalysis of small
-  scale derivatives of the Advanced Encryption Standard (AES). We model the AES
+  scale derivatives of the Advanced Encryption Standard (AES). We model AES
   as a system of polynomial equations over GF(2), which involves only the
   variables of the initial key, and we subsequently attempt to solve such a
   system. We show, for example, that one of the attacks can recover the secret
-  key for one round of the AES-128 under one minute on a contemporary CPU.\@
+  key for one round of AES-128 under one minute on a contemporary CPU.\@
   This attack requires only two known plaintexts and their corresponding
   ciphertexts. TODO:\@ Add a note on the diffusion.}
 
