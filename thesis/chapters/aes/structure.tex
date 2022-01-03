@@ -1,7 +1,7 @@
-\section{The Structure of the AES}
+\section{The Structure of AES}
 \label{sec:aes}
 
-Let us now walk through the structure of the AES, which is thoroughly described
+Let us now walk through the structure of AES, which is thoroughly described
 in \cite{fips}. Further information can be found in \cite{rijndael}, a~book
 written by the original authors of Rijndael.
 
@@ -9,7 +9,7 @@ The AES is a symmetric block cipher. The block size is 128 bits. There are three
 possible key sizes: 128, 192 and 256. The original Rijndael cipher is more
 liberal as regards the block and keys sizes, as these values can be
 independently set to any multiple of 32 bits within the range from 128 to 256
-bits. This scale is the only difference between Rijndael and the AES. We will
+bits. This scale is the only difference between Rijndael and AES. We will
 focus our attention solely to the version with both the block and key size
 set to 128 bits, which is referred to as AES-128. This restriction will have
 almost no impact on generality since the structure of all the ciphers remains
@@ -42,7 +42,7 @@ one-dimensional array of 16 bytes. The cipher operates on a two-dimensional $4
   vector in an 8-dimensional vector space over GF(2). We will employ all these
   views on bytes throughout this chapter. Moreover, a~word consisting of four
   bytes can also be regarded as a vector in an 4-dimensional vector space over
-  GF($2^8$). 
+  GF($2^8$).
 \end{re}
 
 The overall structure of the cipher is described in Algorithm \ref{alg:aes}. At
@@ -67,7 +67,7 @@ indices: the row index $0 \le r < 4$ and the column index $0 \le c < 4$, so that
 a specific byte in the state can be denoted $s_{r,c}$.
 
 \begin{algorithm}[h]
-  \caption{High Level Overview of the AES}\label{alg:aes}
+  \caption{High Level Overview of AES}\label{alg:aes}
 
   \begin{tabular}{ l l }
     \textbf{Input:}  & $\bm{\mathit{plaintext}}$ --- array of 16 bytes, \\

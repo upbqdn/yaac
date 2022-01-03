@@ -2,7 +2,7 @@
 
 Let us introduce the rudiments of abstract algebra that will allow us to
 progress towards the application of Gröbner bases in algebraic cryptanalysis and
-towards the algebraic description of the AES.
+towards the algebraic description of AES.
 
 \begin{df} Let $A_1, \ldots, A_n$ be sets. Then the \textbf{Cartesian product} $A_1 \times
   \cdots \times A_n$ is the set of all ordered $n$-tuples $\left( a_1, \ldots, a_n
@@ -77,7 +77,7 @@ and the inverse under multiplication is the \textbf{multiplicative inverse}.
 Note that the axiom (iii) describes the left and right distributive laws. We
 will usually omit the symbol for multiplication, and instead of $a \cdot b$, we will
 write $ab$. Also note that subtraction in a ring can be thought of as addition
-of the additive inverse. 
+of the additive inverse.
 
 \begin{es}
   \begin{enumerate}[label=(\roman*)]
@@ -245,11 +245,11 @@ Proposition \ref{pr:extension_field}.
 % \section{Polynomials and Varietes}
 
 % Polynomials are the moving spirit behind algebra. In the next chapter, we will
-% describe a way how to obtain the model the AES as a system of multivariate
-% polynomials. On the other hand, the design of the AES itself is based on
+% describe a way how to obtain the model AES as a system of multivariate
+% polynomials. On the other hand, the design of AES itself is based on
 % univariate polynomials.
 
-% The design of the AES is based on univariate polynomials; while on the other
+% The design of AES is based on univariate polynomials; while on the other
 % hand, we will model the cipher as a system of multivariate polynomials.
 
 \begin{df}
@@ -289,7 +289,7 @@ following way.
   \[
     f = \sum_{\alpha \in \N^n} c_\alpha x^\alpha \quad \text{and} \quad g = \sum_{\alpha \in \N^n} d_\alpha x^\alpha
   \]
-  be two polynomials. 
+  be two polynomials.
   ~\begin{enumerate}[label=(\roman*)]
   \item Their \textbf{sum} is defined as
     \[
@@ -300,7 +300,6 @@ following way.
       f \cdot g = \sum_{\gamma \in \N^n} \left( \sum_{\alpha + \beta = \gamma} c_\alpha d_\beta \right) x^\gamma.
     \]
   \end{enumerate}
-  
 \end{df}
 
 Note that addition consists of adding the coefficients of like powers of $x$.
@@ -398,7 +397,7 @@ well.
 
 \begin{df}
   Let $\F^n$ be an affine space and let $f = f\!\left( x_1, \ldots, x_n \right) \in
-  \F\!\left[ x_1, \ldots, x_n \right]$ be a polynomial. The \textbf{zero point} or \textbf{root} 
+  \F\!\left[ x_1, \ldots, x_n \right]$ be a polynomial. The \textbf{zero point} or \textbf{root}
   of $f$ is a point $\mathbf{a} = \left( a_1, \ldots, a_n \right) \in \F^n$ such that
   $f\!\left( \mathbf{a} \right) = 0$.
 \end{df}
@@ -530,7 +529,7 @@ itself. In combination with the Hilbert Basis Theorem, Proposition
 \ref{pr:variety} also shows that even though we have infinitely many polynomials
 in a nonzero ideal, its variety $V(I)$ can still be defined by a finite set of
 polynomial equations. Proposition \ref{pr:variety} is in fact a generalization of
-Proposition \ref{pr:ideal}. 
+Proposition \ref{pr:ideal}.
 
 A system of multivariate equations can be seen as an ideal basis. Propositions
 \ref{pr:ideal} and \ref{pr:variety} then give us a potential ability to change

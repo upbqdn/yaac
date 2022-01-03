@@ -133,7 +133,7 @@
 \theoremstyle{break}
 % \newtheorem{examples}[subsection]{Example}
 
-\newenvironment{es}[1][]{% 
+\newenvironment{es}[1][]{%
 \begin{examples}[#1]\leavevmode\vspace{-\baselineskip}%
 }{\end{examples}}
 
@@ -167,19 +167,19 @@
 % \author[\FirstNameAbbreviated. \LastName]{\FirstName{} \LastName}
 % \author{Marek Bielik\newline\href{mailto:mail@marek.onl}{mail@marek.onl}}
 \author{\texorpdfstring{Marek Bielik\newline\href{mailto:mail@marek.onl}{\texttt{ mail@marek.onl }}}{Author}}
-\title{Algebraic Cryptanalysis of Small Scale Variants of the AES}
+\title{Algebraic Cryptanalysis of Small Scale Variants of AES}
 % \titlegraphic{\includegraphics[width=1.5cm]{fig/LogoCVUT.pdf}}
 \institute[\FacultyAndUniversityAbbr]{\Department\\ \Faculty\\ \University}
 \date{\today}
 %
- 
+
 \begin{document}
 
 \begin{frame}[plain]
 \titlepage
 \end{frame}
 
-\begin{frame} 
+\begin{frame}
 \frametitle{Outline}
 \tableofcontents
 \end{frame}
@@ -238,7 +238,7 @@
 \subsection*{The AES as a system of polynomial equations}
 
 % \begin{frame}
-%   \frametitle{High Level Overview of the AES}
+%   \frametitle{High Level Overview of AES}
 %   \begin{algorithm}[H]
 %     \caption{AES}\label{alg:aes}
 
@@ -270,7 +270,7 @@
 % \end{frame}
 
 \begin{frame}
-  \frametitle{S-box in the AES}
+  \frametitle{S-box in AES}
   \begin{figure}[h]
     \centering
     \includegraphics[width=.8\textwidth]{sbox}
@@ -278,7 +278,7 @@
 \end{frame}
 
 % \begin{frame}
-%   \frametitle{Shift Rows in the AES}
+%   \frametitle{Shift Rows in AES}
 %   \begin{figure}[h]
 %     \centering
 %     \includegraphics[width=.8\textwidth]{shiftrows}
@@ -286,7 +286,7 @@
 % \end{frame}
 
 % \begin{frame}
-%   \frametitle{Mix Columns operation in the AES}
+%   \frametitle{Mix Columns operation in AES}
 %   \begin{figure}[h]
 %     \centering
 %     \includegraphics[width=.8\textwidth]{mixcolumns}
@@ -294,7 +294,7 @@
 % \end{frame}
 
 % \begin{frame}
-%   \frametitle{S-box in the AES}
+%   \frametitle{S-box in AES}
 %   \begin{enumerate}[label=(\roman*)]
 %   \item Take the multiplicative inverse in GF($2^4$), the element $0_{16}$ is
 %     mapped to itself.
@@ -417,7 +417,7 @@
 %   \end{equation*}
 
 %   \[
-%     M_{x+1} = 
+%     M_{x+1} =
 %     \begin{pmatrix}
 %       1 & 0 & 0 & 1 \\
 %       1 & 1 & 0 & 1 \\
@@ -425,7 +425,7 @@
 %       0 & 0 & 1 & 1
 %     \end{pmatrix}
 %     \qquad  \qquad
-%     M_x = 
+%     M_x =
 %     \begin{pmatrix}
 %       0 & 0 & 0 & 1 \\
 %       1 & 0 & 0 & 1 \\
@@ -445,7 +445,7 @@
 % \end{frame}
 
 \begin{frame}
-  \frametitle{One Round of the AES}
+  \frametitle{One Round of AES}
   \[
     \mathbf{b_i} = MR(L \mathbf{b_{i-1}^{-1}} + \mathbf{6}) + \mathbf{k_i} \quad
     \text{for} \quad i < 0 \le n
@@ -565,15 +565,15 @@
     SR(10, 2, 2, 4) & 16 & \SI{2.5}{\m} & 32814 & \SI{9}{\m}   & \SI{19.5}{\GA\B} & \SI{14}{\m}  \NN
 
     SR(1, 4, 2, 4)  & 32 & \SI{1}{\s}   & 37    & \SI{55}{\s}  & \SI{1.2}{\GA\B}  & \SI{1}{\s}   \NN
-                            
+
     SR(1, 2, 4, 4)  & 32 & \SI{1}{\s}   & 23    & \SI{13}{\s}  & \SI{671}{\MA\B } & \SI{1}{\s}   \NN
-                            
+
     SR(1, 4, 4, 4)  & 64 & \SI{4}{\s}   & 40    & ---          & ---              & \SI{2}{\m}   \NN
-                            
+
     SR(1, 2, 2, 8)  & 32 & \SI{8}{\s}   & 314   & ---          & ---              & \SI{1.5}{\m} \NN
-                            
+
     SR(1, 4, 2, 8)  & 64 & \SI{18}{\s}  & 567   & ---          & ---              & \SI{33}{\m}  \NN
-                            
+
     SR(1, 2, 4, 8)  & 64 & \SI{14}{\s}  & 348   & ---          & ---              & \SI{1.5}{\h}
     \LL
   }
@@ -585,7 +585,7 @@
   \catcode`\-=12
   \caption*{Distribution of monomials of a given degree in SR(3, 2, 2, 4).}
   \resizebox{\textwidth}{!}{
-  \begin{tabular}{c c c c c c c c c c c c c c c c c c c}  
+  \begin{tabular}{c c c c c c c c c c c c c c c c c c c}
     \toprule
     Poly & \multicolumn{17}{c}{Number of monomials of the given degree}  \\
            \cmidrule(rl){2-19}
@@ -652,19 +652,19 @@
 
     SR(1, 4, 2, 4)  & 32  & \SI{2}{\s}  & 37    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
     SR(2, 4, 2, 4)  & 32  & \SI{6}{\s}  & 33360 & ---         & ---              & ---           \NN
-                             
+
     SR(1, 2, 4, 4)  & 32  & \SI{2}{\s}  & 23    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
     SR(2, 2, 4, 4)  & 32  & \SI{3}{\s}  & 6701  & ---         & ---              & ---           \NN
-                             
+
     SR(1, 4, 4, 4)  & 64  & \SI{4}{\s}  & 39    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{2}{\s}    \NN
-                             
+
     SR(1, 2, 2, 8)  & 32  & \SI{10}{\s} & 316   & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{8}{\s}    \NN
-                             
+
     SR(1, 4, 2, 8)  & 64  & \SI{18}{\s} & 568   & \SI{2}{\s}  & \SI{33}{\MA\B}   & \SI{17}{\s}   \NN
-                             
+
     SR(1, 2, 4, 8)  & 64  & \SI{15}{\s} & 348   & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{17}{\s}   \NN
 
-    SR(1, 4, 4, 8)  & 128 & \SI{34}{\s} & 599   & \SI{4}{\s}  & \SI{33}{\MA\B}   & \SI{35}{\s}   
+    SR(1, 4, 4, 8)  & 128 & \SI{34}{\s} & 599   & \SI{4}{\s}  & \SI{33}{\MA\B}   & \SI{35}{\s}
     \LL
 }
 \end{footnotesize}
@@ -693,9 +693,9 @@
 
     SR(2, 4, 2, 4) & 32 & \SI{26}{\s} & 4938  & 1 & ---           & ---                & ---           \NN
     SR(2, 4, 2, 4) & 32 & \SI{1}{\m}  & 4563  & 5 & ---           & ---                & ---           \NN
-    
+
     SR(2, 2, 4, 4) & 32 & \SI{14}{\s} & 3410  & 1 & ---           & ---                & \SI{83}{\m}   \NN
-    SR(2, 2, 4, 4) & 32 & \SI{18}{\s} & 1192  & 5 & \SI{60}{\m} & \SI{34.5}{\GA\B} & \SI{50}{\m}  
+    SR(2, 2, 4, 4) & 32 & \SI{18}{\s} & 1192  & 5 & \SI{60}{\m} & \SI{34.5}{\GA\B} & \SI{50}{\m}
     \LL
   }
 \end{footnotesize}
@@ -728,8 +728,8 @@
         SR(3, 2, 2, 4) & 16 & \SI{8}{\m}   & \SI{6}{\s}  & \SI{33}{\MA\B}  & \SI{35}{\s} \NN
 
         SR(2, 4, 2, 4) & 32 & \SI{2.5}{\m} & \SI{43}{\s} & \SI{620}{\MA\B} & \SI{9}{\m}  \NN
-        
-        SR(2, 2, 4, 4) & 32 & \SI{31}{\s}  & \SI{14}{\s} & \SI{72}{\MA\B}  & \SI{5.5}{\m}  
+
+        SR(2, 2, 4, 4) & 32 & \SI{31}{\s}  & \SI{14}{\s} & \SI{72}{\MA\B}  & \SI{5.5}{\m}
         \LL
       }
   \end{footnotesize}
@@ -741,13 +741,13 @@
   \frametitle{Author's Contribution}
   \begin{enumerate}
   \item Description of how Gröbner bases can be utilized in the cryptanalysis of
-    the AES. \itemsep=1em
-  \item Derivation and implementation of algebraic models of the AES based only
+    AES. \itemsep=1em
+  \item Derivation and implementation of algebraic models of AES based only
     on the variables of the initial key.
   \item Proposal, implementation and demonstration of various approaches to
     preprocess the polynomial systems before solving them.
-  \item Analysis of the diffusion in small scale variants of the AES.
-  \item Effectively breaking one round of the AES-128.
+  \item Analysis of the diffusion in small scale variants of AES.
+  \item Effectively breaking one round of AES-128.
   \item Comparison between solving polynomial systems by Gröbner bases and a SAT
     solver (F4 in Magma and CryptoMiniSAT).
   \end{enumerate}

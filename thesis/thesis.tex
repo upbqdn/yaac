@@ -114,7 +114,7 @@
 \theoremstyle{break}
 \newtheorem{examples}[subsection]{Example}
 
-\newenvironment{es}[1][]{% 
+\newenvironment{es}[1][]{%
 \begin{examples}[#1]\leavevmode\vspace{-\baselineskip}%
 }{\end{examples}}
 
@@ -136,7 +136,7 @@
 
 \department{Department of Theoretical Computer Science}
 
-\title{Algebraic Cryptanalysis of Small Scale Variants of the AES}
+\title{Algebraic Cryptanalysis of Small Scale Variants of AES}
 
 \authorGN{Marek} %author's given name/names
 
@@ -153,10 +153,10 @@ realm of algebraic cryptanalysis and my parents for their generosity.}
 
 \abstractEN{This work proposes and demonstrates new advances in algebraic
   cryptanalysis of small scale derivatives of the Advanced Encryption Standard
-  (AES). We model the AES as a system of polynomial equations over GF(2), which
+  (AES). We model AES as a system of polynomial equations over GF(2), which
   involves only the variables of the initial key, and we subsequently attempt to
   solve such a system. We show, for example, that one of the attacks can recover
-  the secret key for one round of the AES-128 under one minute on a contemporary
+  the secret key for one round of AES-128 under one minute on a contemporary
   CPU. This attack requires only two known plaintexts and their corresponding
   ciphertexts.}
 
@@ -173,7 +173,7 @@ realm of algebraic cryptanalysis and my parents for their generosity.}
 
 \keywordsCS{AES a její zmenšené verze, algebraická kryptoanalýza, Gröbnerovy báze}
 
-\keywordsEN{small scale variants of the AES, algebraic cryptanalysis, Gröbner bases}
+\keywordsEN{small scale variants of AES, algebraic cryptanalysis, Gröbner bases}
 
 % select as appropriate, according to the desired license (integer 1-6)
 \declarationOfAuthenticityOption{2}
