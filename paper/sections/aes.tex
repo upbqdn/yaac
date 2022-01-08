@@ -27,9 +27,10 @@ the universe is currently estimated to be around 13.8 billion years.
 
 Now suppose that the average consumption of each node is only \SI{1}{\watt} and
 that \SI{1}{\kWh} of energy costs only \SI{0.01}{\eur} (the average price of
-\SI{1}{\kWh} for European household consumers is around \SI{0.2}{\eur} in 2020).
-This means that the energy cost required for our attack is around $10^{10} \cdot
-0.001 \cdot 0.01 \cdot 24 \cdot 365 \cdot 2^{38} \approx$ \SI{e20}{\eur}.
+\SI{1}{\kWh} for European household consumers was around \SI{0.2}{\eur} in
+2020). This means that the energy cost required for our attack is around
+$10^{10} \cdot 0.001 \cdot 0.01 \cdot 24 \cdot 365 \cdot 2^{38} \approx$
+\SI{e20}{\eur}.
 
 A~quick estimate like this immediately leads to the conclusion that the
 feasibility of the classic brute-force approach is beyond reality. This striking
@@ -180,7 +181,7 @@ the polynomial
   \text{GF}\!( 2^8 )[x].
 \]
 Multiplication by a fixed polynomial modulo another fixed polynomial can be
-regarded as a linear transformation, so that the \verb=MixColumns= operation can
+regarded as a linear transformation so that the \verb=MixColumns= operation can
 be seen as a linear transformation as well. If we associate the coefficients
 $03_{16}$, $02_{16}$ and $01_{16}$ of the polynomial $a(x) \in
 \text{GF}(2^8)[x]$ with the polynomials $x + 1$, $x$ and $1$, respectively, we
@@ -206,8 +207,8 @@ can model the \verb=MixColumns= operation by the following expression \begin{equ
     s_{3,c}
   \end{pmatrix}
 \end{equation}
-for $0 \le c < 4$, which indexes the columns. When $r = 2$, the operation is can
-be described by the following linear transformation
+for $0 \le c < 4$, which indexes the columns. When $r = 2$, the operation can be
+described by the following linear transformation
 \begin{equation}
   \label{eq:small_mixcol}
   \begin{pmatrix}
@@ -228,19 +229,19 @@ for $0 \le j < 2$, which indexes the columns, similarly to expression
 \eqref{eq:mixcol}. When $r = 1$, the matrix defining the \verb=MixColumns=
 operation simply becomes $(1)$, so the operation has no effect.
 
-When $c = 4$, the new cipher uses the same key schedule as in
-\mbox{AES-128}. For $c = 2$ and $c = 1$, the structure is naturally reduced and
-depicted in Figure \ref{fig:1_2_keyschedule} left and right respectively.
-Similarly to \mbox{AES-128}, the \verb=AddRoundKey= operation takes in $c$
-words of length $r$. Each word contains the elements of GF($2^e$). These
-elements are added to the state---each word is added to a column of the state.
-The \verb=RotWord= and \verb=SubWord= operations take in $r$-tuples containing
-the elements of GF($2^e$). The round constant array also contains $r$-tuples, in
-which the only non-zero element is the first one, namely $x^{j - 1} \in
-\text{GF}(2^e)$ being the powers of $x \in \text{GF}(2^e)$ where $j$ is the
-round number. Notice that the initial key has $rce$ bits. Also recall that this
-initial key is added to the plaintext before starting the encryption and
-generating the subsequent sub-keys, just as in \mbox{AES-128}.
+When $c = 4$, the new cipher uses the same key schedule as in \mbox{AES-128}.
+For $c = 2$ and $c = 1$, the structure is naturally reduced and depicted in
+Figure~\ref{fig:1_2_keyschedule}, left and right respectively. Similarly to
+\mbox{AES-128}, the \verb=AddRoundKey= operation takes in $c$ words of length
+$r$. Each word contains the elements of GF($2^e$). These elements are added to
+the state---each word is added to a column of the state. The \verb=RotWord= and
+\verb=SubWord= operations take in $r$-tuples containing the elements of
+GF($2^e$). The round constant array also contains $r$-tuples, in which the only
+non-zero element is the first one, namely $x^{j - 1} \in \text{GF}(2^e)$ being
+the powers of $x \in \text{GF}(2^e)$ where $j$ is the round number. Notice that
+the initial key has $rce$ bits. Also recall that this initial key is added to
+the plaintext before starting the encryption and generating the subsequent
+sub-keys, just as in \mbox{AES-128}.
 
 \begin{figure}[h]
   \centering
@@ -279,9 +280,9 @@ method therefore comes under the known-plaintext type of cryptanalysis.
 \label{subsec:non-lin}
 
 Let us start by considering the inversion part of the S-box. We know that $bc =
-1$, where $b~\in \text{GF}(2^e)$ is the input and $c~\in \text{GF}(2^e)$ is the
-output of the S-box. This equation holds unless $b~= 0$, in which case we have
-$b~= c = 0$ and we will say that a 0-inversion has taken place. The probability
+1$, where $b \in \text{GF}(2^e)$ is the input and $c \in \text{GF}(2^e)$ is the
+output of the S-box. This equation holds unless $b = 0$, in which case we have
+$b = c = 0$ and we will say that a 0-inversion has taken place. The probability
 of a 0-inversion occurring is quite low, namely $\frac{1}{16}$ when $e = 4$
 and $\frac{1}{256}$ when $e = 8$, so the probability of no 0-inversion occurring
 is $1 - \frac{1}{16} = \frac{15}{16}$ and $1 - \frac{1}{256} = \frac{255}{256}$.
@@ -299,9 +300,9 @@ key. If we happen to hit a 0-inversion during the generation of the ciphertext,
 we can simply disregard the current combination of the plaintext and key, and
 pick another combination. The issue, as we will see later on, is that one of the
 equations that model the S-box would have to change, and we as the cryptanalyst,
-would not know which one it would have to be since we do not know the key
-anymore. For this reason, we will assume that no 0-inversions have occurred for
-the given plaintext/key combination when we start generating the equations.
+would not know which one it would have to be since we do not know the key. For
+this reason, we will assume that no 0-inversions have occurred for the given
+plaintext/key combination when we start generating the equations.
 
 We may regard both $b = \sum_{i = 0}^{3} b_i x^i$ and $c = \sum_{i = 0}^{3} c_i x^i$ as
 polynomials in GF(2)[$x$]. The product $bc$ modulo the polynomial $m(x) = x^4 +
@@ -485,7 +486,7 @@ for the remaining of the transformations in AES.
 
 The affine transformation of the S-box can be expressed directly by
 \eqref{eq:small_sbox}, where the input is the polynomial $c(x)$ from the
-previous subsection. This gives us four linear equations in the $c_i$ variables.
+previous subsection. This gives us four linear equations in the variables $c_i$.
 These equations together with the non-linear equations from the previous
 subsection fully describe a single S-box. Let $L_s$ denote the matrix from
 \eqref{eq:small_sbox}. In order to describe the whole \verb=SubBytes= operation,
