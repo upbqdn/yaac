@@ -28,9 +28,9 @@ the universe is currently estimated to be around 13.8 billion years.
 Now suppose that the average consumption of each node is only \SI{1}{\watt} and
 that \SI{1}{\kWh} of energy costs only \SI{0.01}{\eur} (the average price of
 \SI{1}{\kWh} for European household consumers was around \SI{0.2}{\eur} in
-2020). This means that the energy cost required for our attack is around
-$10^{10} \cdot 0.001 \cdot 0.01 \cdot 24 \cdot 365 \cdot 2^{38} \approx$
-\SI{e20}{\eur}.
+2020). This means that the energy cost required for our attack is around $10^{10}
+\cdot 0.001 \cdot 0.01 \cdot 24 \cdot 365 \cdot 2^{38} \approx 10^{20}
+\text{ \euro}$.
 
 A~quick estimate like this immediately leads to the conclusion that the
 feasibility of the classic brute-force approach is beyond reality. This striking
@@ -316,10 +316,10 @@ x + 1$ is $r(x) = r_3 x^3 + r_2 x^2 + r_1 x + r_0$ where
     r_3 &= b_3 c_0 \oplus b_2 c_1 \oplus b_1 c_2 \oplus b_0 c_3 \oplus b_3 c_3.
   \end{aligned}
 \end{equation}
-It is important to note that the coefficients $b_i$ and $c_i$ are the elements
-of GF($2$). We have $bc = r = 1$. This gives us four multivariate quadratic
+It is important to note that the coefficients $b_i$ and $c_i$ are the elements of
+GF($2$). We have $bc = r = 1$. This gives us four multivariate quadratic
 equations over GF($2$): $r_0 = 1$ and $r_i = 0$ where $i = 1, 2, 3$. These
-equations are bilinear in the $b_i$ and $c_i$ variables. For $e = 8$, we would
+equations are bilinear in the variables $b_i$ and $c_i$. For $e = 8$, we would
 have got eight multivariate quadratic equations in the variables $b_i$ and $c_i$
 instead of four.
 
@@ -482,7 +482,7 @@ The equations we have derived for the inversion part of the S-box account for
 the only non-linear equations in the whole system that models the \mbox{SR($n$,
   2, 2, 4)} cipher. In fact, the inversion in the AES S-box represents the only
 non-linear operation in the whole cipher. Let us now derive the linear equations
-for the remaining of the transformations in AES.
+for the remaining transformations in AES.
 
 The affine transformation of the S-box can be expressed directly by
 \eqref{eq:small_sbox}, where the input is the polynomial $c(x)$ from the
@@ -553,25 +553,25 @@ where $I_4$ is the identity matrix of size four. Before we describe the
 \end{equation*}
 If we substitute the binary values of the coefficients of the polynomials $x +
 1$ and $x$ into the matrix in the expression above, we get the matrices
-\[
-  M_{x+1} =
+\begin{equation}
+\begin{split}
+  M_{x+1} & =
   \begin{pmatrix}
     1 & 0 & 0 & 1 \\
     1 & 1 & 0 & 1 \\
     0 & 1 & 1 & 0 \\
     0 & 0 & 1 & 1
   \end{pmatrix}
-  \quad\text{and}
-\]
-\[
-  M_x =
+  \quad\text{and} \\
+  M_x    & =
   \begin{pmatrix}
     0 & 0 & 0 & 1 \\
     1 & 0 & 0 & 1 \\
     0 & 1 & 0 & 0 \\
     0 & 0 & 1 & 0
   \end{pmatrix}.
-\]
+\end{split}
+\end{equation}
 These matrices represent the multiplication by the polynomials $x + 1$ and $x$
 modulo the polynomial $x^4 + x + 1$. The \verb=MixColumns= operation, defined by
 \eqref{eq:small_mixcol}, can then be expressed by the matrix
@@ -625,7 +625,8 @@ Appendix A of \cite{cid05}. Let us now describe the equations for SR($n$, 2, 2,
 4). Let $\mathbf{k}_{\mathbf{i}} = \left( k_{i,0}, k_{i,1}, k_{i,2}, k_{i,3},
 \right)^T \in GF(2^4)^4$ be the round key of round $i$. The round key can be then
 defined by
-\begin{align}
+\begin{equation}
+\begin{split}
   \begin{pmatrix}
     k_{i,2q} \\
     k_{i,2q+1}
@@ -651,7 +652,8 @@ defined by
     k_{i-1,2t} \\
     k_{i-1,2t+1}
   \end{pmatrix}
-\end{align}
+\end{split}
+\end{equation}
 for $0 \le q < 2$ where $x^{i-1}$ is an element of GF($2^4$). This expression
 gives 16 linear equations for each $\mathbf{k_i}$. Note that $\mathbf{k_0}$ is
 not provided by the user---it is a vector of 16 binary variables that we, as
@@ -665,18 +667,18 @@ then described by 40 equations.
 
 Let us now derive equations that contain only the variables of the initial key.
 In order to obtain such a system, we can eliminate the auxiliary variables by a
-gradual substitution of the initial key variables since we know that the cipher
-starts by adding the initial key to the known plaintext. It is straightforward
-to perform this substitution for the linear equations. For the non-linear
-equations, which model the S-box, we can leverage Gröbner bases. Consider the
-four polynomials $r_0, \ldots, r_3$ from \eqref{eq:r} as polynomials in $\F \!
-\left[ c_0, \ldots, c_3, b_0, \ldots, b_3 \right]$. We see that it is not
-straightforward to express the output bits $c_i$ in terms of the input bits
-$b_i$ by ordinary manipulation techniques. If we impose the graded reverse
-lexicographic block order $\succeq_{grlex, grlex}$ on $\F \! \left[ c_0, \ldots,
-  c_3, b_0, \ldots, b_3 \right]$ with $\succeq_{grlex}$ on both $\F \! \left[
-  c_0, \ldots, c_3 \right]$ and $\F \! \left[ b_0, \ldots, b_3 \right]$, and
-compute the reduced Gröbner basis, we get the following polynomial system:
+gradual substitution of the variables of the initial key since we know that the
+cipher starts by adding the initial key to the known plaintext. It is
+straightforward to perform this substitution for the linear equations. For the
+non-linear equations, which model the S-box, we can leverage Gröbner bases.
+Consider the four polynomials $r_0, \ldots, r_3$ from \eqref{eq:r} as
+polynomials in $\F \! \left[ c_0, \ldots, c_3, b_0, \ldots, b_3 \right]$. We see
+that it is not straightforward to express the output bits $c_i$ in terms of the
+input bits $b_i$ by ordinary manipulation techniques. If we impose the graded
+reverse lexicographic block order $\succeq_{grlex, grlex}$ on $\F \! \left[ c_0,
+  \ldots, c_3, b_0, \ldots, b_3 \right]$ with $\succeq_{grlex}$ on both $\F \!
+\left[ c_0, \ldots, c_3 \right]$ and $\F \! \left[ b_0, \ldots, b_3 \right]$,
+and compute the reduced Gröbner basis, we get the following polynomial system:
 
 \begin{align*}
   f_1 &= c0 \oplus b_2 b_1 b_0 \oplus b_3 b_2 b_1 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_0 \oplus b_1    \\
@@ -687,22 +689,22 @@ compute the reduced Gröbner basis, we get the following polynomial system:
      & \qquad \  \oplus b_3,                                               \\
   f_5 &= b_3 b_2 b_1 b_0 \oplus b_2 b_1 b_0 \oplus b_3 b_1 b_0 \oplus b_3 b_2 b_0 \oplus b_3 b_2 b_1 \\
      & \quad \quad \quad \quad \quad\! \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_0 \oplus b_3 b_1    \\
-     & \quad \quad \quad \quad \quad\! \oplus b_3 b_2 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3 \oplus 1
+     & \quad \quad \quad \quad \quad\! \oplus b_3 b_2 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3 \oplus 1.
 \end{align*}
 
 We see that the last polynomial $f_5$ involves only the variables $b_i$. Notice
-that this polynomial is not satisfied only if all $b_i = 0$ and it holds
+that this polynomial is not satisfied only if all $b_i = 0$, and it holds
 whenever we have at least one $b_i = 1$. Recall that we do not consider
-0-inversions. This polynomial is therefore always satisfied and we can omit it
+0-inversions. This polynomial is therefore always satisfied, and we can omit it
 from the system. We also see that in the remaining polynomials, the output
 variables $c_0, \ldots, c_3$ are expressed solely by the input variables $b_i$.
 This allows us to perform the gradual substitution of the unknown variables of
 the initial key $\mathbf{k_0}$ throughout the whole polynomial system. Notice
 that we obtain $\abs{\mathbf{k_0}} = 16$ polynomials after we finish the
 substitution. We note that the size of the polynomials is close to
-$2^{\abs{\mathbf{k_0}} - 1}$ at full diffusion of the cipher. The diffusion
-grows rapidly with each round. For example, as our experiments will reveal, the
-cipher SR($n$, 2, 2, 4) reaches its full diffusion at round $n = 3$. This way of
+$2^{\abs{\mathbf{k_0}} - 1}$ at full diffusion of the cipher. The diffusion grows
+rapidly with each round. For example, as our experiments will reveal, the cipher
+SR($n$, 2, 2, 4) reaches its full diffusion at round $n = 3$. This way of
 generating the polynomials is therefore suitable only for low values of $n$.
 A~different method for obtaining polynomials without auxiliary variables is
 described in \cite{bulygin}.

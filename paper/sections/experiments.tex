@@ -16,7 +16,7 @@ comparison even, we explicitly restricted CryptoMiniSat to one core as well.
 As stated in Definition \ref{df:basis}, we may regard a system of polynomials as
 a basis of an ideal $I$. We can then compute the reduced Gröbner basis of $I$
 under the lexicographic order, and by applying the Elimination Theorem, we can
-easily obtain the solution. We have demonstrated the use of this theorem in
+quickly obtain the solution. We have demonstrated the use of this theorem in
 examples \ref{e:gr1} and \ref{e:gr2}, and as we have discussed in the previous
 section, the solution represents the secret key.
 
@@ -28,7 +28,7 @@ these systems by the F4 algorithm implemented in Magma and by CryptoMiniSat.
 Since we work over GF(2), the polynomials can be seen as logical formulas in
 algebraic normal form (ANF). SageMath supports a conversion from ANF to CNF
 (conjunctive normal form). Formulas in CNF can be passed to CryptoMiniSat and
-the initial key can be then easily recovered from the solution. We have included
+the initial key can be then quickly recovered from the solution. We have included
 the SAT solver so that we can compare it to the performance of the F4 algorithm
 and we can see in the table that the solver performs much better. The SAT solver
 also takes a negligible amount of memory, so this value is not stated in the
@@ -52,7 +52,7 @@ the resources relative to solving it.
 Recall that the key size for SR($n, r, c, e$) is given by the product $rce$.
 Notice that we were not able to compute the solution for even one round of
 SR($n, 4, 4, 8$), the key size of which is 128 bits. On the other hand, the SAT
-solver could quickly compute the solution for all ten round of SR($n, 2, 2, 4$).
+solver could quickly compute the solution for all ten rounds of SR($n, 2, 2, 4$).
 
 \begin{table}[h]
   \catcode`\-=12
@@ -457,8 +457,8 @@ be seen in figures \ref{fig:2244} and \ref{fig:2424}. These figures contain the
 frequencies of the variables for five instances of \mbox{SR(2, 2, 4, 4)} and
 SR(2, 4, 2, 4). The variables are ordered in a descending order, so their labels
 correspond to their relative positions in the plot according to their
-frequency---the first variable is the most frequent one. We can see that the
-frequencies differ significantly. Recall that, on the other hand, the
+frequency---the zeroth variable is the most frequent one. We can see that some
+of the frequencies differ significantly. Recall that, on the other hand, the
 frequencies of the variables of SR(3, 2, 2, 4) are evenly distributed as we
 already showed. We have tried guessing the eight most frequent variables, so we
 had $2^8 = 256$ parallel threads, one thread for each guess. The results are in
@@ -471,9 +471,9 @@ around $2^{14}$ monomials. We have also tried guessing eight of the least
 frequent variables and we were not able to obtain the solutions for SR(2, 4, 2,
 4) and SR(2, 2, 4, 4) even though we solved the system for SR(2, 2, 4, 4) in the
 previous table. This was due to memory limitations as each of the parallel
-processes allocated dozens of gigabytes---we see in Table \ref{tab:red} that
-the F4 algorithm allocated on average \SI{34.5}{\GA\B} when solving SR(2, 2, 4,
-4) with no guessed variables. We note that each of the threads finished its
+processes allocated dozens of gigabytes---we see in Table \ref{tab:red} that the
+F4 algorithm allocated on average \SI{34.5}{\GA\B} when solving SR(2, 2, 4, 4)
+with no guessed variables. We note that each of the threads finished its
 computation in a different time. The threads that provided no solution usually
 ended earlier. This could be leveraged in further analysis since this
 observation also provides information about the correct key. The times stated in
