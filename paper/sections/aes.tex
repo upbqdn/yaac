@@ -679,7 +679,6 @@ reverse lexicographic block order $\succeq_{grlex, grlex}$ on $\F \! \left[ c_0,
   \ldots, c_3, b_0, \ldots, b_3 \right]$ with $\succeq_{grlex}$ on both $\F \!
 \left[ c_0, \ldots, c_3 \right]$ and $\F \! \left[ b_0, \ldots, b_3 \right]$,
 and compute the reduced Gröbner basis, we get the following polynomial system:
-
 \begin{align*}
   f_1 &= c0 \oplus b_2 b_1 b_0 \oplus b_3 b_2 b_1 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_0 \oplus b_1    \\
      & \qquad \  \oplus b_2 \oplus b_3,                                         \\
@@ -691,7 +690,6 @@ and compute the reduced Gröbner basis, we get the following polynomial system:
      & \quad \quad \quad \quad \quad\! \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_0 \oplus b_3 b_1    \\
      & \quad \quad \quad \quad \quad\! \oplus b_3 b_2 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3 \oplus 1.
 \end{align*}
-
 We see that the last polynomial $f_5$ involves only the variables $b_i$. Notice
 that this polynomial is not satisfied only if all $b_i = 0$, and it holds
 whenever we have at least one $b_i = 1$. Recall that we do not consider
