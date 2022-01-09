@@ -184,7 +184,7 @@ means that the maximal diffusion for SR($n, 2, 2, 4$) is reached in the third
 round of the cipher and the subsequent rounds do not provide any further
 security as regards the algebraic cryptanalysis, except for a longer time
 required for the generation of the polynomial system. This observation seems to
-be in line with the statements made in \cite{aumasson}. The following table
+be in line with the statements made in \cite{aumasson}. Table \ref{tab:dist}
 provides a deeper insight into the distribution of monomials in SR(3, 2, 2, 4).
 At full diffusion, the expected degree of monomials should be equal to
 $\frac{1}{2} \binom{k}{d}$ where $k$ is the number of variables and $d$ is the
@@ -193,7 +193,7 @@ Recall that we also have $k$ polynomials in the whole system. In Table
 \ref{tab:dist}, the expected value is stated in the last row. We see that all
 the polynomials follow this value very closely, meaning that it is not possible
 to get much closer to the expected value in the subsequent rounds. For this
-reason, we do not consider the rounds between the third and tenth one. The table
+reason, we do not consider the rounds following after the third one. The table
 also shows that the average monomial degree is 8 for each polynomial, which is
 half of the maximal degree, and that no polynomial significantly differs from
 the expected values for monomial degrees. The second last row shows the average
@@ -201,7 +201,7 @@ value for all of the polynomials---the average of the whole column above.
 
 The last column contains the number of all monomials in the polynomial. At full
 diffusion, this number should be equal to $\sum_{d=0}^{16} \frac{1}{2}
-\binom{k}{d} = \frac{2^{16}}{2} = 32768$, so that every polynomial contains half
+\binom{k}{d} = \frac{2^{16}}{2} = 32768$ so that every polynomial contains half
 of all of the possible monomials. We see that the number of monomials is close
 to the expected value for each of the polynomials as well. We may also be
 interested in the frequency of the variables in the polynomial system.
@@ -258,9 +258,9 @@ Let us see if we can obtain any better results than those in Table
   $V\!\left( f_1, \ldots, f_s \right)$ defined by $\set*{f_1, \ldots, f_s}$ is
   the set
   \begin{equation*}
-    \resizebox{.9\hsize}{!}{$ V\!\left( f_1, \ldots, f_s \right) = \set*{\left( a_1, \ldots, a_n
-        \right) \in \F^n~\Big|~f_i\!\left( a_1, \ldots, a_n \right) = 0 \text{
-          for all } 1 \le i \le s} $}
+    \resizebox{.9\hsize}{!}{$
+      V\!\left( f_1, \ldots, f_s \right) = \set*{\mb{a} \in \F^n~\Big|~f_i\!\left( \mb{a} \right) = 0 \text{ for all } 1 \le i \le s}
+    $}
   \end{equation*}
   of all roots of all the polynomials in $\set*{f_1, \ldots, f_s}$.
 \end{df}
@@ -268,8 +268,8 @@ Let us see if we can obtain any better results than those in Table
   Let $V \subseteq \F^n$ be an affine variety. We define
   \begin{equation*}
     \resizebox{.9\hsize}{!}{$
-      I(V) = \{ f \in \Fx{x} \mid f\n{a} = 0 \text{ for all } \sn{a} \in V \}.
-      $}
+      I(V) = \set*{ f \in \Fx{x} ~\Big|~f\!\left( \mb{a} \right) = 0 \text{ for all } \mb{a} \in V }.
+    $}
   \end{equation*}
 \end{df}
 \begin{pr}
@@ -279,9 +279,9 @@ Let us see if we can obtain any better results than those in Table
 \end{pr}
 \begin{p}
   We have $0 \in I(V)$ since the zero polynomial vanishes on all points in
-  $\F^n$. Now let $f, g \in I(V), h \in \Fx{x}$ and let $\sn{a}$ be an arbitrary
-  point in $V$. We get $f\n{a} + g\n{a} = 0 + 0 = 0$ and $h\n{a} f\n{a} =
-  h\n{a} \cdot 0 = 0$, which shows that $I(V)$ is an ideal.
+  $\F^n$. Now let $f, g \in I(V), h \in \Fx{x}$ and $\mb{a} \in V$. We get
+  $\poly{f}{\mb{a}} + \poly{g}{\mb{a}} = 0 + 0 = 0$ and $\poly{h}{\mb{a}}
+  \poly{f}{\mb{a}} = \poly{h}{\mb{a}} \cdot 0 = 0$, so $I(V)$ is an ideal.
 \end{p}
 
 Let $\mathbf{k}$ be the initial key. By Proposition
@@ -365,7 +365,7 @@ Table \ref{tab:combo} shows that the hardest systems to solve were the ones with
 high AMP. Let us see if we can reduce this value.
 
 \begin{df}
-  Let $f, g \in \Fx{x}$ be two polynomials. We define their similarity $\sigma(f,
+  Let $f, g \in \Fg$ be two polynomials. We define their similarity $\sigma(f,
   g)$ as $\sigma(f, g) = \left| M(f) \cap M(g) \right|$, where $M(h)$ is the set
   of monomials in $h$.
 \end{df}
