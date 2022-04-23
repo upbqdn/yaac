@@ -11,6 +11,10 @@
 \usepackage{pslatex}
 \usepackage{apalike}
 
+
+\usepackage[utf8]{inputenc} %ADDED BY MJ
+
+
 \usepackage[binary-units=true]{siunitx}
 \usepackage{eurosym}
 \DeclareSIUnit{\eur}{\text{\euro}}
@@ -131,13 +135,22 @@
 % "or", "then", etc. should not be capitalized unless they are the first word of
 % the title or subtitle. No formulas or special characters of any form or
 % language are allowed in the title or subtitle.
+
+%Revisiting Algebraic Cryptanalysis of Small Scale Variants of AES for Key Variables Only
+%Yet Another Algebraic Cryptanalysis of Small Scale Variants of AES Using Key Variables Only
 \title{Yet Another Algebraic Cryptanalysis of Small Scale Variants of AES}
 
-\author{
-  \authorname{Marek Albeo\orcidAuthor{0000--0002--9426--8467} and Martin Jureček\sup{1}\orcidAuthor{0000--0002--6546--8953}}
-  \affiliation{\sup{1}Department of Information Security, Faculty of Information Technology, Czech Technical University in Prague}
-  \email{mail@marek.onl, martin.jurecek@fit.cvut.cz}
-}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%    AFFILIATION: (ODKOMENTOVAT SPOLU S PODAKOVANIM)  !!!!!!!!!!!!
+
+%\author{
+%  \authorname{Marek Bielik\orcidAuthor{0000--0002--9426--8467}, Martin Jureček\sup{1}\orcidAuthor{0000--0002--6546--8953}, Olha Jurečková\sup{1}\orcidAuthor{0000--0002--8858--4826} and Róbert Lórencz\sup{1}\orcidAuthor{0000--0001--5444--8511}}
+%  \affiliation{\sup{1}Department of Information Security, Faculty of Information Technology, Czech Technical University in Prague}
+%  \email{mail@marek.onl, \{martin.jurecek, jurecolh, robert.lorencz\}@fit.cvut.cz}
+%}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % Keywords must be title cased. If more than one is specified, please use a comma as a separator. The sentence must end with a period.
 \keywords{Small Scale Variants of AES, Algebraic Cryptanalysis, Gröbner Bases.}
@@ -237,6 +250,15 @@
 \input{sections/outro.tex}
 
 % \section*{\uppercase{Acknowledgements}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% ODKOMENTOVAT PODAKOVANIE !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+%\vfill
+%\section*{\uppercase{Acknowledgements}}
+%\noindent This work was supported by the OP VVV MEYS funded project CZ.02.1.01/0.0/0.0/16\_019/0000765 ''Research Center for Informatics'' and 
+%by the Grant Agency of the CTU in Prague, grant No. SGS21/142/OHK3/2T/18 funded by the MEYS of the Czech Republic.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % If any, should be placed before the references section
 % without numbering.

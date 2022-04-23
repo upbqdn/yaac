@@ -1,12 +1,16 @@
 \section{\uppercase{Equation Systems for Small Scale AES}}\label{sec:aes}
 
-The original name of the cipher for the Advanced Encryption Standard (AES) is
-Rijndael, based on the names of two cryptographers---Joan Daemen and Vincent
-Rijmen---who originally designed the cipher. In 1997, the U.S. National
-Institute of Standards and Technology (NIST) announced the development of AES
-and subsequently organized an open competition, which the Rijndael cipher won.
-NIST published the cipher as the Federal Information Processing Standard (FIPS)
-197 \cite{fips} in 2001.
+This section describes the derivation of multivariate non-linear polynomial systems over GF(2) for small scale variants of AES.
+
+% TENTO ODSEK BOL PRESUNUTY DO 1. KAPITOLY:
+
+%The original name of the cipher for the Advanced Encryption Standard (AES) is
+%Rijndael, based on the names of two cryptographers---Joan Daemen and Vincent
+%Rijmen---who originally designed the cipher. In 1997, the U.S. National
+%Institute of Standards and Technology (NIST) announced the development of AES
+%and subsequently organized an open competition, which the Rijndael cipher won.
+%NIST published the cipher as the Federal Information Processing Standard (FIPS)
+%197 \cite{fips} in 2001.
 
 \subsection{Small Scale AES}
 \label{subsec:aes}
@@ -286,7 +290,7 @@ $b = c = 0$ and we will say that a 0-inversion has taken place. The probability
 of a 0-inversion occurring is quite low, namely $\frac{1}{16}$ when $e = 4$
 and $\frac{1}{256}$ when $e = 8$, so the probability of no 0-inversion occurring
 is $1 - \frac{1}{16} = \frac{15}{16}$ and $1 - \frac{1}{256} = \frac{255}{256}$.
-Notice however that these probabilities hold for a single application of the
+Notice, however, that these probabilities hold for a single application of the
 S-box. In SR($n, 2, 2, 4$), there are four applications of the S-box during the
 encryption in one round, so the probability of no 0-inversions occurring during
 the encryption is $(\frac{15}{16})^{4n}$. There are also two applications of the
@@ -299,8 +303,7 @@ schedule is deterministically given by the choice of the plaintext and initial
 key. If we happen to hit a 0-inversion during the generation of the ciphertext,
 we can simply disregard the current combination of the plaintext and key, and
 pick another combination. The issue, as we will see later on, is that one of the
-equations that model the S-box would have to change, and we as the cryptanalyst,
-would not know which one it would have to be since we do not know the key. For
+equations that model the S-box would have to change, and from a cryptanalyst point of view, we would not know which one it would have to be since we do not know the key. For
 this reason, we will assume that no 0-inversions have occurred for the given
 plaintext/key combination when we start generating the equations.
 
@@ -343,11 +346,14 @@ multiplication is of no relevance. In order to work out the square of $c$, we
 can use \eqref{eq:r} and substitute $c$ for $b$. We get the polynomial $d = c^2$
 where $d(x) = d_3 x^3 + d_2 x^2 + d_1 x + d_0$ with
 \begin{align*}
-  d_0 &= c_0 \oplus c_2 \\
-  d_1 &=    c_2   \\
-  d_2 &= c_1 \oplus c_3 \\
-  d_3 &=    c_3.
+d_0 &= c_0 \oplus c_2 & d_1 &=    c_2 & d_2 &= c_1 \oplus c_3 & d_3 &=    c_3.
 \end{align*}
+%\begin{align*}
+%  d_0 &= c_0 \oplus c_2 \\
+%  d_1 &=    c_2   \\
+%  d_2 &= c_1 \oplus c_3 \\
+%  d_3 &=    c_3.
+%\end{align*}
 We can now obtain the final result $t = bd + c$ where $t(x) = t_3 x^3 + t_2 x^2
 + t_1 x + t_0$ with
 \begin{align*}
@@ -665,7 +671,7 @@ then described by 40 equations.
 \subsubsection{Equations Without Auxiliary Variables}
 \label{subsec:key_eqs}
 
-Let us now derive equations that contain only the variables of the initial key.
+In this section, we propose the derivation of equations that contain only the variables of the initial key.
 In order to obtain such a system, we can eliminate the auxiliary variables by a
 gradual substitution of the variables of the initial key since we know that the
 cipher starts by adding the initial key to the known plaintext. It is

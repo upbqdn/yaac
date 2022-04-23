@@ -1,15 +1,26 @@
 \section{\uppercase{Introduction}}\label{sec:introduction}
 
-History often gives us valuable lessons of how things might end up. For example,
-one of the very first cryptographers, Gaius Julius Caesar, was attacked by his
-peers and stabbed to death. Alan Mathison Turing, a~successful cryptanalyst of
-the Enigma cipher, died of cyanide poisoning caused by his own hand. The study
-of cryptology is up to us now.
+This paper is focused od small scale variants of AES. The original name of the cipher for the Advanced Encryption Standard (AES) is
+Rijndael, based on the names of two cryptographers---Joan Daemen and Vincent Rijmen---who originally designed the cipher. In 1997, the U.S. National Institute of Standards and Technology (NIST) announced the development of AES and subsequently organized an open competition, which the Rijndael cipher won. NIST published the cipher as the Federal Information Processing Standard (FIPS) 197 \cite{fips} in 2001.
+
+%History often gives us valuable lessons of how things might end up. For example,
+%one of the very first cryptographers, Gaius Julius Caesar, was attacked by his
+%peers and stabbed to death. Alan Mathison Turing, a~successful cryptanalyst of
+%the Enigma cipher, died of cyanide poisoning caused by his own hand. The study
+%of cryptology is up to us now.
+
+Algebraic cryptanalysis (AC) is an area of cryptanalysis that has gained much attention in recent years \cite{bard2009algebraic}. The principle of AC consists in transferring the problem of breaking the cryptosystem to the problem of solving a system of multivariate polynomial equations over a finite field that belongs among NP-complete problems. The process of AC is divided into the following two steps. The first step of AC consists of using the structure of cipher and supplemental information to create a system of equations that describe the behavior of ciphers for a specific case. Several papers \cite{cid05}, \cite{simmons2009algebraic} present approaches for constructing polynomial equations with auxiliary variables, while other papers, such as \cite{bulygin2010obtaining}, show how to obtain equations in key variables only. In section \ref{subsec:key_eqs}, we propose a new approach for obtaining polynomial equations that contain only the variables of the initial key. 
+
+
+%AC is mainly used in symmetric ciphers, for example AES \cite{bulygin2010obtaining}, DES \cite{courtois2007algebraic} or Bluetooth stream cipher E0 \cite{la2022algebraic}, however AC was used also in asymmetric cryptography. 
+
+In the second step of AC, apply an algorithm to calculate the solution of the system of polynomial equations and derive a secret key. While a method for deriving the system of equations depends on the cipher, a method for solving the system may be independent of the cipher. 
+
+Several previous studies have dealt with algebraic cryptanalysis of small scale variants of the AES. In \cite{courtois2002cryptanalysis}, the authors described the AES as a system of overdefined and sparse quadratic equations over GF(2) and proposed an XSL attack for the family of XSL-ciphers to which the AES belongs to. The XSL algorithm was later analyzed concerning the AES in \cite{cid2005analysis}. The work \cite{bulygin2010obtaining} also focused on systems of equations in key variables only and presented methods for obtaining and solving such systems using Gröbner bases.  The interpretation of the AES as a system of equations over GF($2^8$) is presented in \cite{murphy2002essential}. The work \cite{nover2005algebraic} reviews different techniques for solving systems of multivariate quadratic equations over arbitrary
+fields, such as relinearization and XL algorithm, that were used on equations derived from the AES.
 
 We begin our work by a brief discussion of Gröbner bases, and we show how these
-can be used to solve systems of multivariate non-linear polynomial equations.
-
-In the third section, we derive multivariate non-linear polynomial systems over
+can be used to solve systems of multivariate non-linear polynomial equations. In the third section, we derive multivariate non-linear polynomial systems over
 GF(2) for small scale variants of AES. We will eliminate all auxiliary variables
 by a gradual substitution so that the polynomial systems will contain only the
 variables describing the secret key. The elimination will make the polynomial
@@ -17,8 +28,5 @@ systems fully dependent on the provided pairs of plaintext and ciphertext, which
 will allow us to apply some reduction techniques for decreasing the
 computational complexity of solving the polynomial systems.
 
-The fourth section discusses the results of our experiments. We demonstrate the
-current capabilities of Gröbner bases in solving the polynomial systems
-described in the third section, and we compare their performance to a SAT
-solver. We also discuss the progress of diffusion within the reduced versions of
+The fourth section discusses the results of our experiments. We demonstrate the current capabilities of Gröbner bases in solving the polynomial systems described in the third section, and we compare their performance to a SAT solver. We also discuss the progress of diffusion within the reduced versions of
 AES.
