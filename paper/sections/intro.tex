@@ -25,7 +25,7 @@ describe the behavior of the cipher for a specific case. Several papers
 \cite{cid05},~\cite{simmons2009algebraic} present approaches for constructing
 polynomial equations with auxiliary variables, while other papers, such as
 \cite{bulygin2010obtaining}, show how to obtain equations in key variables only.
-In Section~\ref{subsec:key_eqs}, we propose a new approach for obtaining
+In Section~\ref{subsec:key_eqs}, we present a new approach for obtaining
 polynomial equations that contain only the variables of the initial key.
 
 
@@ -36,7 +36,10 @@ polynomial equations that contain only the variables of the initial key.
 
 The second step of AC involves solving the polynomial system to derive the
 secret key. While the method for deriving the system of equations depends on the
-cipher, the method for solving the system may be independent of the cipher.
+cipher, the method for solving the system may be independent of the cipher. In
+our work, we leverage the fact that the derived equation systems contain only
+the variables of the initial key, and we present some reduction techniques for
+reducing the computational complexity of solving the polynomial systems.
 
 Several previous studies have dealt with algebraic cryptanalysis of small scale
 variants of AES\@. In~\cite{courtois2002cryptanalysis}, the authors described
@@ -55,12 +58,11 @@ AES\@.
 We begin our work by a brief discussion of Gröbner bases, and we show how these
 can be used to solve systems of multivariate non-linear polynomial equations. In
 the third section, we derive multivariate non-linear polynomial systems over
-GF(2) for small scale variants of AES\@. We will eliminate all auxiliary variables
-by a gradual substitution so that the polynomial systems will contain only the
-variables describing the secret key. The elimination will make the polynomial
-systems fully dependent on the provided pairs of plaintext and ciphertext, which
-will allow us to apply some reduction techniques for decreasing the
-computational complexity of solving the polynomial systems.
+GF(2) for small scale variants of AES\@. We will eliminate all auxiliary
+variables by a gradual substitution so that the polynomial systems will contain
+only the variables describing the secret key. The elimination will make the
+polynomial systems fully dependent on the provided pairs of plaintext and
+ciphertext, which will allow us to apply the reductions for faster solving.
 
 The fourth section discusses the results of our experiments. We demonstrate the
 current capabilities of Gröbner bases in solving the polynomial systems
