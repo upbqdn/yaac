@@ -119,18 +119,18 @@ Let us present the power of the Elimination Theorem on the following example.
 \begin{e}
   \label{e:gr1}
   Consider a system of equations $f_1 = f_2 = f_3 = 0$ where the polynomials in $\R
-  \! \left[ x, y, z \right]$ are as follows:  
-  
-\vspace{-0.5cm}  
-  
+  \! \left[ x, y, z \right]$ are as follows:
+
+\vspace{-0.5cm}
+
   \begin{align*}
     f_1 &= -16 x^2 - 4 x y^2 + 4 x z, \\
     f_2 &= 4 x^2 z + 2 x y^2 z + z, \\
     f_3 &= x y^2 + 2 y^2 z + 1. \\
   \end{align*}
-  
-\vspace{-0.5cm}  
-  
+
+\vspace{-0.5cm}
+
   If we compute the reduced Gröbner basis with $z \succeq_{lex} y \succeq_{lex}
   x$, we get the following polynomials:
   \begin{align*}
@@ -145,7 +145,7 @@ Let us present the power of the Elimination Theorem on the following example.
 %  \end{align*}
   We see that the last polynomial involves only the variable $z$ and that its
   only solution in $\R$ is $z = 0$. We can now substitute this solution into
-  $g3$ and $g2$ and obtain two solutions, namely $y = \pm \sqrt{2}$. We can
+  $g_3$ and $g_2$ and obtain two solutions, namely $y = \pm \sqrt{2}$. We can
   proceed further and get $x = - \frac{1}{2}$. We see that the reduced Gröbner
   basis allowed us to solve the system.
 \end{e}
@@ -212,17 +212,17 @@ examples.
   \begin{align*}
     f_1 &= x + y + z, & f_2 &= x y + x z + y z, & f_3 &= x y z + 1.\\
   \end{align*}
-  
-\vspace{-0.5cm}  
-  
+
+\vspace{-0.5cm}
+
   If we compute the reduced Gröbner basis with $z \succeq_{lex} y \succeq_{lex}
   x$, we get the following polynomials:
   \begin{align*}
     g_1 &= x + y + z, & g_2 &= y^2 + y z + z^2, & g_3 &= z^3 + 1.\\
   \end{align*}
-  
-\vspace{-0.5cm}   
-  
+
+\vspace{-0.5cm}
+
   We see that the only solution to the last polynomial is $z = 1$. When we
   substitute this solution into $g_2$, we get $g_2' = y^2 + y + 1$, which has no
   solution in GF(2), and therefore the initial polynomial system has no solution
