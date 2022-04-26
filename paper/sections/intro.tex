@@ -1,12 +1,12 @@
 \section{\uppercase{Introduction}}\label{sec:introduction}
 
-This paper is focused on small scale variants of AES\@. The original name of the
-cipher for the Advanced Encryption Standard (AES) is Rijndael, based on the
-names of two cryptographers---Joan Daemen and Vincent Rijmen---who originally
-designed the cipher. In 1997, the U.S. National Institute of Standards and
-Technology (NIST) announced the development of AES and subsequently organized an
-open competition, which the Rijndael cipher won. NIST published the cipher as
-the Federal Information Processing Standard (FIPS) 197~\cite{fips} in 2001.
+The original name of the cipher for the Advanced Encryption Standard (AES) is
+Rijndael, based on the names of two cryptographers---Joan Daemen and Vincent
+Rijmen---who originally designed the cipher. In 1997, the U.S. National
+Institute of Standards and Technology (NIST) announced the development of AES
+and subsequently organized an open competition, which the Rijndael cipher won.
+NIST published the cipher as the Federal Information Processing Standard (FIPS)
+197~\cite{fips} in 2001.
 
 % History often gives us valuable lessons of how things might end up. For
 % example, one of the very first cryptographers, Gaius Julius Caesar, was
@@ -18,16 +18,17 @@ Algebraic cryptanalysis (AC) is an area of cryptanalysis that has gained much
 attention in recent years~\cite{bard2009algebraic}. The principle of AC consists
 in transferring the problem of breaking the cryptosystem to the problem of
 solving a system of multivariate polynomial equations over a finite field that
-belongs among NP-complete problems. The process of AC is divided into the
-following two steps. The first step of AC consists of using the structure of the
-cipher and supplemental information to create a system of equations that
-describe the behavior of the cipher for a specific case. Several papers
+belongs to the set of NP-complete problems. The process of AC is divided into
+the following two steps. The first step consists of using the cipher's structure
+and supplemental information to create a system of equations that describe the
+behavior of the cipher for a specific case. Several papers
 \cite{cid05},~\cite{simmons2009algebraic} present approaches for constructing
-polynomial equations with auxiliary variables, while other papers, such as
-\cite{bulygin2010obtaining}, show how to obtain equations in key variables only.
-In Section~\ref{subsec:key_eqs}, we present a new approach for obtaining
-polynomial equations that contain only the variables of the initial key.
-
+polynomial equations with auxiliary variables for AES. The paper
+\cite{bulygin2010obtaining} presents a method for obtaining equations in key
+variables only, which is based on Gröbner bases. In
+Section~\ref{subsec:key_eqs}, we present another approach for obtaining
+polynomial equations that contain only the variables of the initial key, which
+is based on gradual substitution.
 
 % AC is mainly used in symmetric ciphers, for example AES
 % \cite{bulygin2010obtaining}, DES \cite{courtois2007algebraic} or Bluetooth
@@ -46,14 +47,13 @@ variants of AES\@. In~\cite{courtois2002cryptanalysis}, the authors described
 AES as a system of overdefined sparse quadratic equations over GF(2), and
 proposed an XSL attack for the family of XSL-ciphers to which AES belongs to.
 The XSL algorithm was later analyzed concerning AES in~\cite{cid2005analysis}.
-The work~\cite{bulygin2010obtaining} also focused on systems of equations in key
-variables only and presented methods for obtaining and solving such systems
-using Gröbner bases. The interpretation of AES as a system of equations over
-GF($2^8$) is presented in~\cite{murphy2002essential}. The
-work~\cite{nover2005algebraic} reviews different techniques for solving systems
-of multivariate quadratic equations over arbitrary fields, such as
-relinearization and XL algorithm, that were used on equations derived from
-AES\@.
+The work~\cite{bulygin2010obtaining} also presented methods for solving
+polynomial systems derived from AES using Gröbner bases. The interpretation of
+AES as a system of equations over GF($2^8$) is presented
+in~\cite{murphy2002essential}. The work~\cite{nover2005algebraic} reviewed
+different techniques for solving systems of multivariate quadratic equations
+over arbitrary fields, such as relinearization and XL algorithm, that were used
+on equations derived from AES\@.
 
 We begin our work by a brief discussion of Gröbner bases, and we show how these
 can be used to solve systems of multivariate non-linear polynomial equations. In

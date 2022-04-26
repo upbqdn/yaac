@@ -97,7 +97,9 @@ the resources relative to solving it.
 Recall that the key size for SR($n, r, c, e$) is given by the product $rce$.
 Notice that we were not able to compute the solution for even one round of
 SR($n, 4, 4, 8$), the key size of which is 128 bits. On the other hand, the SAT
-solver could quickly compute the solution for all ten rounds of SR($n, 2, 2, 4$). We limited the time of each computation to 100 hours. Missing values in the tables denote computations that exceeded this time.
+solver could quickly compute the solution for all ten rounds of SR($n, 2, 2,
+4$). We limited the time of each computation to 100 hours. Missing values in the
+tables denote computations that exceeded this time.
 
 Table \ref{tab:key} contains the results of experiments with systems that
 contain only the variables of the initial secret key. We eliminated the
@@ -181,11 +183,12 @@ than in the previous experiments.
 
 In the table above, we can see that the the AMP value and the solving time and
 memory are almost the same for SR(3, 2, 2, 4) and \mbox{SR(10, 2, 2, 4)}. This
-means that the full diffusion for SR($n, 2, 2, 4$) is reached in the third
-round of the cipher and the subsequent rounds do not provide any further
-security as regards the algebraic cryptanalysis, except for a longer time
-required for the generation of the polynomial system. This observation is in line with the statements made in \cite{aumasson}. Table \ref{tab:dist}
-provides a deeper insight into the distribution of monomials in \mbox{SR(3, 2, 2, 4)}.
+means that the full diffusion for SR($n, 2, 2, 4$) is reached in the third round
+of the cipher and the subsequent rounds do not provide any further security as
+regards the algebraic cryptanalysis, except for a longer time required for the
+generation of the polynomial system. This observation is in line with the
+statements made in \cite{aumasson}. Table \ref{tab:dist} provides a deeper
+insight into the distribution of monomials in \mbox{SR(3, 2, 2, 4)}.
 
 \begin{table*}[h]
   \catcode`\-=12
@@ -270,9 +273,11 @@ frequent variable had 16446 occurrences and the least frequent variable had
 \subsection{Reduced Polynomial Systems}
 \label{subsec:red}
 
-This section presents the method based on reducing polynomial systems to obtain better results than those in Table
-\ref{tab:key}.
+Let us now reduce the polynomial systems and see if we can obtain any better
+results than those in Table \ref{tab:key}.
+
 % DEFINICIA PRESUNUTA ZA DEF. 2.9
+
 %\begin{df}
 %  Let $\set*{f_1, \ldots, f_s} \subset \F\!\left[ x_1, \ldots, x_n \right]$ be a set
 %  of polynomials and $\F^n$ an affine space. The \textbf{affine variety}
@@ -285,6 +290,7 @@ This section presents the method based on reducing polynomial systems to obtain 
 %  \end{equation*}
 %  of all roots of all the polynomials in $\set*{f_1, \ldots, f_s}$.
 %\end{df}
+
 \begin{df}
   Let $V \subseteq \F^n$ be an affine variety. We define
   \begin{equation*}
@@ -585,5 +591,3 @@ guessed less than six variables.
 %\end{figure}
 
 % \FloatBarrier
-
-
