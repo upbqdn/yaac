@@ -196,14 +196,14 @@ polynomial system ensures that the system will have finitely many solutions.
   See \cite[p. 281]{gb}.
 \end{p}
 
-Observe that whenever 1 belongs to any ideal $I \subseteq \Fg$, we immediately
-get $I = \Fg$. If we have a finite field $\F$ and its extension $\E$, all
-elements from $\F$ satisfy all of the field equations of $\F$ and no element in
-$\E\ \backslash\ \F$ satisfies any of these equations. Therefore, if we add the
-field equations into a polynomial system that consists of polynomials in $\Fg$,
-we restrict our solutions to the field $\F$. Let us demonstrate this fact in
-combination with the Hilbert's~Weak Nullstellensatz on the following two
-examples.
+Note that $1 \in I \subseteq \Fg$, where $I$ is an ideal, means $I = \Fg$
+because $1h = h$ for all $h \in \Fg$. Also note that whenever we have a finite
+field $\F$ and its extension $\E$, all elements from $\F$ satisfy all of the
+field equations of $\F$ and no element in $\E\ \backslash\ \F$ satisfies any of
+these equations. Therefore, if we add the field equations into a polynomial
+system that consists of polynomials in $\Fg$, we restrict our solutions to the
+field $\F$. Let us demonstrate this fact in combination with the Hilbert's~Weak
+Nullstellensatz on the following two examples.
 
 \begin{e}
   \label{e:gr2}
@@ -213,27 +213,28 @@ examples.
     f_1 &= x + y + z, & f_2 &= x y + x z + y z, & f_3 &= x y z + 1.\\
   \end{align*}
 
-\vspace{-0.5cm}
+  \vspace{-0.5cm}
 
   If we compute the reduced Gröbner basis with $z \succeq_{lex} y \succeq_{lex}
-  x$, we get the following polynomials:
+  x$,
+  we get the following polynomials:
   \begin{align*}
     g_1 &= x + y + z, & g_2 &= y^2 + y z + z^2, & g_3 &= z^3 + 1.\\
   \end{align*}
 
-\vspace{-0.5cm}
+  \vspace{-0.5cm}
 
   We see that the only solution to the last polynomial is $z = 1$. When we
   substitute this solution into $g_2$, we get $g_2' = y^2 + y + 1$, which has no
   solution in GF(2), and therefore the initial polynomial system has no solution
-  in GF(2) either. Since $g_2'$ is irreducible over
-  $\mathrm{GF}(2)$ we get the extension field $\mathrm{GF}(2)[\alpha] / \langle \alpha^2+\alpha+1 \rangle =$ GF($2^2$) with the elements $0,
-  1, \alpha, \alpha + 1$. If $z = 1$, the polynomial $g_2$ has two solutions in
-  GF($2^2$), namely $y = \alpha$ and $y = \alpha + 1$, since $(\alpha + 1)^2 =
-  \alpha$. The polynomial $g_1$ has then also two solutions in GF($2^2$), namely
-  $x = \alpha$ and $x = \alpha + 1$. All of these solutions also satisfy our
-  initial system $f_1, f_2, f_3$. We could also obtain further solutions if we
-  set $z = \alpha$.
+  in GF(2) either. Since $g_2'$ is irreducible over $\mathrm{GF}(2)$ we get the
+  extension field $\mathrm{GF}(2)[\alpha] / \langle \alpha^2+\alpha+1 \rangle =$
+  GF($2^2$) with the elements $0, 1, \alpha, \alpha + 1$. If $z = 1$, the
+  polynomial $g_2$ has two solutions in GF($2^2$), namely $y = \alpha$ and $y =
+  \alpha + 1$, since $(\alpha + 1)^2 = \alpha$. The polynomial $g_1$ has then also
+  two solutions in GF($2^2$), namely $x = \alpha$ and $x = \alpha + 1$. All of
+  these solutions also satisfy our initial system $f_1, f_2, f_3$. We could also
+  obtain further solutions if we set $z = \alpha$.
 \end{e}
 
 \begin{e}
