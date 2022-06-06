@@ -18,8 +18,8 @@ As stated in Definition \ref{df:basis}, we may regard a system of polynomials as
 a basis of an ideal $I$. We can then compute the reduced Gröbner basis of $I$
 under the lexicographic order, and by applying the Elimination Theorem, we can
 quickly obtain the solution. We have demonstrated the use of this theorem in
-examples \ref{e:gr1} and \ref{e:gr2}, and as we have discussed in the previous
-section, the solution represents the secret key.
+Example \ref{e:gr2}, and as we have discussed in the previous section, the
+solution represents the secret key.
 
 Table \ref{tab:aux} shows the results of initial experiments with systems of
 equations containing auxiliary variables. We generated the systems in SageMath
@@ -147,6 +147,43 @@ degree of the polynomials.
     \LL
   }
 }
+
+%{
+%  \catcode`\-=12
+%  \ctable[
+%  caption = Experiments with systems with no auxiliary variables.,
+%  label = tab:key,
+%  pos = h,
+%  width = \columnwidth,
+%  doinside = \scriptsize
+%  ]{c c c c c c c}{
+%    \tnote[a]{Preprocessing Time --- the time required to obtain the system}
+%    \tnote[b]{Average number of Monomials per Polynomial}
+%  }{
+%    \FL
+%    Cipher & \mc{Key \\ bits} & PT \tmark[a] & AMP \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
+%    \cmidrule(rl){5-6} \cmidrule(rl){7-7}
+%           &                 &              &                & Time & Mem.   & Time
+%    \ML
+%    SR(1, 2, 2, 4)  & 16 & \SI{1}{\s}   & 20    & \SI{1}{\s}   & \SI{33}{\MA\B}   & \SI{1}{\s}   \NN
+%    SR(2, 2, 2, 4)  & 16 & \SI{1}{\s}   & 2475  & \SI{2.5}{\m} & \SI{4.8}{\GA\B}  & \SI{1}{\m}   \NN
+%    SR(3, 2, 2, 4)  & 16 & \SI{8}{\s}   & 32784 & \SI{8.5}{\m} & \SI{18.5}{\GA\B} & \SI{13}{\m}  \NN
+%    SR(10, 2, 2, 4) & 16 & \SI{2.5}{\m} & 32814 & \SI{9}{\m}   & \SI{19.5}{\GA\B} & \SI{14}{\m}  \NN
+%
+%    SR(1, 4, 2, 4)  & 32 & \SI{1}{\s}   & 37    & \SI{55}{\s}  & \SI{1.2}{\GA\B}  & \SI{1}{\s}   \NN
+%
+%    SR(1, 2, 4, 4)  & 32 & \SI{1}{\s}   & 23    & \SI{13}{\s}  & \SI{671}{\MA\B } & \SI{1}{\s}   \NN
+%
+%    SR(1, 4, 4, 4)  & 64 & \SI{4}{\s}   & 40    & ---          & ---              & \SI{2}{\m}   \NN
+%
+%    SR(1, 2, 2, 8)  & 32 & \SI{8}{\s}   & 314   & ---          & ---              & \SI{1.5}{\m} \NN
+%
+%    SR(1, 4, 2, 8)  & 64 & \SI{18}{\s}  & 567   & ---          & ---              & \SI{33}{\m}  \NN
+%
+%    SR(1, 2, 4, 8)  & 64 & \SI{14}{\s}  & 348   & ---          & ---              & \SI{1.5}{\h}
+%    \LL
+%  }
+%}
 
 % \FloatBarrier
 
@@ -343,30 +380,30 @@ the same key.
     \tnote[b]{Average number of Monomials per Polynomial}
   }{
     \FL
-    Cipher & \mc{Key \\ bits} & PT \tmark[a] & AMP \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
+   \hspace{-0.2cm}  Cipher &  \hspace{-0.2cm} \mc{Key \\ bits} & PT \tmark[a] & AMP \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
     \cmidrule(rl){5-6} \cmidrule(rl){7-7}
            &                 &              &               & Time & Mem.   & Time
     \ML
-    SR(1, 2, 2, 4)  & 16  & \SI{1}{\s}  & 21    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
-    SR(2, 2, 2, 4)  & 16  & \SI{2}{\s}  & 2469  & \SI{5}{\s}  & \SI{100}{\MA\B}  & \SI{1}{\m}    \NN
-    SR(3, 2, 2, 4)  & 16  & \SI{9}{\s}  & 32798 & \SI{13}{\m} & \SI{19.8}{\GA\B} & \SI{45.5}{\m} \NN
-    SR(10, 2, 2, 4) & 16  & \SI{3}{\m}  & 32774 & \SI{11}{\m} & \SI{25.5}{\GA\B} & \SI{31.5}{\m} \NN
+ \hspace{-0.2cm}    SR(1, 2, 2, 4)  & \hspace{-0.2cm} 16  & \hspace{-0.3cm} \SI{1}{\s}  &  \hspace{-0.3cm} 21    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
+  \hspace{-0.2cm}   SR(2, 2, 2, 4)  & \hspace{-0.2cm} 16  & \hspace{-0.3cm} \SI{2}{\s}  &  \hspace{-0.3cm} 2469  & \SI{5}{\s}  & \SI{100}{\MA\B}  & \SI{1}{\m}    \NN
+  \hspace{-0.2cm}   SR(3, 2, 2, 4)  & \hspace{-0.2cm} 16  & \hspace{-0.3cm} \SI{9}{\s}  & \hspace{-0.3cm} 32798 & \SI{13}{\m} & \SI{19.8}{\GA\B} & \SI{45.5}{\m} \NN
+  \hspace{-0.2cm}   SR(10, 2, 2, 4) & \hspace{-0.2cm} 16  & \hspace{-0.3cm} \SI{3}{\m}  & \hspace{-0.3cm} 32774 & \SI{11}{\m} & \SI{25.5}{\GA\B} & \SI{31.5}{\m} \NN
 
-    SR(1, 4, 2, 4)  & 32  & \SI{2}{\s}  & 37    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
-    SR(2, 4, 2, 4)  & 32  & \SI{6}{\s}  & 33360 & ---         & ---              & ---           \NN
+  \hspace{-0.2cm}   SR(1, 4, 2, 4)  & \hspace{-0.2cm} 32  & \hspace{-0.3cm} \SI{2}{\s}  & \hspace{-0.3cm} 37    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
+  \hspace{-0.2cm}   SR(2, 4, 2, 4)  & \hspace{-0.2cm} 32  & \hspace{-0.3cm} \SI{6}{\s}  & \hspace{-0.3cm} 33360 & ---         & ---              & ---           \NN
 
-    SR(1, 2, 4, 4)  & 32  & \SI{2}{\s}  & 23    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
-    SR(2, 2, 4, 4)  & 32  & \SI{3}{\s}  & 6701  & ---         & ---              & ---           \NN
+ \hspace{-0.2cm}    SR(1, 2, 4, 4)  & \hspace{-0.2cm} 32  & \hspace{-0.3cm} \SI{2}{\s}  & \hspace{-0.3cm} 23    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{1}{\s}    \NN
+  \hspace{-0.2cm}   SR(2, 2, 4, 4)  & \hspace{-0.2cm} 32  & \hspace{-0.3cm} \SI{3}{\s}  & \hspace{-0.3cm} 6701  & ---         & ---              & ---           \NN
 
-    SR(1, 4, 4, 4)  & 64  & \SI{4}{\s}  & 39    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{2}{\s}    \NN
+ \hspace{-0.2cm}    SR(1, 4, 4, 4)  & \hspace{-0.2cm} 64  & \hspace{-0.3cm} \SI{4}{\s}  & \hspace{-0.3cm} 39    & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{2}{\s}    \NN
 
-    SR(1, 2, 2, 8)  & 32  & \SI{10}{\s} & 316   & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{8}{\s}    \NN
+  \hspace{-0.2cm}   SR(1, 2, 2, 8)  & \hspace{-0.2cm} 32  & \hspace{-0.3cm} \SI{10}{\s} & \hspace{-0.3cm} 316   & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{8}{\s}    \NN
 
-    SR(1, 4, 2, 8)  & 64  & \SI{18}{\s} & 568   & \SI{2}{\s}  & \SI{33}{\MA\B}   & \SI{17}{\s}   \NN
+ \hspace{-0.2cm}    SR(1, 4, 2, 8)  & \hspace{-0.2cm} 64  & \hspace{-0.3cm} \SI{18}{\s} & \hspace{-0.3cm} 568   & \SI{2}{\s}  & \SI{33}{\MA\B}   & \SI{17}{\s}   \NN
 
-    SR(1, 2, 4, 8)  & 64  & \SI{15}{\s} & 348   & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{17}{\s}   \NN
+ \hspace{-0.2cm}    SR(1, 2, 4, 8)  & \hspace{-0.2cm} 64  & \hspace{-0.3cm} \SI{15}{\s} & \hspace{-0.3cm} 348   & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{17}{\s}   \NN
 
-    SR(1, 4, 4, 8)  & 128 & \SI{34}{\s} & 599   & \SI{4}{\s}  & \SI{33}{\MA\B}   & \SI{35}{\s}
+  \hspace{-0.2cm}   SR(1, 4, 4, 8)  & \hspace{-0.2cm} 128 & \hspace{-0.3cm} \SI{34}{\s} & \hspace{-0.3cm} 599   & \SI{4}{\s}  & \SI{33}{\MA\B}   & \SI{35}{\s}
     \LL
   }
 }
@@ -532,15 +569,15 @@ Table \ref{tab:guess}.
     \tnote[a]{Preprocessing Time --- the time required to obtain the system}
   }{
     \FL
-    Cipher & \mc{Key \\ bits} & PT \tmark[a] &  \multicolumn{2}{c}{F4} & SAT \NN
+    Cipher &  \mc{Key \\ bits} & PT \tmark[a] &  \multicolumn{2}{c}{F4} & SAT \NN
     \cmidrule(rl){4-5} \cmidrule(rl){6-6}
            &                 &              &  Time & Mem.   & Time
     \ML
-    SR(3, 2, 2, 4) & 16 & \SI{8}{\m}   & \SI{6}{\s}  & \SI{33}{\MA\B}  & \SI{35}{\s} \NN
+    SR(3, 2, 2, 4) & \hspace{-0.1cm} 16 & \hspace{-0.1cm} \SI{8}{\m}   & \hspace{-0.2cm} \SI{6}{\s}  & \hspace{-0.2cm} \SI{33}{\MA\B}  & \SI{35}{\s} \NN
 
-    SR(2, 4, 2, 4) & 32 & \SI{2.5}{\m} & \SI{43}{\s} & \SI{620}{\MA\B} & \SI{9}{\m}  \NN
+    SR(2, 4, 2, 4) & \hspace{-0.1cm} 32 & \hspace{-0.1cm} \SI{2.5}{\m} & \hspace{-0.2cm} \SI{43}{\s} & \hspace{-0.2cm} \SI{620}{\MA\B} & \SI{9}{\m}  \NN
 
-    SR(2, 2, 4, 4) & 32 & \SI{31}{\s}  & \SI{14}{\s} & \SI{72}{\MA\B}  & \SI{5.5}{\m}
+    SR(2, 2, 4, 4) & \hspace{-0.1cm} 32 & \hspace{-0.1cm} \SI{31}{\s}  & \hspace{-0.2cm} \SI{14}{\s} & \hspace{-0.2cm} \SI{72}{\MA\B}  & \SI{5.5}{\m}
     \LL
   }
 }

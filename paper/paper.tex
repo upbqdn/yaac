@@ -11,6 +11,9 @@
 \usepackage{pslatex}
 \usepackage{apalike}
 
+\usepackage{enumitem}
+%\usepackage{showframe}
+
 
 \usepackage[utf8]{inputenc} %ADDED BY MJ
 
@@ -144,11 +147,11 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    AFFILIATION: (ODKOMENTOVAT SPOLU S PODAKOVANIM)  !!!!!!!!!!!!
 
-% \author{
-%  \authorname{Marek Albeo\orcidAuthor{0000--0002--9426--8467}, Martin Jureček\sup{1}\orcidAuthor{0000--0002--6546--8953}, Olha Jurečková\sup{1}\orcidAuthor{0000--0002--8858--4826} and Róbert Lórencz\sup{1}\orcidAuthor{0000--0001--5444--8511}}
-%  \affiliation{\sup{1}Department of Information Security, Faculty of Information Technology, Czech Technical University in Prague}
-%  \email{mail@marek.onl, \{martin.jurecek, jurecolh, robert.lorencz\}@fit.cvut.cz}
-% }
+ \author{
+  \authorname{Marek Bielik\sup{1}\orcidAuthor{0000--0002--9426--8467}, Martin Jureček\sup{1}\orcidAuthor{0000--0002--6546--8953}, Olha Jurečková\sup{1}\orcidAuthor{0000--0002--8858--4826} and Róbert Lórencz\sup{1}\orcidAuthor{0000--0001--5444--8511}}
+  \affiliation{\sup{1}Department of Information Security, Faculty of Information Technology, Czech Technical University in Prague}
+  \email{mail@marek.onl, \{martin.jurecek, jurecolh, robert.lorencz\}@fit.cvut.cz}
+ }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -157,13 +160,13 @@
 
 % The abstract should contain at least 70 and at most 200 words.
 \abstract{This work presents new advances in algebraic cryptanalysis of small
-  scale derivatives of AES\@. We model the cipher as a system of polynomial
+  scale derivatives of AES. We model the cipher as a system of polynomial
   equations over GF(2), which involves only the variables of the initial key,
   and we subsequently attempt to solve this system using Gröbner bases. We show,
   for example, that one of the attacks can recover the secret key for one round
   of AES-128 under one minute on a contemporary CPU\@. This attack requires only
   two known plaintexts and their corresponding ciphertexts. We also compare the
-  performance of Gröbner bases to a SAT solver and provide an insight into the
+  performance of Gröbner bases to a SAT solver, and provide an insight into the
   propagation of diffusion within the cipher.}
 
 \onecolumn \maketitle \normalsize \setcounter{footnote}{0} \vfill
@@ -252,18 +255,23 @@
 
 % \section*{\uppercase{Acknowledgements}}
 
+\vspace{-0.4cm}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % ODKOMENTOVAT PODAKOVANIE !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 %\vfill
-%\section*{\uppercase{Acknowledgements}}
-%\noindent This work was supported by the OP VVV MEYS funded project CZ.02.1.01/0.0/0.0/16\_019/0000765 ''Research Center for Informatics'' and
-%by the Grant Agency of the CTU in Prague, grant No. SGS21/142/OHK3/2T/18 funded by the MEYS of the Czech Republic.
+\section*{\uppercase{Acknowledgements}}
+\noindent This work was supported by the OP VVV MEYS funded project
+CZ.02.1.01/0.0/0.0/16\_019/0000765 ''Research Center for Informatics'' and by
+the Grant Agency of the CTU in Prague, grant No. SGS21/142/OHK3/2T/18 funded by
+the MEYS of the Czech Republic.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % If any, should be placed before the references section
 % without numbering.
 
+\vspace{-0.4cm}
 
 \bibliographystyle{apalike}
 {\small\bibliography{paper}}

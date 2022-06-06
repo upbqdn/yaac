@@ -43,7 +43,7 @@ up with scaled down versions of the cipher in order to provide manageable
 insight into its internals. Carlos Cid et al. introduced such versions in
 \cite{cid05} and \cite{cid06}. The reductions emerge naturally and the new
 cipher can be described by the following parameters:
-\begin{enumerate}[label=(\roman*)]
+\begin{enumerate}[label=(\roman*), leftmargin=*,align=left]
 \item the number of rounds $n$, $1 \le n \le 10$;
 \item the number of rows $r$ of the state, $r = 1, 2, 4$;
 \item the number of columns $c$ of the state, $c = 1, 2, 4$;
@@ -52,7 +52,7 @@ cipher can be described by the following parameters:
 We will denote the scaled-down version of AES by SR($n, r, c, e$). This
 notation is consistent with \cite{cid05} and \cite{cid06}. The standard
 \mbox{AES-128} can be then defined by SR($10, 4, 4, 8$) with one subtle
-difference described in the following paragraph:
+difference described in the following paragraph.
 
 The last round of AES differs from the previous ones inasmuch as the
 \verb=MixColumns= operation is omitted in it. This omission is due to the design
@@ -74,12 +74,12 @@ identical to the polynomial used in the original \mbox{AES-128}.
 The \verb=SubBytes= operation is also identical to the one used in
 \mbox{AES-128} when $e = 8$. When $e = 4$, the operation is a composition of the
 following two transformations:
-\begin{enumerate}[label=(\roman*)]
+\begin{enumerate}[label=(\roman*),leftmargin=*,align=left]
 \item Take the multiplicative inverse in GF($2^4$), the element $0_{16}$ is mapped
   to itself.
 \item Apply the following affine transformation over GF($2^4$):
-  \begin{equation}
-    \label{eq:small_sbox}
+  \begin{equation}  
+    \label{eq:small_sbox}    
     \begin{pmatrix}
       b_0' \\
       b_1' \\
