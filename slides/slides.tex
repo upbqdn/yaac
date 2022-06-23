@@ -156,7 +156,7 @@
 % \newcommand\LastName{Bielik}
 \newcommand\Email{mail@marek.onl}
 \newcommand\DissertationTitle{THESIS TITLE}
-\newcommand\Department{Department of Theoretical Computer Science}
+\newcommand\Department{Department of Information Security}
 \newcommand\Faculty{Faculty of Information Technology}
 \newcommand\University{Czech Technical University in Prague}
 \newcommand\FacultyAndUniversityAbbr{FIT CTU}
@@ -164,14 +164,34 @@
 
 % \subtitle{BBB}
 \subject{SUBJECT}
-% \author[\FirstNameAbbreviated. \LastName]{\FirstName{} \LastName}
-% \author{Marek Bielik\newline\href{mailto:mail@marek.onl}{mail@marek.onl}}
-\author{\texorpdfstring{Marek Bielik\newline\href{mailto:mail@marek.onl}{\texttt{ mail@marek.onl }}}{Author}}
+\author[Marek Bielik \& Martin Jureček \& Olha Jurečková \& Róbert Lórencz]
+{
+  \texorpdfstring{
+    \begin{columns}[onlytextwidth]
+      \column{.45\linewidth}
+      \centering
+      \textbf{Marek Bielik}\\
+      \href{mailto:mail@marek.onl}{\texttt{mail@marek.onl}}
+      \\~\\
+      Olha Jurečková\\
+      \href{mailto:jurecolh@fit.cvut.cz}{\texttt{jurecolh@fit.cvut.cz}}
+      \column{.45\linewidth}
+      \centering
+      Martin Jureček\\
+      \href{mailto:martin.jurecek@fit.cvut.cz}{\texttt{martin.jurecek@fit.cvut.cz}}
+      \\~\\
+      Róbert Lórencz\\
+      \href{mailto:robert.lorencz@fit.cvut.cz}{\texttt{robert.lorencz@fit.cvut.cz}}
+    \end{columns}
+  }
+  {Marek Bielik \& Martin Jureček \& Olha Jurečková \& Róbert Lórencz}
+}
+
+
 \title{Algebraic Cryptanalysis of Small Scale Variants of AES}
 % \titlegraphic{\includegraphics[width=1.5cm]{fig/LogoCVUT.pdf}}
 \institute[\FacultyAndUniversityAbbr]{\Department\\ \Faculty\\ \University}
 \date{\today}
-%
 
 \begin{document}
 
@@ -184,17 +204,17 @@
 \tableofcontents
 \end{frame}
 
-\section{Algebraic cryptanalysis}
+\section{Algebraic cryptanalysis \& Gröbner Bases}
 \begin{frame}
   \frametitle{Algebraic Cryptanalysis}
   \begin{enumerate}
   \item Express the given cipher as a system of multivariate polynomials. \itemsep=1em
-  \item Preprocess the polynomial system so that it is easier to solve.
+  \item Optionally preprocess the polynomial system so that it is easier to
+    solve.
   \item Solve the polynomial system in order to obtain the secret key.
   \end{enumerate}
 \end{frame}
 
-\section{Gröbner Bases}
 \subsection*{Gröbner bases examples}
 
 \begin{frame}
@@ -209,10 +229,8 @@
   If we compute the reduced Gröbner basis with $z \succeq_{lex} y \succeq_{lex}
   x$, we get the following polynomials:
   \begin{align*}
-    g_1 &= x + \frac{1}{4} y^2 - \frac{1}{4} z, \\
-    g_2 &= y^4 - z^2 - 4, \\
-    g_3 &= y^2 z - \frac{1}{9} z^2, \\
-    g_4 &= z^3 + \frac{81}{20} z.
+    g_1 &= x + \frac{1}{4} y^2 - \frac{1}{4} z, & g_2 &= y^4 - z^2 - 4, \\
+    g_3 &= y^2 z - \frac{1}{9} z^2, & g_4 &= z^3 + \frac{81}{20} z.
   \end{align*}
 \end{frame}
 
@@ -234,7 +252,7 @@
   \end{align*}
 \end{frame}
 
-\section{The AES as a System of Polynomial Equations}
+\section{AES as a System of Polynomial Equations}
 \subsection*{The AES as a system of polynomial equations}
 
 % \begin{frame}
@@ -446,47 +464,47 @@
 
 \begin{frame}
   \frametitle{One Round of AES}
-  \[
-    \mathbf{b_i} = MR(L \mathbf{b_{i-1}^{-1}} + \mathbf{6}) + \mathbf{k_i} \quad
-    \text{for} \quad i < 0 \le n
-  \]
+  % \[
+  %   \mathbf{b_i} = MR(L \mathbf{b_{i-1}^{-1}} + \mathbf{6}) + \mathbf{k_i} \quad
+  %   \text{for} \quad i < 0 \le n
+  % \]
 
   \[
     \mathbf{b_i} = MRL \mathbf{b_{i-1}^{-1}} + \mathbf{k_i} + \mathbf{6} \quad
     \text{for} \quad i < 0 \le n
   \]
 
-  Let $\mathbf{k}_{\mathbf{i}} = \left( k_{i,0}, k_{i,1}, k_{i,2}, k_{i,3},
-  \right)^T \in GF(2^4)^4$ be the round key of round $i$. The round key can be
-  then defined by
-  \[
-    \begin{pmatrix}
-      k_{i,2q} \\
-      k_{i,2q+1}
-    \end{pmatrix}
-    =
-    \begin{pmatrix}
-      L k_{i-1,3}^{-1} \\
-      L k_{i-1,2}^{-1}
-    \end{pmatrix}
-    +
-    \begin{pmatrix}
-      6_{16} \\
-      6_{16}
-    \end{pmatrix}
-    +
-    \begin{pmatrix}
-      x^{i-1} \\
-      0
-    \end{pmatrix}
-    +
-    \sum_{t=0}^{q}
-    \begin{pmatrix}
-      k_{i-1,2t} \\
-      k_{i-1,2t+1}
-    \end{pmatrix}
-  \]
-  for $0 \le q < 2$ where $x^{i-1}$ is an element of GF($2^4$).
+  % Let $\mathbf{k}_{\mathbf{i}} = \left( k_{i,0}, k_{i,1}, k_{i,2}, k_{i,3},
+  % \right)^T \in GF(2^4)^4$ be the round key of round $i$. The round key can be
+  % then defined by
+  % \[
+  %   \begin{pmatrix}
+  %     k_{i,2q} \\
+  %     k_{i,2q+1}
+  %   \end{pmatrix}
+  %   =
+  %   \begin{pmatrix}
+  %     L k_{i-1,3}^{-1} \\
+  %     L k_{i-1,2}^{-1}
+  %   \end{pmatrix}
+  %   +
+  %   \begin{pmatrix}
+  %     6_{16} \\
+  %     6_{16}
+  %   \end{pmatrix}
+  %   +
+  %   \begin{pmatrix}
+  %     x^{i-1} \\
+  %     0
+  %   \end{pmatrix}
+  %   +
+  %   \sum_{t=0}^{q}
+  %   \begin{pmatrix}
+  %     k_{i-1,2t} \\
+  %     k_{i-1,2t+1}
+  %   \end{pmatrix}
+  % \]
+  % for $0 \le q < 2$ where $x^{i-1}$ is an element of GF($2^4$).
 \end{frame}
 
 
@@ -735,10 +753,8 @@
   \end{footnotesize}
 \end{frame}
 
-\section{Author's Contribution}
-
 \begin{frame}
-  \frametitle{Author's Contribution}
+  \frametitle{Our Work Contains}
   \begin{enumerate}
   \item Description of how Gröbner bases can be utilized in the cryptanalysis of
     AES. \itemsep=1em
@@ -747,181 +763,20 @@
   \item Proposal, implementation and demonstration of various approaches to
     preprocess the polynomial systems before solving them.
   \item Analysis of the diffusion in small scale variants of AES.
-  \item Effectively breaking one round of AES-128.
+  \item Effective break of one round of AES-128.
   \item Comparison between solving polynomial systems by Gröbner bases and a SAT
     solver (F4 in Magma and CryptoMiniSAT).
   \end{enumerate}
 \end{frame}
 
-\section{Future}
-
-\begin{frame}
-  \frametitle{Future}
-  \begin{enumerate}
-  \item Contribution to SageMath. \itemsep=1em
-  \item Further reductions of the polynomial systems.
-  \item Paper at a cryptographic conference.
-  \end{enumerate}
-\end{frame}
-
-% \section{Main Contents}
-% \subsection*{Contribution 1}
-% \begin{frame}
-% \frametitle{Contribution 1}
-% \framesubtitle{Colored Block Demonstration}
-% Find below a demonstration of {\tt alertblock} environment that makes a red emphasized box. Use {\tt block} environment to get a blue one, or {\tt exampleblock} for a green one.
-% \begin{alertblock}{Amdahl's law}
-% \begin{equation}
-% s=\frac{1}{1-F_E+\displaystyle\frac{F_E}{S_E}}\quad {\rm for}\quad 0\leq F_E\leq 1,\;S_E>0.
-% \end{equation}
-% \end{alertblock}
-% \end{frame}
+% \section{Future}
 
 % \begin{frame}
-% \frametitle{Contribution 2}
-% \framesubtitle{Columns Demonstration}
-% \begin{columns}
-% \begin{column}[t]{4cm}
-% \begin{enumerate}
-% \item first column content
-% \item first column content
-% \item first column content
-% \item first column content
-% \item first column content
-% \item first column content
-% \end{enumerate}
-% \end{column}
-% \begin{column}[t]{6cm}
-% \begin{figure}[htb]
-% \begin{center}
-% \includegraphics[width=2cm]{fig/LogoCVUT.pdf}
-% \end{center}
-% \caption{Logo \v{C}VUT.}
-% \end{figure}
-% \end{column}
-% \end{columns}
+%   \frametitle{Future}
+%   \begin{enumerate}
+%   \item Contribution to SageMath. \itemsep=1em
+%   \item Further reductions of the polynomial systems.
+%   \item Paper at a cryptographic conference.
+%   \end{enumerate}
 % \end{frame}
-
-% \begin{frame}[allowframebreaks]
-% \frametitle{Contribution 3}
-% \framesubtitle{Other Demonstrations}
-% \begin{enumerate}
-% \item Use {\tt \char92 alert\char123emphasized\char125} to get \alert{emphasized} text.
-% \item Use {\tt \char92 begin\char123frame\char125\char91allowframebreaks\char93} to get a slide where {\tt\char92pagebreak} starts a new slide with the same name, such as this one. Note that the enumeration continues on the second page.
-% \pagebreak
-% \item This item continues from the previous slide.
-% \end{enumerate}
-% \end{frame}
-
-% \section{Summary}
-% \subsection*{Summary}
-% \begin{frame}
-% \frametitle{Summary}
-% \begin{enumerate}
-% \item Briefly summarize your results here.
-% \end{enumerate}
-% \end{frame}
-
-% \subsection*{Contributions}
-% \begin{frame}
-% \frametitle{Contributions of the Thesis}
-% Brifly remind your contributions AGAIN!
-% \bigskip
-% \begin{enumerate}
-% \item Contribution 1
-% \begin{itemize}
-% \item ...
-% \item ...
-% \end{itemize}
-% \vspace*{.5cm}
-% \item Contribution 2
-% \begin{itemize}
-% \item ...
-% \item ...
-% \end{itemize}
-% \vspace*{.5cm}
-% \item Contribution 3
-% \begin{itemize}
-% \item ...
-% \item ...
-% \end{itemize}
-% \end{enumerate}
-% \end{frame}
-
-
-% \section*{Discussion}
-% \subsection*{Discussion}
-% \begin{frame}
-% \begin{center}
-% \vspace*{1cm}
-% {\bf Thank you for your attention!}\\
-% \vspace*{2cm}
-% {\bf\Large \FirstName{} \LastName{}}\\
-% {\tt \Email}
-% \vspace*{1cm}
-% \end{center}
-% \vfill
-% {\tiny {\bf Acknowledgement:} This research has been partially supported by the Ministry of Education, Youth, and Sport of the Czech Republic under research program MSM 6840770014. \fcolorbox{black}{green}{IF \the\day.\the\month.\the\year{} $\geq$ 31.12.2011 UPDATE MSM 6840770014}.}
-% \end{frame}
-%
-% \appendix
-% \section{Opponent 1}
-% \subsection{Remark 1}
-% \begin{frame}
-% \begin{block}{Remark 1}
-% % \begin{otherlanguage}{slovak}
-% % Za určitý nedostatok \uv{rozhľadu} dizertanta považujem, že ... Čo vie o tejto oblasti dizertant?
-% % \end{otherlanguage}
-% \end{block}
-% \begin{exampleblock}{Comment}
-% % \begin{otherlanguage}{czech}
-% % V práci není rozebírána ... S panem prof. souhlasím, že oblast ... může být inspirující pro další práci a děkuji za tuto připomínku.
-% % \end{otherlanguage}
-% \end{exampleblock}
-% \end{frame}
-% %%%%%%%%%%%%%%%%%%
-% \subsection{Remark 2}
-% \begin{frame}
-% \begin{block}{Remark 2}
-% % \begin{otherlanguage}{slovak}
-% % Predpokladal som, že ..., ich prehľad a posúdenie vhodnosťi chýbalo v práci.
-% % \end{otherlanguage}
-% \end{block}
-% \begin{exampleblock}{Comment}
-% % \begin{otherlanguage}{czech}
-% % Takový přehled metod opravdu v práci není... Toto je jedna z věcí, kterou mám na seznamu věcí pro další výzkum.
-% % \end{otherlanguage}
-% \end{exampleblock}
-% \end{frame}
-
-
-% \section{Opponent 2}
-% \subsection{Remark 1}
-% \begin{frame}
-% \begin{block}{Remark 1}
-% % \begin{otherlanguage}{czech}
-% % Citovaný standard IEEE 754 z roku 1985 je zastaralý, v roce 2008 byl nahrazen novým, který používá mj. i poněkud jinou terminologii.
-% % \end{otherlanguage}
-% \end{block}
-% \begin{exampleblock}{Comment}
-% % \begin{otherlanguage}{czech}
-% % Děkuji mnohokrát za upozornění. Uniklo mi, že již vyšel nový standard IEEE 754-2008.
-% % \end{otherlanguage}
-% \end{exampleblock}
-% \end{frame}
-
-% \section{Opponent 3}
-% \subsection{Remark 1}
-% \begin{frame}
-% \begin{block}{Remark 1}
-% ...
-% \end{block}
-% % \begin{exampleblock}{Odpověď}
-% % \begin{otherlanguage}{czech}
-% % ...
-% % \end{otherlanguage}
-% % \end{exampleblock}
-% \end{frame}
-
-
 \end{document}
