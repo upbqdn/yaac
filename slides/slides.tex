@@ -13,9 +13,9 @@
 \usecolortheme{lily}
 \setbeamercolor{block title}{bg=black!20,fg=black}
 \setbeamercolor{block body}{bg = black!10, fg = black}
-\setbeamertemplate{itemize item}[square]
+
 \setbeamercolor{itemize item}{fg = black}
-% \setbeamercolor{enumerate item}{fg = black}
+\setbeamercolor{enumerate item}{fg = black}
 
 \usetheme{default}
 \useinnertheme{circles}
@@ -31,7 +31,6 @@
 \usepackage[utf8]{inputenc}
 % \usepackage{sagetex}
 \usepackage{dirtree}
-\usepackage{enumitem}
 \usepackage{relsize}
 \usepackage{pdfpages}
 \usepackage{bm}
@@ -39,7 +38,7 @@
 \usepackage{tasks}
 \usepackage{cprotect}
 \usepackage[section]{placeins}
-% \usepackage{booktabs}
+\usepackage{tikz}
 \usepackage{ctable}
 
 \usepackage{epigraph}
@@ -164,31 +163,35 @@
 
 % \subtitle{BBB}
 \subject{SUBJECT}
-\author[Marek Bielik \& Martin Jureček \& Olha Jurečková \& Róbert Lórencz]
-{
-  \texorpdfstring{
-    \begin{columns}[onlytextwidth]
-      \column{.45\linewidth}
-      \centering
-      \textbf{Marek Bielik}\\
-      \href{mailto:mail@marek.onl}{\texttt{mail@marek.onl}}
-      \\~\\
-      Olha Jurečková\\
-      \href{mailto:jurecolh@fit.cvut.cz}{\texttt{jurecolh@fit.cvut.cz}}
-      \column{.45\linewidth}
-      \centering
-      Martin Jureček\\
-      \href{mailto:martin.jurecek@fit.cvut.cz}{\texttt{martin.jurecek@fit.cvut.cz}}
-      \\~\\
-      Róbert Lórencz\\
-      \href{mailto:robert.lorencz@fit.cvut.cz}{\texttt{robert.lorencz@fit.cvut.cz}}
-    \end{columns}
-  }
-  {Marek Bielik \& Martin Jureček \& Olha Jurečková \& Róbert Lórencz}
+% \author[Marek Bielik \& Martin Jureček \& Olha Jurečková \& Róbert Lórencz]
+% {
+%   \texorpdfstring{
+%     \begin{columns}[onlytextwidth]
+%       \column{.45\linewidth}
+%       \centering
+%       \textbf{Marek Bielik}\\
+%       \href{mailto:mail@marek.onl}{\texttt{mail@marek.onl}}
+%       \\~\\
+%       Olha Jurečková\\
+%       \href{mailto:jurecolh@fit.cvut.cz}{\texttt{jurecolh@fit.cvut.cz}}
+%       \column{.45\linewidth}
+%       \centering
+%       Martin Jureček\\
+%       \href{mailto:martin.jurecek@fit.cvut.cz}{\texttt{martin.jurecek@fit.cvut.cz}}
+%       \\~\\
+%       Róbert Lórencz\\
+%       \href{mailto:robert.lorencz@fit.cvut.cz}{\texttt{robert.lorencz@fit.cvut.cz}}
+%     \end{columns}
+%   }
+%   {Marek Bielik \& Martin Jureček \& Olha Jurečková \& Róbert Lórencz}
+% }
+\author{Marek Bielik \and Martin Jureček \and Olha Jurečková \and
+  Róbert Lórencz \newline\newline
+  \href{mailto:mail@marek.onl}{\texttt{mail@marek.onl}}
 }
 
 
-\title{Algebraic Cryptanalysis of Small Scale Variants of AES}
+\title{Yet Another Algebraic Cryptanalysis of Small Scale Variants of AES}
 % \titlegraphic{\includegraphics[width=1.5cm]{fig/LogoCVUT.pdf}}
 \institute[\FacultyAndUniversityAbbr]{\Department\\ \Faculty\\ \University}
 \date{\today}
@@ -204,9 +207,10 @@
 \tableofcontents
 \end{frame}
 
-\section{Algebraic cryptanalysis \& Gröbner Bases}
+\section{Algebraic Cryptanalysis \& Gröbner Bases}
 \begin{frame}
   \frametitle{Algebraic Cryptanalysis}
+  \setbeamertemplate{enumerate items}[default]
   \begin{enumerate}
   \item Express the given cipher as a system of multivariate polynomials. \itemsep=1em
   \item Optionally preprocess the polynomial system so that it is easier to
@@ -288,11 +292,31 @@
 % \end{frame}
 
 \begin{frame}
-  \frametitle{S-box in AES}
-  \begin{figure}[h]
-    \centering
-    \includegraphics[width=.8\textwidth]{sbox}
-  \end{figure}
+  \frametitle{AES State}
+  % \begin{figure}[h]
+  %   \centering
+  %   \includegraphics[width=.8\textwidth]{sbox}
+  % \end{figure}
+
+  \centering
+  \begin{tikzpicture}[scale=1.3]
+    \draw (0,3) rectangle node {\Large$s_{0}$} +(1,1);
+    \draw (0,2) rectangle node {\Large$s_{1}$} +(1,1);
+    \draw (0,1) rectangle node {\Large$s_{2}$} +(1,1);
+    \draw (0,0) rectangle node {\Large$s_{3}$} +(1,1);
+    \draw (1,3) rectangle node {\Large$s_{4}$} +(1,1);
+    \draw (1,2) rectangle node {\Large$s_{5}$} +(1,1);
+    \draw (1,1) rectangle node {\Large$s_{6}$} +(1,1);
+    \draw (1,0) rectangle node {\Large$s_{7}$} +(1,1);
+    \draw (2,3) rectangle node {\Large$s_{8}$} +(1,1);
+    \draw (2,2) rectangle node {\Large$s_{9}$} +(1,1);
+    \draw (2,1) rectangle node {\Large$s_{10}$} +(1,1);
+    \draw (2,0) rectangle node {\Large$s_{11}$} +(1,1);
+    \draw (3,3) rectangle node {\Large$s_{12}$} +(1,1);
+    \draw (3,2) rectangle node {\Large$s_{13}$} +(1,1);
+    \draw (3,1) rectangle node {\Large$s_{14}$} +(1,1);
+    \draw (3,0) rectangle node {\Large$s_{15}$} +(1,1);
+  \end{tikzpicture}
 \end{frame}
 
 % \begin{frame}
@@ -374,16 +398,16 @@
 
 \begin{frame}
   \frametitle{Eliminating Auxiliary Variables}
-  \begin{footnotesize}
+
+  \large
     \begin{align*}
-      f_1 &= c0 \oplus b_2 b_1 b_0 \oplus b_3 b_2 b_1 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3, \\
-      f_2 &= c1 \oplus b_3 b_1 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_1 \oplus b_3, \\
-      f_3 &= c2 \oplus b_3 b_2 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_3 b_0 \oplus b_2 \oplus b_3, \\
-      f_4 &= c3 \oplus b_3 b_2 b_1 \oplus b_3 b_0 \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_1 \oplus b_2 \oplus b_3, \\
+      f_1 &= c_0 \oplus b_2 b_1 b_0 \oplus b_3 b_2 b_1 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3, \\
+      f_2 &= c_1 \oplus b_3 b_1 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_1 \oplus b_3, \\
+      f_3 &= c_2 \oplus b_3 b_2 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_3 b_0 \oplus b_2 \oplus b_3, \\
+      f_4 &= c_3 \oplus b_3 b_2 b_1 \oplus b_3 b_0 \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_1 \oplus b_2 \oplus b_3, \\\\
       f_5 &= b_3 b_2 b_1 b_0 \oplus b_2 b_1 b_0 \oplus b_3 b_1 b_0 \oplus b_3 b_2 b_0 \oplus b_3 b_2 b_1 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_0 \\
           & \quad \quad \quad \quad \quad\! \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3 \oplus 1
     \end{align*}
-  \end{footnotesize}
 \end{frame}
 
 % \begin{frame}
@@ -464,15 +488,16 @@
 
 \begin{frame}
   \frametitle{One Round of AES}
-  % \[
-  %   \mathbf{b_i} = MR(L \mathbf{b_{i-1}^{-1}} + \mathbf{6}) + \mathbf{k_i} \quad
-  %   \text{for} \quad i < 0 \le n
-  % \]
-
+  \Large
   \[
-    \mathbf{b_i} = MRL \mathbf{b_{i-1}^{-1}} + \mathbf{k_i} + \mathbf{6} \quad
+    \mathbf{b_i} = MR(L \mathbf{b_{i-1}^{-1}} + \mathbf{6}) + \mathbf{k_i} \quad
     \text{for} \quad i < 0 \le n
   \]
+
+  % \[
+  %   \mathbf{b_i} = MRL \mathbf{b_{i-1}^{-1}} + \mathbf{k_i} + \mathbf{6} \quad
+  %   \text{for} \quad i < 0 \le n
+  % \]
 
   % Let $\mathbf{k}_{\mathbf{i}} = \left( k_{i,0}, k_{i,1}, k_{i,2}, k_{i,3},
   % \right)^T \in GF(2^4)^4$ be the round key of round $i$. The round key can be
@@ -519,84 +544,84 @@
 %     The Paris Review 32}
 % \end{frame}
 
-\begin{frame}
-  \begin{scriptsize}
-    \begin{table}[h]
-      \catcode`\-=12
-      \centering
-      \caption*{Initial experiments with systems containing auxiliary variables.}
-      \begin{tabular}{c c c c c c c }
-        \toprule
-        Cipher & \mc{Key \\ bits} & Vars & Polys & \multicolumn{2}{c}{F4} & SAT  \\
-        \cmidrule(rl){5-6} \cmidrule(rl){7-7}
-               &                 &      &       & Time & Mem.   & Time \\
-        \midrule
-        SR(1, 2, 2, 4)  & 16  & 72  & 120  & \SI{1}{\s}  & \SI{33}{\MA\B}  & \SI{2}{\s}    \\
-        SR(2, 2, 2, 4)  & 16  & 128 & 224  & \SI{19}{\s} & \SI{848}{\MA\B} & \SI{12}{\s}   \\
-        SR(3, 2, 2, 4)  & 16  & 184 & 328  & \SI{4}{\h}  & \SI{76}{\GA\B}  & \SI{17}{\s}   \\
-        SR(4, 2, 2, 4)  & 16  & 240 & 432  &     ---     &       ---       & \SI{27}{\s}   \\
-        SR(10, 2, 2, 4) & 16  & 576 & 1056 &     ---     &       ---       & \SI{50}{\s}   \\
+% \begin{frame}
+%   \begin{scriptsize}
+%     \begin{table}[h]
+%       \catcode`\-=12
+%       \centering
+%       \caption*{Initial experiments with systems containing auxiliary variables.}
+%       \begin{tabular}{c c c c c c c }
+%         \toprule
+%         Cipher & \mc{Key \\ bits} & Vars & Polys & \multicolumn{2}{c}{F4} & SAT  \\
+%         \cmidrule(rl){5-6} \cmidrule(rl){7-7}
+%                &                 &      &       & Time & Mem.   & Time \\
+%         \midrule
+%         SR(1, 2, 2, 4)  & 16  & 72  & 120  & \SI{1}{\s}  & \SI{33}{\MA\B}  & \SI{2}{\s}    \\
+%         SR(2, 2, 2, 4)  & 16  & 128 & 224  & \SI{19}{\s} & \SI{848}{\MA\B} & \SI{12}{\s}   \\
+%         SR(3, 2, 2, 4)  & 16  & 184 & 328  & \SI{4}{\h}  & \SI{76}{\GA\B}  & \SI{17}{\s}   \\
+%         SR(4, 2, 2, 4)  & 16  & 240 & 432  &     ---     &       ---       & \SI{27}{\s}   \\
+%         SR(10, 2, 2, 4) & 16  & 576 & 1056 &     ---     &       ---       & \SI{50}{\s}   \\
 
-        SR(1, 4, 2, 4)  & 32  & 144 & 240  & \SI{48}{\s} & \SI{981}{\MA\B} & \SI{9}{\s}    \\
-        SR(2, 4, 2, 4)  & 32  & 256 & 448  &     ---     &       ---       & \SI{1.5}{\m}  \\
-        SR(3, 4, 2, 4)  & 32  & 368 & 656  &     ---     &       ---       & \SI{63}{\h}  \\
+%         SR(1, 4, 2, 4)  & 32  & 144 & 240  & \SI{48}{\s} & \SI{981}{\MA\B} & \SI{9}{\s}    \\
+%         SR(2, 4, 2, 4)  & 32  & 256 & 448  &     ---     &       ---       & \SI{1.5}{\m}  \\
+%         SR(3, 4, 2, 4)  & 32  & 368 & 656  &     ---     &       ---       & \SI{63}{\h}  \\
 
-        SR(1, 2, 4, 4)  & 32  & 136 & 216  & \SI{3}{\s}  & \SI{67}{\MA\B}  & \SI{11}{\s}   \\
-        SR(2, 2, 4, 4)  & 32  & 240 & 400  &     ---     &       ---       & \SI{33}{\s}   \\
-        SR(3, 2, 4, 4)  & 32  & 344 & 584  &     ---     &       ---       & \SI{15.5}{\m} \\
-        SR(4, 2, 4, 4)  & 32  & 448 & 768  &     ---     &       ---       & \SI{34}{\h}   \\
+%         SR(1, 2, 4, 4)  & 32  & 136 & 216  & \SI{3}{\s}  & \SI{67}{\MA\B}  & \SI{11}{\s}   \\
+%         SR(2, 2, 4, 4)  & 32  & 240 & 400  &     ---     &       ---       & \SI{33}{\s}   \\
+%         SR(3, 2, 4, 4)  & 32  & 344 & 584  &     ---     &       ---       & \SI{15.5}{\m} \\
+%         SR(4, 2, 4, 4)  & 32  & 448 & 768  &     ---     &       ---       & \SI{34}{\h}   \\
 
-        SR(1, 4, 4, 4)  & 64  & 272 & 432  &     ---     &       ---       & \SI{2.5}{\m}  \\
+%         SR(1, 4, 4, 4)  & 64  & 272 & 432  &     ---     &       ---       & \SI{2.5}{\m}  \\
 
-        SR(1, 2, 2, 8)  & 32  & 144 & 240  & \SI{1}{\m}  & \SI{2.2}{\GA\B} & \SI{22}{\s}   \\
-        SR(2, 2, 2, 8)  & 32  & 256 & 448  &     ---     &       ---       & \SI{11.5}{\m} \\
+%         SR(1, 2, 2, 8)  & 32  & 144 & 240  & \SI{1}{\m}  & \SI{2.2}{\GA\B} & \SI{22}{\s}   \\
+%         SR(2, 2, 2, 8)  & 32  & 256 & 448  &     ---     &       ---       & \SI{11.5}{\m} \\
 
-        SR(1, 4, 2, 8)  & 64  & 288 & 480  &     ---     &       ---       & \SI{41.5}{\m} \\
+%         SR(1, 4, 2, 8)  & 64  & 288 & 480  &     ---     &       ---       & \SI{41.5}{\m} \\
 
-        SR(1, 2, 4, 8)  & 64  & 272 & 432  &     ---     &       ---       & \SI{4}{\m}    \\
+%         SR(1, 2, 4, 8)  & 64  & 272 & 432  &     ---     &       ---       & \SI{4}{\m}    \\
 
-        SR(1, 4, 4, 8)  & 128 & 544 & 864  &     ---     &       ---       & ---           \\
-        \bottomrule
-      \end{tabular}
-    \end{table}
-  \end{scriptsize}
-\end{frame}
+%         SR(1, 4, 4, 8)  & 128 & 544 & 864  &     ---     &       ---       & ---           \\
+%         \bottomrule
+%       \end{tabular}
+%     \end{table}
+%   \end{scriptsize}
+% \end{frame}
 
-\begin{frame}
-  \begin{small}
-  \ctable[
-  caption = Experiments with systems with no auxiliary variables.,
-  label = tab:key,
-  pos = h,
-  ]{c c c c c c c}{
-    \tnote[a]{Preprocessing Time --- the time required to obtain the system}
-    \tnote[b]{Average number of Monomials per Polynomial}
-  }{
-    \FL
-    Cipher & \mc{Key \\ bits} & PT \tmark[a] & AMP \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
-    \cmidrule(rl){5-6} \cmidrule(rl){7-7}
-           &                 &              &                & Time & Mem.   & Time
-    \ML
-    SR(1, 2, 2, 4)  & 16 & \SI{1}{\s}   & 20    & \SI{1}{\s}   & \SI{33}{\MA\B}   & \SI{1}{\s}   \NN
-    SR(2, 2, 2, 4)  & 16 & \SI{1}{\s}   & 2475  & \SI{2.5}{\m} & \SI{4.8}{\GA\B}  & \SI{1}{\m}   \NN
-    SR(3, 2, 2, 4)  & 16 & \SI{8}{\s}   & 32784 & \SI{8.5}{\m} & \SI{18.5}{\GA\B} & \SI{13}{\m}  \NN
-    SR(10, 2, 2, 4) & 16 & \SI{2.5}{\m} & 32814 & \SI{9}{\m}   & \SI{19.5}{\GA\B} & \SI{14}{\m}  \NN
+% \begin{frame}
+%   \begin{small}
+%   \ctable[
+%   caption = Experiments with systems with no auxiliary variables.,
+%   label = tab:key,
+%   pos = h,
+%   ]{c c c c c c c}{
+%     \tnote[a]{Preprocessing Time --- the time required to obtain the system}
+%     \tnote[b]{Average number of Monomials per Polynomial}
+%   }{
+%     \FL
+%     Cipher & \mc{Key \\ bits} & PT \tmark[a] & AMP \tmark[b] & \multicolumn{2}{c}{F4} & SAT \NN
+%     \cmidrule(rl){5-6} \cmidrule(rl){7-7}
+%            &                 &              &                & Time & Mem.   & Time
+%     \ML
+%     SR(1, 2, 2, 4)  & 16 & \SI{1}{\s}   & 20    & \SI{1}{\s}   & \SI{33}{\MA\B}   & \SI{1}{\s}   \NN
+%     SR(2, 2, 2, 4)  & 16 & \SI{1}{\s}   & 2475  & \SI{2.5}{\m} & \SI{4.8}{\GA\B}  & \SI{1}{\m}   \NN
+%     SR(3, 2, 2, 4)  & 16 & \SI{8}{\s}   & 32784 & \SI{8.5}{\m} & \SI{18.5}{\GA\B} & \SI{13}{\m}  \NN
+%     SR(10, 2, 2, 4) & 16 & \SI{2.5}{\m} & 32814 & \SI{9}{\m}   & \SI{19.5}{\GA\B} & \SI{14}{\m}  \NN
 
-    SR(1, 4, 2, 4)  & 32 & \SI{1}{\s}   & 37    & \SI{55}{\s}  & \SI{1.2}{\GA\B}  & \SI{1}{\s}   \NN
+%     SR(1, 4, 2, 4)  & 32 & \SI{1}{\s}   & 37    & \SI{55}{\s}  & \SI{1.2}{\GA\B}  & \SI{1}{\s}   \NN
 
-    SR(1, 2, 4, 4)  & 32 & \SI{1}{\s}   & 23    & \SI{13}{\s}  & \SI{671}{\MA\B } & \SI{1}{\s}   \NN
+%     SR(1, 2, 4, 4)  & 32 & \SI{1}{\s}   & 23    & \SI{13}{\s}  & \SI{671}{\MA\B } & \SI{1}{\s}   \NN
 
-    SR(1, 4, 4, 4)  & 64 & \SI{4}{\s}   & 40    & ---          & ---              & \SI{2}{\m}   \NN
+%     SR(1, 4, 4, 4)  & 64 & \SI{4}{\s}   & 40    & ---          & ---              & \SI{2}{\m}   \NN
 
-    SR(1, 2, 2, 8)  & 32 & \SI{8}{\s}   & 314   & ---          & ---              & \SI{1.5}{\m} \NN
+%     SR(1, 2, 2, 8)  & 32 & \SI{8}{\s}   & 314   & ---          & ---              & \SI{1.5}{\m} \NN
 
-    SR(1, 4, 2, 8)  & 64 & \SI{18}{\s}  & 567   & ---          & ---              & \SI{33}{\m}  \NN
+%     SR(1, 4, 2, 8)  & 64 & \SI{18}{\s}  & 567   & ---          & ---              & \SI{33}{\m}  \NN
 
-    SR(1, 2, 4, 8)  & 64 & \SI{14}{\s}  & 348   & ---          & ---              & \SI{1.5}{\h}
-    \LL
-  }
-\end{small}
-\end{frame}
+%     SR(1, 2, 4, 8)  & 64 & \SI{14}{\s}  & 348   & ---          & ---              & \SI{1.5}{\h}
+%     \LL
+%   }
+% \end{small}
+% \end{frame}
 
 \begin{frame}
   \begin{table}[h]
@@ -635,23 +660,29 @@
 
 \begin{frame}
   \frametitle{Combining Multiple Systems}
-  Let $\{\s[k]{f}\}$ and $\{\s[k]{g}\}$ be two polynomial systems generated from
-  two different pairs of plaintext and ciphertext under the same key
-  $\mathbf{k}$. Since each $f_i \! \left( \mathbf{k} \right) = 0$ and $g_j \!
-  \left( \mathbf{k} \right) = 0$, we have $I = \langle \s[k]{f}, \s[k]{g}
-  \rangle \subseteq I(\mathbf{k})$. In general, in order to obtain the ideal
-  $I$, we may combine any number of polynomial systems instead of two. We can
-  now compute the Gröbner basis for $I$ and we still get the initial key
-  $\mathbf{k}$. The ideal $I$ represents an overdefined system for which it
-  could be easier to obtain the solution. We will call one pair of plaintext and
-  its corresponding ciphertext a \textbf{PC pair}. In our further experiments,
-  we assume that all PC pairs use the same key.
+  \setbeamertemplate{enumerate items}[default]
+  \begin{enumerate}
+  \item Let $\{\s[k]{f}\}$ and $\{\s[k]{g}\}$ be two polynomial systems
+    generated from two different pairs of plaintext and ciphertext under the
+    same key $\mathbf{k}$. \itemsep=1em
+  \item Since each $f_i \! \left( \mathbf{k} \right) = 0$ and $g_j \! \left(
+      \mathbf{k} \right) = 0$, we have $I = \langle \s[k]{f}, \s[k]{g} \rangle
+    \subseteq I(\mathbf{k})$.
+  \item We can now compute the Gröbner basis for $I$ and we still get the
+    initial key $\mathbf{k}$.
+  \end{enumerate}
+
+  % In general, in order to obtain the ideal $I$, we may combine any number of
+  % polynomial systems instead of two. The ideal $I$ represents an overdefined
+  % system for which it could be easier to obtain the solution. We will call one
+  % pair of plaintext and its corresponding ciphertext a \textbf{PC pair}. In
+  % our further experiments, we assume that all PC pairs use the same key.
 \end{frame}
 
 \begin{frame}
   \begin{footnotesize}
   \ctable[
-  caption = Experiments with two combined systems.,
+  caption = Experiments with two combined systems without auxiliary variables.,
   label = tab:combo,
   pos = h,
   ]{c c c c c c c}{
@@ -755,11 +786,12 @@
 
 \begin{frame}
   \frametitle{Our Work Contains}
+  \setbeamertemplate{enumerate items}[default]
   \begin{enumerate}
   \item Description of how Gröbner bases can be utilized in the cryptanalysis of
     AES. \itemsep=1em
-  \item Derivation and implementation of algebraic models of AES based only
-    on the variables of the initial key.
+  \item Derivation and implementation of algebraic models of AES based only on
+    the variables of the initial key.
   \item Proposal, implementation and demonstration of various approaches to
     preprocess the polynomial systems before solving them.
   \item Analysis of the diffusion in small scale variants of AES.
