@@ -39,6 +39,7 @@
 \usepackage{cprotect}
 \usepackage[section]{placeins}
 \usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing, calligraphy}
 \usepackage{ctable}
 
 \usepackage{epigraph}
@@ -292,31 +293,43 @@
 % \end{frame}
 
 \begin{frame}
-  \frametitle{AES State}
+  \frametitle{AES State and its Small Scale Variants}
   % \begin{figure}[h]
   %   \centering
   %   \includegraphics[width=.8\textwidth]{sbox}
   % \end{figure}
+  $\bullet$ SR($n$, $r=4$, $c=4$, $e$):
 
   \centering
-  \begin{tikzpicture}[scale=1.3]
-    \draw (0,3) rectangle node {\Large$s_{0}$} +(1,1);
-    \draw (0,2) rectangle node {\Large$s_{1}$} +(1,1);
-    \draw (0,1) rectangle node {\Large$s_{2}$} +(1,1);
-    \draw (0,0) rectangle node {\Large$s_{3}$} +(1,1);
-    \draw (1,3) rectangle node {\Large$s_{4}$} +(1,1);
-    \draw (1,2) rectangle node {\Large$s_{5}$} +(1,1);
-    \draw (1,1) rectangle node {\Large$s_{6}$} +(1,1);
-    \draw (1,0) rectangle node {\Large$s_{7}$} +(1,1);
-    \draw (2,3) rectangle node {\Large$s_{8}$} +(1,1);
-    \draw (2,2) rectangle node {\Large$s_{9}$} +(1,1);
-    \draw (2,1) rectangle node {\Large$s_{10}$} +(1,1);
-    \draw (2,0) rectangle node {\Large$s_{11}$} +(1,1);
-    \draw (3,3) rectangle node {\Large$s_{12}$} +(1,1);
-    \draw (3,2) rectangle node {\Large$s_{13}$} +(1,1);
-    \draw (3,1) rectangle node {\Large$s_{14}$} +(1,1);
-    \draw (3,0) rectangle node {\Large$s_{15}$} +(1,1);
-  \end{tikzpicture}
+    \begin{tikzpicture}[scale=1]
+      \draw [line width=1pt, decorate,
+      decoration={calligraphic brace, raise=1ex, amplitude=2ex}]         (0,4) --  (4,4)
+      node[pos=0.5, above=3ex]{$c = 4$};
+      \draw [line width=1pt, decorate,
+      decoration={calligraphic brace, raise=1ex, amplitude=2ex, mirror}] (4,0) --  (4,4)
+      node[pos=0.5, right=3ex]{$r = 4$};
+
+      \draw (0,3) rectangle node {\large$s_{0}$} +(1,1);
+      \draw (0,2) rectangle node {\large$s_{1}$} +(1,1);
+      \draw (0,1) rectangle node {\large$s_{2}$} +(1,1);
+      \draw (0,0) rectangle node {\large$s_{3}$} +(1,1);
+      \draw (1,3) rectangle node {\large$s_{4}$} +(1,1);
+      \draw (1,2) rectangle node {\large$s_{5}$} +(1,1);
+      \draw (1,1) rectangle node {\large$s_{6}$} +(1,1);
+      \draw (1,0) rectangle node {\large$s_{7}$} +(1,1);
+      \draw (2,3) rectangle node {\large$s_{8}$} +(1,1);
+      \draw (2,2) rectangle node {\large$s_{9}$} +(1,1);
+      \draw (2,1) rectangle node {\large$s_{10}$} +(1,1);
+      \draw (2,0) rectangle node {\large$s_{11}$} +(1,1);
+      \draw (3,3) rectangle node {\large$s_{12}$} +(1,1);
+      \draw (3,2) rectangle node {\large$s_{13}$} +(1,1);
+      \draw (3,1) rectangle node {\large$s_{14}$} +(1,1);
+      \draw (3,0) rectangle node {\large$s_{15}$} +(1,1);
+
+      \draw (2,0) node[below=2ex, align=center]
+      {\large$s_i\,$\normalfont$\in \text{GF}(2^8)$ for $e = 8$ \\[1ex]
+      \large$s_i\,$\normalfont$\in \text{GF}(2^4)$ for $e = 4$};
+    \end{tikzpicture}
 \end{frame}
 
 % \begin{frame}
@@ -384,14 +397,14 @@
     Let $b = \sum_{i = 0}^{3} b_i x^i$ and $c = \sum_{i = 0}^{3} c_i x^i$ be polynomials
     in GF(2)[$x$]. The product $bc$ modulo the polynomial $m(x) = x^4 + x + 1$ is
     $r(x) = r_3 x^3 + r_2 x^2 + r_1 x + r_0$ where
-    \begin{equation}
+    \begin{equation*}
       \begin{aligned}
         r_0 &= b_0 c_0 \oplus b_3 c_1 \oplus b_2 c_2 \oplus b_1 c_3, \\
         r_1 &= b_1 c_0 \oplus b_0 c_1 \oplus b_3 c_2 \oplus b_2 c_3 \oplus b_3 c_1 \oplus b_2 c_2 \oplus b_1 c_3, \\
         r_2 &= b_2 c_0 \oplus b_1 c_1 \oplus b_0 c_2 \oplus b_3 c_3 \oplus b_3 c_2 \oplus b_2 c_3, \\
         r_3 &= b_3 c_0 \oplus b_2 c_1 \oplus b_1 c_2 \oplus b_0 c_3 \oplus b_3 c_3.
       \end{aligned}
-    \end{equation}
+    \end{equation*}
     We have $bc = r = 1$ so that $r_0 = 1$ and $r_i = 0$ for $i = 1, 2, 3$.
   \end{block}
 \end{frame}
@@ -624,41 +637,6 @@
 % \end{frame}
 
 \begin{frame}
-  \begin{table}[h]
-  \catcode`\-=12
-  \caption*{Distribution of monomials of a given degree in SR(3, 2, 2, 4).}
-  \resizebox{\textwidth}{!}{
-  \begin{tabular}{c c c c c c c c c c c c c c c c c c c}
-    \toprule
-    Poly & \multicolumn{17}{c}{Number of monomials of the given degree}  \\
-           \cmidrule(rl){2-19}
-         & 0   & 1  & 2  & 3   & 4   & 5    & 6    & 7    & 8    & 9    & 10   & 11   & 12  & 13  & 14 & 15 & 16  & all   \\
-    \midrule
-    1    & 0   & 6  & 62 & 277 & 939 & 2177 & 3965 & 5820 & 6500 & 5769 & 4001 & 2201 & 893 & 262 & 55 & 9  & 1   & 32937 \\
-    2    & 1   & 9  & 55 & 295 & 906 & 2154 & 3931 & 5780 & 6519 & 5790 & 3990 & 2212 & 902 & 279 & 51 & 4  & 0   & 32878 \\
-    3    & 1   & 7  & 57 & 277 & 908 & 2199 & 4010 & 5653 & 6510 & 5685 & 3978 & 2232 & 912 & 277 & 60 & 7  & 0   & 32773 \\
-    4    & 0   & 7  & 66 & 276 & 940 & 2159 & 3997 & 5759 & 6514 & 5737 & 3979 & 2260 & 939 & 268 & 59 & 13 & 0   & 32973 \\
-    5    & 1   & 11 & 69 & 268 & 940 & 2244 & 4023 & 5701 & 6440 & 5738 & 4009 & 2142 & 892 & 262 & 69 & 6  & 1   & 32816 \\
-    6    & 1   & 5  & 59 & 286 & 940 & 2169 & 4067 & 5692 & 6399 & 5830 & 4074 & 2152 & 917 & 269 & 59 & 8  & 1   & 32928 \\
-    7    & 0   & 8  & 67 & 276 & 904 & 2236 & 3990 & 5634 & 6407 & 5764 & 4034 & 2164 & 914 & 259 & 58 & 2  & 1   & 32718 \\
-    8    & 1   & 11 & 61 & 281 & 908 & 2201 & 4045 & 5637 & 6305 & 5775 & 3974 & 2208 & 919 & 285 & 53 & 7  & 1   & 32672 \\
-    9    & 1   & 6  & 57 & 277 & 869 & 2202 & 4064 & 5775 & 6359 & 5676 & 4053 & 2182 & 925 & 302 & 58 & 8  & 1   & 32815 \\
-    10   & 1   & 9  & 47 & 277 & 937 & 2185 & 4012 & 5718 & 6359 & 5713 & 4027 & 2191 & 907 & 260 & 56 & 10 & 1   & 32710 \\
-    11   & 1   & 8  & 68 & 293 & 907 & 2226 & 3985 & 5698 & 6490 & 5747 & 4023 & 2139 & 903 & 287 & 57 & 6  & 0   & 32838 \\
-    12   & 0   & 8  & 54 & 293 & 926 & 2167 & 3948 & 5693 & 6330 & 5665 & 4038 & 2172 & 935 & 294 & 62 & 10 & 0   & 32595 \\
-    13   & 1   & 7  & 59 & 287 & 918 & 2230 & 4067 & 5804 & 6505 & 5700 & 4035 & 2208 & 879 & 267 & 58 & 11 & 1   & 33037 \\
-    14   & 1   & 10 & 46 & 260 & 902 & 2173 & 3957 & 5789 & 6446 & 5739 & 4080 & 2237 & 885 & 270 & 65 & 10 & 1   & 32871 \\
-    15   & 1   & 7  & 57 & 275 & 922 & 2189 & 4037 & 5793 & 6358 & 5721 & 3989 & 2224 & 880 & 294 & 61 & 3  & 0   & 32811 \\
-    16   & 0   & 10 & 57 & 260 & 905 & 2174 & 4057 & 5741 & 6533 & 5824 & 3942 & 2180 & 939 & 264 & 76 & 7  & 1   & 32970 \\
-    \cmidrule(rl){1-19}
-    Avg. & 0.7 & 8  & 59 & 279 & 917 & 2193 & 4010 & 5730 & 6436 & 5742 & 4014 & 2194 & 909 & 275 & 60 & 8  & 0.6 & 32834 \\
-    Exp. & 0.5 & 8  & 60 & 280 & 910 & 2184 & 4004 & 5720 & 6435 & 5720 & 4004 & 2184 & 910 & 280 & 60 & 8  & 0.5 & 32768 \\
-    \bottomrule
-  \end{tabular}}
-\end{table}
-\end{frame}
-
-\begin{frame}
   \frametitle{Combining Multiple Systems}
   \setbeamertemplate{enumerate items}[default]
   \begin{enumerate}
@@ -682,7 +660,7 @@
 \begin{frame}
   \begin{footnotesize}
   \ctable[
-  caption = Experiments with two combined systems without auxiliary variables.,
+  caption = Experiments with two combined systems.,
   label = tab:combo,
   pos = h,
   ]{c c c c c c c}{
@@ -783,6 +761,42 @@
       }
   \end{footnotesize}
 \end{frame}
+
+\begin{frame}
+  \begin{table}[h]
+  \catcode`\-=12
+  \caption*{Distribution of monomials of a given degree in SR(3, 2, 2, 4).}
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{c c c c c c c c c c c c c c c c c c c}
+    \toprule
+    Poly & \multicolumn{17}{c}{Number of monomials of the given degree}  \\
+           \cmidrule(rl){2-19}
+         & 0   & 1  & 2  & 3   & 4   & 5    & 6    & 7    & 8    & 9    & 10   & 11   & 12  & 13  & 14 & 15 & 16  & all   \\
+    \midrule
+    1    & 0   & 6  & 62 & 277 & 939 & 2177 & 3965 & 5820 & 6500 & 5769 & 4001 & 2201 & 893 & 262 & 55 & 9  & 1   & 32937 \\
+    2    & 1   & 9  & 55 & 295 & 906 & 2154 & 3931 & 5780 & 6519 & 5790 & 3990 & 2212 & 902 & 279 & 51 & 4  & 0   & 32878 \\
+    3    & 1   & 7  & 57 & 277 & 908 & 2199 & 4010 & 5653 & 6510 & 5685 & 3978 & 2232 & 912 & 277 & 60 & 7  & 0   & 32773 \\
+    4    & 0   & 7  & 66 & 276 & 940 & 2159 & 3997 & 5759 & 6514 & 5737 & 3979 & 2260 & 939 & 268 & 59 & 13 & 0   & 32973 \\
+    5    & 1   & 11 & 69 & 268 & 940 & 2244 & 4023 & 5701 & 6440 & 5738 & 4009 & 2142 & 892 & 262 & 69 & 6  & 1   & 32816 \\
+    6    & 1   & 5  & 59 & 286 & 940 & 2169 & 4067 & 5692 & 6399 & 5830 & 4074 & 2152 & 917 & 269 & 59 & 8  & 1   & 32928 \\
+    7    & 0   & 8  & 67 & 276 & 904 & 2236 & 3990 & 5634 & 6407 & 5764 & 4034 & 2164 & 914 & 259 & 58 & 2  & 1   & 32718 \\
+    8    & 1   & 11 & 61 & 281 & 908 & 2201 & 4045 & 5637 & 6305 & 5775 & 3974 & 2208 & 919 & 285 & 53 & 7  & 1   & 32672 \\
+    9    & 1   & 6  & 57 & 277 & 869 & 2202 & 4064 & 5775 & 6359 & 5676 & 4053 & 2182 & 925 & 302 & 58 & 8  & 1   & 32815 \\
+    10   & 1   & 9  & 47 & 277 & 937 & 2185 & 4012 & 5718 & 6359 & 5713 & 4027 & 2191 & 907 & 260 & 56 & 10 & 1   & 32710 \\
+    11   & 1   & 8  & 68 & 293 & 907 & 2226 & 3985 & 5698 & 6490 & 5747 & 4023 & 2139 & 903 & 287 & 57 & 6  & 0   & 32838 \\
+    12   & 0   & 8  & 54 & 293 & 926 & 2167 & 3948 & 5693 & 6330 & 5665 & 4038 & 2172 & 935 & 294 & 62 & 10 & 0   & 32595 \\
+    13   & 1   & 7  & 59 & 287 & 918 & 2230 & 4067 & 5804 & 6505 & 5700 & 4035 & 2208 & 879 & 267 & 58 & 11 & 1   & 33037 \\
+    14   & 1   & 10 & 46 & 260 & 902 & 2173 & 3957 & 5789 & 6446 & 5739 & 4080 & 2237 & 885 & 270 & 65 & 10 & 1   & 32871 \\
+    15   & 1   & 7  & 57 & 275 & 922 & 2189 & 4037 & 5793 & 6358 & 5721 & 3989 & 2224 & 880 & 294 & 61 & 3  & 0   & 32811 \\
+    16   & 0   & 10 & 57 & 260 & 905 & 2174 & 4057 & 5741 & 6533 & 5824 & 3942 & 2180 & 939 & 264 & 76 & 7  & 1   & 32970 \\
+    \cmidrule(rl){1-19}
+    Avg. & 0.7 & 8  & 59 & 279 & 917 & 2193 & 4010 & 5730 & 6436 & 5742 & 4014 & 2194 & 909 & 275 & 60 & 8  & 0.6 & 32834 \\
+    Exp. & 0.5 & 8  & 60 & 280 & 910 & 2184 & 4004 & 5720 & 6435 & 5720 & 4004 & 2184 & 910 & 280 & 60 & 8  & 0.5 & 32768 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+\end{frame}
+
 
 \begin{frame}
   \frametitle{Our Work Contains}
