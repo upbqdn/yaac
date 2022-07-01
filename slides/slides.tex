@@ -296,8 +296,8 @@
       \draw (3,0) rectangle node {\large$s_{15}$} +(1,1);
 
       \draw (2,0) node[below=2ex, align=center]
-      {\large$s_i\,$\normalfont$\in \text{GF}(2^8)$ for $e = 8$ \\[1ex]
-      \large$s_i\,$\normalfont$\in \text{GF}(2^4)$ for $e = 4$};
+      {{\large$s_i\,$}$\in \text{GF}(2^8)$ for $e = 8$ \\[1ex]
+      {\large$s_i\,$}$\in \text{GF}(2^4)$ for $e = 4$};
     \end{tikzpicture}
 \end{frame}
 
@@ -381,15 +381,16 @@
 \begin{frame}
   \frametitle{Eliminating Auxiliary Variables}
 
-  \large
+  {\large
     \begin{align*}
       f_1 &= c_0 \oplus b_2 b_1 b_0 \oplus b_3 b_2 b_1 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3, \\
       f_2 &= c_1 \oplus b_3 b_1 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_1 \oplus b_3, \\
       f_3 &= c_2 \oplus b_3 b_2 b_0 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_3 b_0 \oplus b_2 \oplus b_3, \\
       f_4 &= c_3 \oplus b_3 b_2 b_1 \oplus b_3 b_0 \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_1 \oplus b_2 \oplus b_3, \\\\
       f_5 &= b_3 b_2 b_1 b_0 \oplus b_2 b_1 b_0 \oplus b_3 b_1 b_0 \oplus b_3 b_2 b_0 \oplus b_3 b_2 b_1 \oplus b_1 b_0 \oplus b_2 b_0 \oplus b_2 b_1 \oplus b_3 b_0 \\
-          & \quad \quad \quad \quad \quad\! \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3 \oplus 1
+         & \quad \quad \quad \quad \quad\! \oplus b_3 b_1 \oplus b_3 b_2 \oplus b_0 \oplus b_1 \oplus b_2 \oplus b_3 \oplus 1
     \end{align*}
+  }
 \end{frame}
 
 % \begin{frame}
@@ -470,11 +471,12 @@
 
 \begin{frame}
   \frametitle{One Round of AES}
-  \Large
-  \[
-    \mathbf{b_i} = MR(L \mathbf{b_{i-1}^{-1}} + \mathbf{6}) + \mathbf{k_i} \quad
-    \text{for} \quad i < 0 \le n
-  \]
+  {\Large
+    \[
+      \mathbf{b_i} = MR(L \mathbf{b_{i-1}^{-1}} + \mathbf{6}) + \mathbf{k_i} \quad
+      \text{for} \quad i < 0 \le n
+    \]
+  }
 
   % \[
   %   \mathbf{b_i} = MRL \mathbf{b_{i-1}^{-1}} + \mathbf{k_i} + \mathbf{6} \quad
