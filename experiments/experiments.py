@@ -1,3 +1,5 @@
+#!/usr/bin/sage
+
 import argparse
 
 import numpy as np
