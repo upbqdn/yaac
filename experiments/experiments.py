@@ -1,5 +1,6 @@
 import argparse
 
+import numpy as np
 import sage.all
 from sage.misc.flatten import flatten
 from sage.misc.randstate import set_random_seed
@@ -75,9 +76,9 @@ print(f'{FC}Variables: {len(ps.vars)}{FR}')
 polys = flatten(ps.polys)
 print(f'{FC}Polynomials: {len(polys)}{FR}')
 print(f'{FC}Avg length of polys: '
-      f'{round(mean([len(p) for p in polys]))}{FR}')
+      f'{round(np.mean([len(p) for p in polys]))}{FR}')
 print(f'{FC}Avg length of monomials: '
-      f'{round(mean([m.deg() for p in polys for m in p.monomials()]))}{FR}')
+      f'{round(np.mean([m.deg() for p in polys for m in p.monomials()]))}{FR}')
 
 if args.dry:
     exit()
