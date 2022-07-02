@@ -6,23 +6,20 @@ import itertools
 from ast import literal_eval
 from functools import reduce
 
-from brial import *
-from sage.all import *
 from sage.crypto.boolean_function import BooleanFunction as BoolFun
 from sage.crypto.mq import sr
 from sage.misc.flatten import flatten
-from sage.misc.prandom import randint, randrange, sample, shuffle
+from sage.misc.prandom import randint, randrange, sample
 from sage.parallel.decorate import parallel
 from sage.rings.finite_rings.finite_field_constructor import GF
-from sage.rings.polynomial import pbori
-from sage.rings.polynomial.pbori import BooleanMonomial, BooleanPolynomial
-from sage.rings.polynomial.pbori import BooleanPolynomialIdeal as BPIdeal
+from sage.rings.polynomial.pbori import pbori
+from sage.rings.polynomial.pbori.pbori import BooleanPolynomialIdeal as BPIdeal
 from sage.rings.polynomial.polynomial_ring_constructor import \
     BooleanPolynomialRing_constructor as BPRing
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
 from config import (BG, BRES, FC, FILE_OUTPUT, FR, KEY_LIMIT, NCPUS,
-                    PRINT_DETAILS, PT_LIMIT, reload, Timer)
+                    PRINT_DETAILS, PT_LIMIT, Timer, reload)
 
 reload('config', 'BG', 'BRES', 'FC', 'FR')
 reload('config', 'FILE_OUTPUT', 'KEY_LIMIT', 'PT_LIMIT', 'PRINT_DETAILS',

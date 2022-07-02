@@ -6,9 +6,7 @@ import numpy as np
 import sage.all
 from sage.misc.flatten import flatten
 from sage.misc.randstate import set_random_seed
-from sage.stats.basic_stats import mean
 
-import saes
 from config import BRED, BRES, FC, FR, reload
 from saes import AES
 
