@@ -471,12 +471,23 @@
 
 \begin{frame}
   \frametitle{One Round of AES}
+  We can describe one round of AES by
   {\Large
     \[
-      \mathbf{b_i} = MR(L \mathbf{b_{i-1}^{-1}} + \mathbf{6}) + \mathbf{k_i} \quad
-      \text{for} \quad i < 0 \le n
+      \mathbf{b_i} = MR\overbrace{(L \mathbf{b_{i-1}^{-1}} + \mathbf{6})}^{\text{full S-box}} + \mathbf{k_i} \quad
+      \text{for} \quad \overbrace{0 < i \le n}^{\text{rounds}}
     \]
-  }
+  } where (simplified):
+  \begin{itemize}
+  \item $\mathbf{b_0}$ is the plaintext \texttt{XOR}ed with the initial key, note
+    that we only use this as the input to the S-box, \itemsep=1ex
+  \item $\mathbf{b_n}$ is the ciphertext,
+  \item $M, R, L$ are matrices representing linear transformations in the
+    cipher, these matrices have entries in GF(2),
+  \item $\mathbf{b_{i-1}^{-1}}$ is the output from the S-box
+    inversion,
+  \item $\mathbf{k_i}$ is the key material for round $i$.
+  \end{itemize}
 
   % \[
   %   \mathbf{b_i} = MRL \mathbf{b_{i-1}^{-1}} + \mathbf{k_i} + \mathbf{6} \quad
