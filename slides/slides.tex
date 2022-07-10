@@ -494,7 +494,7 @@
 
   % \[
   %   \mathbf{b_i} = MRL \mathbf{b_{i-1}^{-1}} + \mathbf{k_i} + \mathbf{6} \quad
-  %   \text{for} \quad i < 0 \le n
+  %   \text{for} \quad 0 < i \le n
   % \]
 
   % Let $\mathbf{k}_{\mathbf{i}} = \left( k_{i,0}, k_{i,1}, k_{i,2}, k_{i,3},
@@ -700,12 +700,13 @@
     \ML
     SR(2, 2, 2, 4) & 16 & \SI{5}{\s}  & 601   & 1 & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{29}{\s}   \NN
     SR(2, 2, 2, 4) & 16 & \SI{5}{\s}  & 519   & 5 & \SI{1}{\s}  & \SI{33}{\MA\B}   & \SI{24}{\s}   \NN
+    \midrule[0.01ex]
     SR(3, 2, 2, 4) & 16 & \SI{25}{\s} & 32592 & 1 & \SI{16}{\m} & \SI{17.9}{\GA\B} & \SI{37.5}{\m} \NN
     SR(3, 2, 2, 4) & 16 & \SI{40}{\s} & 32555 & 5 & \SI{18}{\m} & \SI{23.1}{\GA\B} & \SI{41}{\m}   \NN
-
+    \midrule[0.01ex]
     SR(2, 4, 2, 4) & 32 & \SI{26}{\s} & 4938  & 1 & ---           & ---                & ---           \NN
     SR(2, 4, 2, 4) & 32 & \SI{1}{\m}  & 4563  & 5 & ---           & ---                & ---           \NN
-
+    \midrule[0.01ex]
     SR(2, 2, 4, 4) & 32 & \SI{14}{\s} & 3410  & 1 & ---           & ---                & \SI{83}{\m}   \NN
     SR(2, 2, 4, 4) & 32 & \SI{18}{\s} & 1192  & 5 & \SI{60}{\m} & \SI{34.5}{\GA\B} & \SI{50}{\m}
     \LL
@@ -713,12 +714,11 @@
 \end{footnotesize}
 \end{frame}
 
-
 \begin{frame}
   \begin{figure}[h]
     \centering
-    \includegraphics[width=.7\textwidth]{2244}
-    \caption*{Frequencies of the key variables for five instances of SR(2, 2, 4,
+    \includegraphics[width=.7\textwidth]{2424}
+    \caption*{Frequencies of the key variables for five instances of SR(2, 4, 2,
       4). The variables are ordered according to their frequency.}
   \end{figure}
 \end{frame}
